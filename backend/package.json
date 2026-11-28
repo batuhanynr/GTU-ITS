@@ -7,8 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "typecheck": "tsc --noEmit",
     "prisma:seed": "node prisma/seed.js",
-    "dev": "node index.js",
-    "start": "node index.js"
+    "dev": "node --import tsx index.js",
+    "start": "node --import tsx index.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -27,7 +27,8 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "nodemailer": "^7.0.12",
-    "pdf-parse": "^1.1.1"
+    "pdf-parse": "^1.1.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

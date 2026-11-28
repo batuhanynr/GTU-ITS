@@ -52,9 +52,10 @@ jobs:
           ./node_modules/.bin/prisma generate
           ./node_modules/.bin/prisma migrate deploy
       - name: Test the backend
+        working-directory: backend
         run: |
-          node --test backend/tests/*.test.js
-          node --test --test-concurrency=1 backend/tests/integration/*.test.js
+          node --import tsx --test tests/*.test.js
+          node --import tsx --test --test-concurrency=1 tests/integration/*.test.js
       - name: Test the frontend
         run: npm --prefix frontend-new test -- --watchAll=false --runInBand
       - name: Build the frontend
