@@ -207,11 +207,6 @@ export const resetPasswordWithCode = async (req, res) => {
     }
 };
 
-// Deprecated direct reset (removed/secured)
-export const resetPassword = async (req, res) => {
-    res.status(405).json({ error: 'Use secure flow using codes.' });
-};
-
 export const changePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

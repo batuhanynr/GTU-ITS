@@ -58,12 +58,6 @@ const authService = {
         }
     },
 
-    // Legacy/Unused
-    resetPassword: async (email, newPassword) => {
-       // Deprecated
-       return authService.resetPasswordSecure(email, '000000', newPassword);
-    },
-
     // Logout function
     logout: () => {
         localStorage.removeItem('token');
