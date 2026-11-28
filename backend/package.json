@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
     "prisma:seed": "node prisma/seed.js",
     "dev": "node index.js",
     "start": "node index.js"
@@ -29,6 +30,8 @@
     "pdf-parse": "^1.1.1"
   },
   "devDependencies": {
-    "prisma": "^6.18.0"
+    "@types/node": "^22.20.7",
+    "prisma": "^6.18.0",
+    "typescript": "^5.9.3"
   }
 }
