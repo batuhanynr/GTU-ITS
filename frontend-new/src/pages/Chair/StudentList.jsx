@@ -5,7 +5,7 @@ import './StudentList.css';
 import OriginalDocument from '../../components/OriginalDocument';
 import InternshipActions from '../../components/InternshipActions';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const StudentList = () => {
     const [terms, setTerms] = useState([]);
@@ -148,7 +148,21 @@ const StudentList = () => {
 
         } catch (error) {
             console.error('Error generating report:', error);
-            setError('Rapor oluşturulurken hata oluştu.');
+            
+            // Handle blob error responses
+            if (error.response && error.response.data instanceof Blob) {
+                try {
+                    const text = await error.response.data.text();
+                    const errorData = JSON.parse(text);
+                    setError(errorData.error || 'Rapor oluşturulurken hata oluştu.');
+                } catch (parseError) {
+                    setError('Rapor oluşturulurken hata oluştu.');
+                }
+            } else if (error.response && error.response.data && error.response.data.error) {
+                setError(error.response.data.error);
+            } else {
+                setError('Rapor oluşturulurken hata oluştu.');
+            }
         } finally {
             setLoading(false);
         }

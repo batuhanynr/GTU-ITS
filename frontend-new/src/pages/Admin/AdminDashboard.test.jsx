@@ -2,14 +2,14 @@ import { render, screen } from '@testing-library/react';
 import AdminDashboard from './AdminDashboard';
 import authService from '../../services/authService';
 
-const mockNavigate = jest.fn();
-jest.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }), { virtual: true });
-jest.mock('../../services/authService', () => ({ isAuthenticated: jest.fn(), getCurrentUser: jest.fn(), logout: jest.fn() }));
-jest.mock('../../components/Header', () => () => null);
-jest.mock('./CommissionChairAssignment', () => () => null);
-jest.mock('./CommissionStatus', () => () => null);
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
+vi.mock('../../services/authService', () => ({ default: { isAuthenticated: vi.fn(), getCurrentUser: vi.fn(), logout: vi.fn() } }));
+vi.mock('../../components/Header', () => ({ default: () => null }));
+vi.mock('./CommissionChairAssignment', () => ({ default: () => null }));
+vi.mock('./CommissionStatus', () => ({ default: () => null }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 test.each([
     ['Commission Member', '/member-dashboard'],

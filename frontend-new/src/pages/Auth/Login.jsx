@@ -105,7 +105,7 @@ const Login = () => {
                         </button>
                     </form>
                 </div>
-                {(window.location.hostname === 'gtu-its.com.tr' || process.env.REACT_APP_STAGING === 'true') &&
+                {(window.location.hostname === 'gtu-its.com.tr' || import.meta.env.VITE_STAGING === 'true') &&
                     <p className="login-environment">Staging ortamı</p>}
             </div>
         </>

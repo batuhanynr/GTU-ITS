@@ -7,22 +7,22 @@ import MemberEarly from '../pages/Member/EarlyEvaluation';
 import ChairList from '../pages/Chair/StudentList';
 import MemberList from '../pages/Member/StudentList';
 import api from '../services/api';
-jest.mock('../services/api', () => ({ get: jest.fn(), post: jest.fn() }));
-jest.mock('axios', () => ({ get: jest.fn(), put: jest.fn(), delete: jest.fn() }));
-jest.mock('../services/authService', () => ({ getCurrentUser: () => ({ department: { id: 1 }, role: { name: 'Commission Chair' } }), getToken: () => 'review-token' }));
+vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('axios', () => ({ default: { get: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
+vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 }, role: { name: 'Commission Chair' } }), getToken: () => 'review-token' } }));
 const terms=[{id:1,name:'Review Summer',startDate:'2026-06-01T00:00:00Z',endDate:'2026-09-01T00:00:00Z'},{id:2,name:'Review Next',startDate:'2027-06-01T00:00:00Z',endDate:'2027-09-01T00:00:00Z'}];
 const row=(id,name,internshipId,order='STAJ1')=>({id,studentNumber:id,name,currentInternship:{id:internshipId,company:'Company',startDate:'2026-07-01T00:00:00Z',endDate:'2026-08-01T00:00:00Z',grade:null,internshipOrder:order,durationDays:20},previousInternship:null});
 const separate=[row('1001','Alice Test',101),row('1002','Bob Test',102)];
 const same=[row('1001','Alice Test',101),row('1001','Alice Test',102,'STAJ2')];
 beforeEach(()=>{
- jest.clearAllMocks();
+ vi.clearAllMocks();
  api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:separate}));
  api.post.mockImplementation(async url=>url.endsWith('generate-report')?{data:new Blob(['test'])}:{data:{successCount:2,errorCount:0,errors:[]}});
- jest.spyOn(window,'confirm').mockReturnValue(false);
- window.URL.createObjectURL=jest.fn(()=> 'blob:review');window.URL.revokeObjectURL=jest.fn();
- jest.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
+ vi.spyOn(window,'confirm').mockReturnValue(false);
+ window.URL.createObjectURL=vi.fn(()=> 'blob:review');window.URL.revokeObjectURL=vi.fn();
+ vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
 });
-afterEach(()=>jest.restoreAllMocks());
+afterEach(()=>vi.restoreAllMocks());
 async function mount(Component,rows=separate){api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:rows}));const result=render(<Component/>);await screen.findAllByText('Alice Test');return result;}
 function grade(name,value){fireEvent.change(within(screen.getByText(name).closest('tr')).getByRole('combobox'),{target:{value}});}
 const gradeCall=()=>api.post.mock.calls.find(([url])=>url.endsWith('grade-internships-bulk'));

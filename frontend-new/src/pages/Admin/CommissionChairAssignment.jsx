@@ -3,7 +3,7 @@ import axios from '../../services/api';
 import './CommissionChairAssignment.css';
 
 // API Configuration
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const CommissionChairAssignment = () => {
     const [departments, setDepartments] = useState([]);

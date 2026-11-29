@@ -2,9 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Login from './Login';
 import authService from '../../services/authService';
 
-// CRA's Jest resolver cannot load React Router's package exports.
-jest.mock('react-router-dom', () => ({ useNavigate: () => jest.fn() }), { virtual: true });
-jest.mock('../../services/authService', () => ({ login: jest.fn() }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../services/authService', () => ({ default: { login: vi.fn() } }));
 
 test('shows a rejected login and keeps the form available for another attempt', async () => {
     authService.login.mockRejectedValue({ error: 'E-posta veya şifre hatalı' });

@@ -7,7 +7,7 @@ if (!['localhost', '127.0.0.1'].includes(database.hostname) || !/^\/gtu_[a-z0-9_
 }
 
 const { default: app } = await import('../src/server.js');
-const build = fileURLToPath(new URL('../../frontend-new/build/', import.meta.url));
+const build = fileURLToPath(new URL('../../frontend-new/dist/', import.meta.url));
 const server = express();
 
 // Serve the built app on the API's origin so the browser uses real requests.

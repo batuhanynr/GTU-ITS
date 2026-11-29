@@ -66,11 +66,11 @@ these before exposing it to real users. Several are quick wins.
 | `CLIENT_URL` | rec. | Your frontend origin; use it to lock down CORS (see checklist). |
 | `EMAIL_USER` / `EMAIL_PASS` | optional | Gmail address + **App Password** to actually email reset codes. If blank, password reset returns an unavailable message. |
 
-### Frontend (build-time only — CRA inlines `REACT_APP_*` at build)
+### Frontend (build-time only — Vite inlines `VITE_*` at build)
 
 | Var | Required | Notes |
 |-----|----------|-------|
-| `REACT_APP_API_URL` | ✅ | Full URL to the deployed backend **including `/api`**, e.g. `https://api.example.com/api`. |
+| `VITE_API_URL` | ✅ | Full URL to the deployed backend **including `/api`**, e.g. `https://api.example.com/api`. |
 
 ---
 
@@ -120,27 +120,26 @@ Works on any Node host (Railway, Render, Fly.io, a VM, etc.). Key points:
 
 ## 5. Frontend deployment (React static build)
 
-CRA produces static files — host them anywhere (Vercel, Netlify, Railway static,
-S3+CloudFront, nginx).
+Vite builds static files that can be served by nginx, a CDN or a static hosting service.
 
 1. Point the build at your backend. Either edit `frontend-new/.env.production`:
    ```env
-   REACT_APP_API_URL=https://YOUR-BACKEND-HOST/api
+   VITE_API_URL=https://YOUR-BACKEND-HOST/api
    ```
-   or set `REACT_APP_API_URL` in the host's build environment.
+   or set `VITE_API_URL` in the host's build environment.
 2. Build:
    ```bash
    cd frontend-new
    npm install
-   npm run build      # outputs to frontend-new/build
+   npm run build      # outputs to frontend-new/dist
    ```
-3. Serve `frontend-new/build` as static files.
+3. Serve `frontend-new/dist` as static files.
    - Configure SPA fallback so client-side routes (`/chair-dashboard`,
      `/forgot-password`, …) all serve `index.html` (Vercel/Netlify do this
      automatically; for nginx use `try_files $uri /index.html`).
 
 **Vercel/Netlify:** project root `frontend-new`, build command `npm run build`,
-output dir `build`, env var `REACT_APP_API_URL`.
+output dir `dist`, env var `VITE_API_URL`.
 
 ---
 
@@ -151,7 +150,7 @@ frontend origin. After the checklist change:
 
 ```
 Frontend origin  →  CLIENT_URL on the backend
-Backend /api URL →  REACT_APP_API_URL on the frontend build
+Backend /api URL →  VITE_API_URL on the frontend build
 ```
 
 Both must agree, both over HTTPS.

@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Upload from '../pages/Chair/UploadInternshipPDF';
 import api from '../services/api';
-jest.mock('../services/api', () => ({ get: jest.fn(), post: jest.fn() }));
-jest.mock('../services/authService', () => ({ getCurrentUser: () => ({ role: { name: 'Commission Chair' } }), getToken: () => 'test-token' }));
-beforeEach(() => { jest.clearAllMocks(); api.get.mockResolvedValue({ data: [] }); });
+vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ role: { name: 'Commission Chair' } }), getToken: () => 'test-token' } }));
+beforeEach(() => { vi.clearAllMocks(); api.get.mockResolvedValue({ data: [] }); });
 async function fill() {
     render(<Upload />);
     fireEvent.click(screen.getByText('Dönem Ekle'));
