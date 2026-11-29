@@ -220,7 +220,7 @@ const GradeInternship = () => {
 
     // Get term dates for range check
     const getTermDates = () => {
-        const term = terms.find(t => t.id === selectedTermId);
+        const term = terms.find(t => t.id === Number(selectedTermId));
         if (!term) return { start: '', end: '' };
         return {
             start: term.startDate.split('T')[0],
@@ -309,7 +309,7 @@ const GradeInternship = () => {
             {/* Puanlama Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id === selectedTermId)?.name || 'Dönem'} Staj Puanlama</h3>
+                    <h3>{terms.find(t => t.id === Number(selectedTermId))?.name || 'Dönem'} Staj Puanlama</h3>
                     <span className="student-count">{filteredStudents.length} öğrenci</span>
                 </div>
                 
