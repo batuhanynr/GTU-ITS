@@ -56,7 +56,7 @@ compose() {
     shift
     local name=${release##*/}
     local image
-    image=$(api_image "$release")
+    image=$(api_image "$release") || return
     REVISION=${name##*-} API_IMAGE=$image docker compose --project-name gtu-its-staging --env-file "$HOME/staging.env" \
         --file "$HOME/$release/ops/staging/compose.yml" "$@"
 }

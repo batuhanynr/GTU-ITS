@@ -40,6 +40,7 @@ unpack_frontend() (
     trap 'docker rm "$container" >/dev/null' EXIT
     mkdir -p "$destination"
     docker cp "$container:/app/frontend/." "$destination/"
+    chmod 755 "$destination"
     test -s "$destination/index.html"
 )
 
