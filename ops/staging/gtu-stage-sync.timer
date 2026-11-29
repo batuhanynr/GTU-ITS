@@ -1,5 +1,5 @@
 [Unit]
-Description=Check GitHub for a new GTU ITS staging build
+Description=Check GitHub for a new GTU ITS release candidate
 
 [Timer]
 OnBootSec=1min
