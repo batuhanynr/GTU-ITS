@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import Upload from '../pages/Chair/UploadInternshipPDF';
+import Upload from '../pages/shared/UploadInternshipPDF';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ role: { name: 'Commission Chair' } }), getToken: () => 'test-token' } }));

@@ -1,9 +1,9 @@
 import React from 'react';
 import {render,screen,fireEvent,waitFor,within,act} from '@testing-library/react';
-import ChairGrade from '../pages/Chair/GradeInternship';
-import MemberGrade from '../pages/Member/GradeInternship';
-import ChairEarly from '../pages/Chair/EarlyEvaluation';
-import MemberEarly from '../pages/Member/EarlyEvaluation';
+import ChairGrade from '../pages/shared/GradeInternship';
+import MemberGrade from '../pages/shared/GradeInternship';
+import ChairEarly from '../pages/shared/EarlyEvaluation';
+import MemberEarly from '../pages/shared/EarlyEvaluation';
 import api from '../services/api';
 vi.mock('../services/api',()=>({ default: {get:vi.fn(),post:vi.fn()} }));
 vi.mock('../services/authService',()=>({ default: {getCurrentUser:()=>({department:{id:1},role:{name:'Commission Chair'}}),getToken:()=> 'review'} }));

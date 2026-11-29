@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { gradeBaseline, saveGrades } from '../../hooks/useBulkGradeSave';
+import { useTerms } from '../../hooks/useTerms';
+import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
+import React, { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './EarlyEvaluation.css';
 
 
 const EarlyEvaluation = () => {
-    const [terms, setTerms] = useState([]);
-    const [selectedTerm, setSelectedTerm] = useState('');
     const [gradeFilter, setGradeFilter] = useState('ungraded'); // Default: Puanlanmamış
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
@@ -14,62 +15,11 @@ const EarlyEvaluation = () => {
     const [showEvaluationModal, setShowEvaluationModal] = useState(false);
     const [evaluationData, setEvaluationData] = useState({});
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    // Fetch terms on component mount
-    useEffect(() => {
-        fetchTerms();
-    }, []);
-
-    // Fetch students when term or filters change
-    useEffect(() => {
-        if (selectedTerm) {
-            fetchStudents();
-        }
-    }, [selectedTerm, gradeFilter, studentTypeFilter]);
-
-    const fetchTerms = async () => {
-        try {
-            const response = await api.get('/terms');
-            setTerms(response.data);
-            if (response.data.length > 0) {
-                setSelectedTerm(response.data[0].id.toString());
-            }
-        } catch (error) {
-            console.error('Error fetching terms:', error);
-            setError('Dönemler yüklenirken hata oluştu.');
-        }
-    };
-
-    const fetchStudents = async () => {
-        setLoading(true);
-        setError('');
-        
-        try {
-            const user = authService.getCurrentUser();
-            if (!user || !user.department) {
-                setError('Kullanıcı bölümü bulunamadı.');
-                setLoading(false);
-                return;
-            }
-
-            const params = new URLSearchParams();
-            if (gradeFilter !== 'all') params.append('gradeFilter', gradeFilter);
-            if (studentTypeFilter !== 'all') params.append('studentTypeFilter', studentTypeFilter);
-
-            const response = await api.get(
-                `/students/${user.department.id}/${selectedTerm}?${params.toString()}`
-            );
-            setStudents(response.data);
-        } catch (error) {
-            console.error('Error fetching students:', error);
-            setError('Öğrenciler yüklenirken hata oluştu.');
-        } finally {
-            setLoading(false);
-        }
-    };
+    const { terms, selectedTerm, setSelectedTerm } = useTerms(setError);
+    const { students, fetchStudents } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter, setLoading, setError);
 
     // Get term dates for the selected term
     const getSelectedTermDates = () => {
@@ -179,16 +129,12 @@ const EarlyEvaluation = () => {
                     grade: evaluationData[internshipId].grade,
                     gradeComment: evaluationData[internshipId].reason,
                     // Carry both baselines so a stale evaluation cannot overwrite a newer grade or comment.
-                    expectedGrade: student.currentInternship.grade ?? null,
-                    expectedGradeComment: student.currentInternship.gradeComment ?? null
+                    ...gradeBaseline(student.currentInternship)
                 };
             });
 
             // First, save the grades
-            const gradeResponse = await api.post(
-                '/grade-internships-bulk',
-                { grades }
-            );
+            const gradeResponse = await saveGrades(grades);
 
             console.log('Grades saved:', gradeResponse.data);
 

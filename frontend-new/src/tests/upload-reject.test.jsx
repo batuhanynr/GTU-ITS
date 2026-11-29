@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import ChairUpload from '../pages/Chair/UploadInternshipPDF';
-import MemberUpload from '../pages/Member/UploadInternshipPDF';
+import ChairUpload from '../pages/shared/UploadInternshipPDF';
+import MemberUpload from '../pages/shared/UploadInternshipPDF';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'test-token' } }));

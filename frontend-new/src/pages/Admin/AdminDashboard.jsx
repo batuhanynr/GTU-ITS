@@ -1,124 +1,14 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
+import DashboardLayout from '../shared/DashboardLayout';
 import CommissionChairAssignment from './CommissionChairAssignment';
 import CommissionStatus from './CommissionStatus';
-import authService from '../../services/authService';
 import './AdminDashboard.css';
 
-const AdminDashboard = () => {
-    const navigate = useNavigate();
-    const user = authService.getCurrentUser();
-    const [activePage, setActivePage] = useState('home'); // Track active page
+const pages = [
+    { id: 'home', icon: 'fa-house', label: 'Ana Sayfa' },
+    { id: 'assign-chair', icon: 'fa-users-gear', label: 'Komisyon Başkanı Atama', screen: <CommissionChairAssignment /> },
+    { id: 'view-status', icon: 'fa-list-check', label: 'Komisyon Durumu Görüntüle', screen: <CommissionStatus /> },
+];
 
-    const handleLogout = () => {
-        authService.logout();
-        navigate('/');
-    };
-
-    // Render content based on active page
-    const renderContent = () => {
-        switch (activePage) {
-            case 'assign-chair':
-                return <CommissionChairAssignment />;
-            case 'view-status':
-                return <CommissionStatus />;
-            default:
-                return (
-                    <div>
-                        <div className="info-bar">
-                            <i className="fa-solid fa-circle-info"></i>
-                            <strong>Bilgilendirme:</strong> Staj Takip Sistemi Admin Paneline hoş geldiniz.
-                        </div>
-                        <h2>Ana Sayfa</h2>
-                        <p>Hoş geldiniz, <strong>{user.name || user.username}</strong>!</p>
-                        <div className="card-container">
-                            <div className="card">
-                                <h3>Kullanıcı Bilgileri</h3>
-                                <p><strong>E-posta:</strong> {user.email}</p>
-                                <p><strong>Rol:</strong> {user.role?.name}</p>
-                                {user.department && <p><strong>Bölüm:</strong> {user.department.name}</p>}
-                            </div>
-                        </div>
-                    </div>
-                );
-        }
-    };
-
-    return (
-        <div className="dashboard-body">
-            <Header />
-            
-            <div className="dashboard-container">
-                {/* Sidebar */}
-                <aside className="sidebar">
-                    <div className="sidebar-header">
-                        <h3>Staj Takip Sistemi</h3>
-                    </div>
-                    <nav className="sidebar-nav">
-                        <ul>
-                            <li>
-                                <a 
-                                    href="#!" 
-                                    className={activePage === 'home' ? 'active' : ''}
-                                    onClick={(e) => { e.preventDefault(); setActivePage('home'); }}
-                                >
-                                    <i className="fa-solid fa-house"></i>
-                                    <span>Ana Sayfa</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a 
-                                    href="#!" 
-                                    className={activePage === 'assign-chair' ? 'active' : ''}
-                                    onClick={(e) => { e.preventDefault(); setActivePage('assign-chair'); }}
-                                >
-                                    <i className="fa-solid fa-users-gear"></i>
-                                    <span>Komisyon Başkanı Atama</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a 
-                                    href="#!" 
-                                    className={activePage === 'view-status' ? 'active' : ''}
-                                    onClick={(e) => { e.preventDefault(); setActivePage('view-status'); }}
-                                >
-                                    <i className="fa-solid fa-list-check"></i>
-                                    <span>Komisyon Durumu Görüntüle</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
-                </aside>
-
-                {/* Main Content */}
-                <main className="main-content">
-                    {/* Top Navbar */}
-                    <nav className="top-navbar">
-                        <div className="nav-left">
-                            <a href="#!" className="nav-icon" title="Ana Sayfa" onClick={(e) => { e.preventDefault(); setActivePage('home'); }}>
-                                <i className="fa-solid fa-house"></i>
-                            </a>
-                        </div>
-                        <div className="nav-right">
-                            <div className="profile-menu">
-                                <i className="fa-solid fa-circle-user profile-icon"></i>
-                                <span className="profile-name">{(user.name || user.username).toUpperCase()}</span>
-                            </div>
-                            <button className="logout-button-small" onClick={handleLogout}>
-                                <i className="fa-solid fa-right-from-bracket"></i> Çıkış
-                            </button>
-                        </div>
-                    </nav>
-
-                    {/* Content Area */}
-                    <div className="content-area">
-                        {renderContent()}
-                    </div>
-                </main>
-            </div>
-        </div>
-    );
-};
-
-export default AdminDashboard;
+export default function AdminDashboard() {
+    return <DashboardLayout title="Staj Takip Sistemi" pages={pages} isAdmin />;
+}

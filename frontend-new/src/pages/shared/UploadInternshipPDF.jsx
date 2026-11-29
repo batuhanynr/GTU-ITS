@@ -1,3 +1,4 @@
+import { useToast } from '../../hooks/useToast';
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
@@ -22,19 +23,13 @@ const UploadInternshipPDF = () => {
     const [showAddTermModal, setShowAddTermModal] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [toast, setToast] = useState({ show: false, message: '', type: '' });
+    const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
     const [newTerm, setNewTerm] = useState({
         name: '',
         startDate: '',
         endDate: ''
     });
-
-    // Toast notification helper
-    const showToast = (message, type = 'info') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 4000);
-    };
 
     const showConfirm = (message, onConfirm) => {
         setConfirmDialog({ show: true, message, onConfirm });
@@ -705,7 +700,7 @@ const UploadInternshipPDF = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={() => setToast({ show: false, message: '', type: '' })}>
+                    <button className="toast-close" onClick={dismissToast}>
                         <i className="fa-solid fa-times"></i>
                     </button>
                 </div>
