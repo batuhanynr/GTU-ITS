@@ -120,8 +120,7 @@ Works on any Node host (Railway, Render, Fly.io, a VM, etc.). Key points:
 
 ## 5. Frontend deployment (React static build)
 
-CRA produces static files — host them anywhere (Vercel, Netlify, Railway static,
-S3+CloudFront, nginx).
+Vite builds static files that can be served by nginx, a CDN or a static hosting service.
 
 1. Point the build at your backend. Either edit `frontend-new/.env.production`:
    ```env
