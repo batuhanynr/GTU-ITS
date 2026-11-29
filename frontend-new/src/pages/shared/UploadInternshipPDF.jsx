@@ -1,5 +1,7 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTerms } from '../../hooks/useTerms';
 import { useToast } from '../../hooks/useToast';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './UploadInternshipPDF.css';
@@ -14,15 +16,23 @@ const withDocument = (data, file) => {
 };
 
 const UploadInternshipPDF = () => {
-    const [terms, setTerms] = useState([]);
-    const [selectedTermId, setSelectedTermId] = useState('');
+    const { mutateAsync: createTerm } = useMutation({
+        mutationFn: data => api.post('/terms', data),
+    });
+    const { mutateAsync: createInternship } = useMutation({
+        mutationFn: data => api.post('/internship/create', data), onSuccess: () => client.invalidateQueries({ queryKey: ['students'] }),
+    });
+    const { mutateAsync: parsePdf } = useMutation({
+        mutationFn: data => api.post('/internship/parse-pdf', data),
+    });
+    const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
     const [uploadedFiles, setUploadedFiles] = useState([]);
     const [currentStudentIndex, setCurrentStudentIndex] = useState(0);
     const [studentsData, setStudentsData] = useState([]);
     const [showValidation, setShowValidation] = useState(false);
     const [showAddTermModal, setShowAddTermModal] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const [actionError, setError] = useState(null);
     const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
     const [newTerm, setNewTerm] = useState({
@@ -31,26 +41,10 @@ const UploadInternshipPDF = () => {
         endDate: ''
     });
 
+    const error = actionError || termsError;
+    const client = useQueryClient();
     const showConfirm = (message, onConfirm) => {
         setConfirmDialog({ show: true, message, onConfirm });
-    };
-
-    // Fetch terms on component mount
-    useEffect(() => {
-        fetchTerms();
-    }, []);
-
-    const fetchTerms = async () => {
-        try {
-            const response = await api.get('/terms');
-            setTerms(response.data);
-            if (response.data.length > 0) {
-                setSelectedTermId(response.data[0].id);
-            }
-        } catch (err) {
-            console.error('Error fetching terms:', err);
-            showToast('Dönemler yüklenirken hata oluştu.', 'error');
-        }
     };
 
     const handleFileUpload = async (e) => {
@@ -68,11 +62,7 @@ const UploadInternshipPDF = () => {
                 const formData = new FormData();
                 formData.append('file', file);
 
-                const response = await api.post('/internship/parse-pdf', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data'
-                    }
-                });
+                const response = await parsePdf(formData);
 
                 if (response.data.success) {
                     const parsed = response.data.data;
@@ -158,9 +148,7 @@ const UploadInternshipPDF = () => {
 
             console.log('Creating internship:', internshipData);
 
-            const response = await api.post(
-                '/internship/create',
-                withDocument(internshipData, student.originalFile)
+            const response = await createInternship(withDocument(internshipData, student.originalFile)
             );
 
             console.log('Internship created:', response.data);
@@ -221,9 +209,7 @@ const UploadInternshipPDF = () => {
                         isErasmus: student.studentInfo.isErasmus
                     };
 
-                    await api.post(
-                        '/internship/create',
-                        withDocument(internshipData, student.originalFile)
+                    await createInternship(withDocument(internshipData, student.originalFile)
                     );
 
                     successCount++;
@@ -318,9 +304,10 @@ const UploadInternshipPDF = () => {
         }
         setLoading(true);
         try {
-            const response = await api.post('/terms', newTerm);
+            const response = await createTerm(newTerm);
             // Select the persisted term only after the server confirms creation.
-            setTerms(previous => [response.data, ...previous]);
+            await client.cancelQueries({ queryKey: ['terms'] });
+            client.setQueryData(['terms'], (previous = []) => [response.data, ...previous]);
             setSelectedTermId(response.data.id);
             setShowAddTermModal(false);
             setNewTerm({ name: '', startDate: '', endDate: '' });

@@ -1,22 +1,19 @@
-import { gradeBaseline, saveGrades } from '../../hooks/useBulkGradeSave';
+import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
+import { useTerms } from '../../hooks/useTerms';
+import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useToast } from '../../hooks/useToast';
-import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
-import authService from '../../services/authService';
+import React, { useState } from 'react';
 import './GradeInternship.css';
 
 
 const GradeInternship = () => {
-    const [terms, setTerms] = useState([]);
-    const [selectedTermId, setSelectedTermId] = useState('');
+    const saveGrades = useBulkGradeSave();
+    const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
     const [gradeFilter, setGradeFilter] = useState('ungraded');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [studentGrades, setStudentGrades] = useState({});
     const [studentNotes, setStudentNotes] = useState({});
-    const [students, setStudents] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
     const { toast, showToast, dismissToast } = useToast();
     // Tracks unsaved grade/note edits so we can warn before they are discarded.
     const [isDirty, setIsDirty] = useState(false);
@@ -25,76 +22,21 @@ const GradeInternship = () => {
     // True while a save is in flight, to block double submits and term/filter changes.
     const [saving, setSaving] = useState(false);
 
-    // Fetch terms from backend
-    useEffect(() => {
-        const fetchTerms = async () => {
-            try {
-                const response = await api.get('/terms');
-                setTerms(response.data);
-                if (response.data.length > 0) {
-                    setSelectedTermId(response.data[0].id);
-                }
-            } catch (err) {
-                console.error('Error fetching terms:', err);
-                setError('Failed to load terms');
-            }
-        };
-        fetchTerms();
-    }, []);
+    const { students: rows, fetching: loading, studentsError, fetchStudents } =
+        useDepartmentStudents(selectedTermId, gradeFilter, studentTypeFilter);
+    const [snapshot, setSnapshot] = useState(null);
+    const students = snapshot || rows || [];
+    const error = termsError || studentsError;
 
-    // Fetch students when term or filters change
-    useEffect(() => {
-        if (!selectedTermId) return;
-
-        const fetchStudents = async () => {
-            setLoading(true);
-            setError(null);
-            try {
-                const user = authService.getCurrentUser();
-                if (!user || !user.department) {
-                    setError('Kullanıcı bölümü bulunamadı.');
-                    setLoading(false);
-                    return;
-                }
-
-                const queryParams = new URLSearchParams();
-                if (gradeFilter !== 'all') {
-                    queryParams.append('gradeFilter', gradeFilter);
-                }
-                if (studentTypeFilter !== 'all') {
-                    queryParams.append('studentTypeFilter', studentTypeFilter);
-                }
-
-                const response = await api.get(
-                    `/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
-                );
-                setStudents(response.data);
-
-                // Initialize grades and notes from backend data
-                const grades = {};
-                const notes = {};
-                response.data.forEach(student => {
-                    if (student.currentInternship?.grade) {
-                        grades[student.currentInternship.id] = student.currentInternship.grade;
-                    }
-                    if (student.currentInternship?.gradeComment) {
-                        notes[student.currentInternship.id] = student.currentInternship.gradeComment;
-                    }
-                });
-                setStudentGrades(grades);
-                setStudentNotes(notes);
-                setIsDirty(false); // freshly loaded data is not dirty
-                setEditedIds(new Set()); // nothing edited yet for this load
-            } catch (err) {
-                console.error('Error fetching students:', err);
-                setError('Failed to load students');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchStudents();
-    }, [selectedTermId, gradeFilter, studentTypeFilter]);
+    const changeFilter = (setter, value) => {
+        if (!confirmDiscardIfDirty()) return;
+        setSnapshot(null);
+        setStudentGrades({});
+        setStudentNotes({});
+        setEditedIds(new Set());
+        setIsDirty(false);
+        setter(value);
+    };
 
     // Filtreleme (local search only)
     const filteredStudents = students.filter(student => {
@@ -116,6 +58,7 @@ const GradeInternship = () => {
             ...prev,
             [internshipId]: grade
         }));
+        setSnapshot(students);
         setIsDirty(true);
         markEdited(internshipId);
     };
@@ -125,6 +68,7 @@ const GradeInternship = () => {
             ...prev,
             [internshipId]: note
         }));
+        setSnapshot(students);
         setIsDirty(true);
         markEdited(internshipId);
     };
@@ -146,8 +90,8 @@ const GradeInternship = () => {
                 // Only submit rows the user actually edited, so unchanged rows can't overwrite others.
                 if (!editedIds.has(internshipId)) return;
 
-                const grade = studentGrades[internshipId];
-                const gradeComment = studentNotes[internshipId]?.trim();
+                const grade = studentGrades[internshipId] ?? student.currentInternship.grade;
+                const gradeComment = (studentNotes[internshipId] ?? student.currentInternship.gradeComment)?.trim();
 
                 // Only submit if grade is set
                 if (grade && (grade === 'S' || grade === 'U')) {
@@ -196,18 +140,7 @@ const GradeInternship = () => {
                 showToast(`${successCount} öğrencinin notu başarıyla kaydedildi!`, 'success');
             }
 
-            // Refresh the student list
-            const user = authService.getCurrentUser();
-            const queryParams = new URLSearchParams();
-            if (gradeFilter !== 'all') {
-                queryParams.append('gradeFilter', gradeFilter);
-            }
-            if (studentTypeFilter !== 'all') {
-                queryParams.append('studentTypeFilter', studentTypeFilter);
-            }
-            const refreshResponse = await api.get(
-                `/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
-            );
+            const refreshResponse = await fetchStudents({ throwOnError: true });
             // Keep failed/conflicting rows visible even if the refreshed filter now excludes them.
             const failedIds = new Set((errors || []).map(e => e.internshipId));
             const refreshed = refreshResponse.data;
@@ -217,7 +150,7 @@ const GradeInternship = () => {
                 return id && failedIds.has(id) && !refreshedIds.has(id);
             });
             const combined = [...refreshed, ...keptFailedRows];
-            setStudents(combined);
+            setSnapshot(errorCount ? combined : null);
 
             // Keep pending edits for failed rows (independent of the filter); clear saved rows.
             const grades = {}, notes = {};
@@ -287,7 +220,7 @@ const GradeInternship = () => {
 
     // Get term dates for range check
     const getTermDates = () => {
-        const term = terms.find(t => t.id === selectedTermId);
+        const term = terms.find(t => t.id === Number(selectedTermId));
         if (!term) return { start: '', end: '' };
         return {
             start: term.startDate.split('T')[0],
@@ -316,7 +249,7 @@ const GradeInternship = () => {
                         <select 
                             id="term-select"
                             value={selectedTermId}
-                            onChange={(e) => { const v = parseInt(e.target.value); if (confirmDiscardIfDirty()) setSelectedTermId(v); }}
+                            onChange={(e) => { const v = parseInt(e.target.value); changeFilter(setSelectedTermId, v); }}
                             disabled={loading || saving}
                         >
                             {terms.map(term => (
@@ -330,7 +263,7 @@ const GradeInternship = () => {
                         <select 
                             id="grade-filter"
                             value={gradeFilter}
-                            onChange={(e) => { const v = e.target.value; if (confirmDiscardIfDirty()) setGradeFilter(v); }}
+                            onChange={(e) => { const v = e.target.value; changeFilter(setGradeFilter, v); }}
                             disabled={loading || saving}
                         >
                             <option value="all">Tümü</option>
@@ -345,7 +278,7 @@ const GradeInternship = () => {
                         <select 
                             id="type-filter"
                             value={studentTypeFilter}
-                            onChange={(e) => { const v = e.target.value; if (confirmDiscardIfDirty()) setStudentTypeFilter(v); }}
+                            onChange={(e) => { const v = e.target.value; changeFilter(setStudentTypeFilter, v); }}
                             disabled={loading || saving}
                         >
                             <option value="all">Tümü</option>
@@ -376,7 +309,7 @@ const GradeInternship = () => {
             {/* Puanlama Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id === selectedTermId)?.name || 'Dönem'} Staj Puanlama</h3>
+                    <h3>{terms.find(t => t.id === Number(selectedTermId))?.name || 'Dönem'} Staj Puanlama</h3>
                     <span className="student-count">{filteredStudents.length} öğrenci</span>
                 </div>
                 

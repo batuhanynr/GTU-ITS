@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from './render';
 import Upload from '../pages/shared/UploadInternshipPDF';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));

@@ -1,27 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
 import './CommissionStatus.css';
 
 const CommissionStatus = () => {
-    const [commissionData, setCommissionData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        fetchCommissionStatus();
-    }, []);
-
-    const fetchCommissionStatus = async () => {
-        try {
-            const response = await api.get('/commission-status');
-            setCommissionData(response.data);
-        } catch (err) {
-            console.error('Error fetching commission status:', err);
-            setError('Komisyon durumu yüklenirken bir hata oluştu.');
-        } finally {
-            setLoading(false);
-        }
-    };
+    const { data: commissionData = [], isLoading: loading, isError } = useQuery({
+        queryKey: ['commission-status'],
+        queryFn: async () => (await api.get('/commission-status')).data,
+    });
+    const error = isError && 'Komisyon durumu yüklenirken bir hata oluştu.';
 
     const handleExportPDF = () => {
         window.print();

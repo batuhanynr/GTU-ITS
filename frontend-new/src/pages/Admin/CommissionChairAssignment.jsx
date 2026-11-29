@@ -1,13 +1,12 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../../hooks/useToast';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import api from '../../services/api';
 import './CommissionChairAssignment.css';
 
 // API Configuration
 
 const CommissionChairAssignment = () => {
-    const [departments, setDepartments] = useState([]);
-    const [currentChair, setCurrentChair] = useState(null);
     const [formData, setFormData] = useState({
         departmentId: '',
         firstName: '',
@@ -16,9 +15,8 @@ const CommissionChairAssignment = () => {
         temporaryPassword: ''
     });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [actionError, setError] = useState('');
     const [success, setSuccess] = useState('');
-    const [showWarning, setShowWarning] = useState(false);
     const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
 
@@ -26,42 +24,20 @@ const CommissionChairAssignment = () => {
         setConfirmDialog({ show: true, message, onConfirm });
     };
 
-    useEffect(() => {
-        fetchDepartments();
-    }, []);
-
-    const fetchDepartments = async () => {
-        try {
-            const response = await api.get('/departments');
-            setDepartments(response.data);
-        } catch (err) {
-            console.error('Error fetching departments:', err);
-            setError('Bölümler yüklenirken bir hata oluştu.');
-        }
-    };
-
-    const fetchCurrentChair = async (departmentId) => {
-        if (!departmentId) {
-            setCurrentChair(null);
-            return;
-        }
-        
-        try {
-            const response = await api.get(`/department-chair/${departmentId}`);
-            setCurrentChair(response.data);
-            
-            // Show warning if there's already a chair
-            if (response.data) {
-                setShowWarning(true);
-            } else {
-                setShowWarning(false);
-            }
-        } catch (err) {
-            console.error('Error fetching current chair:', err);
-            setCurrentChair(null);
-            setShowWarning(false);
-        }
-    };
+    const client = useQueryClient();
+    const { data: departments = [], isError } = useQuery({
+        queryKey: ['departments'], queryFn: async () => (await api.get('/departments')).data,
+    });
+    const { data: currentChair } = useQuery({
+        queryKey: ['chair', formData.departmentId], enabled: Boolean(formData.departmentId),
+        queryFn: async () => (await api.get(`/department-chair/${formData.departmentId}`)).data,
+    });
+    const showWarning = Boolean(currentChair);
+    const refreshChair = () => Promise.all([
+        client.invalidateQueries({ queryKey: ['chair'] }),
+        client.invalidateQueries({ queryKey: ['commission-status'] }),
+    ]);
+    const error = actionError || (isError && 'Bölümler yüklenirken bir hata oluştu.');
 
     const handleDepartmentChange = (e) => {
         const deptId = e.target.value;
@@ -71,7 +47,6 @@ const CommissionChairAssignment = () => {
         });
         setError('');
         setSuccess('');
-        fetchCurrentChair(deptId);
     };
 
     const handleChange = (e) => {
@@ -91,8 +66,7 @@ const CommissionChairAssignment = () => {
             try {
                 await api.delete(`/remove-commission-chair/${currentChair.id}`);
                 showToast('Komisyon başkanı başarıyla kaldırıldı.', 'success');
-                setCurrentChair(null);
-                setShowWarning(false);
+                await refreshChair();
             } catch (err) {
                 console.error('Error removing chair:', err);
                 showToast(err.response?.data?.error || 'Başkan kaldırılırken bir hata oluştu.', 'error');
@@ -138,7 +112,7 @@ const CommissionChairAssignment = () => {
             setFormData({ departmentId: formData.departmentId, firstName: '', lastName: '', email: '', temporaryPassword: '' });
             
             // Refresh current chair
-            fetchCurrentChair(formData.departmentId);
+            await refreshChair();
         } catch (err) {
             console.error('Error assigning chair:', err);
             showToast(err.response?.data?.error || 'Atama sırasında bir hata oluştu.', 'error');

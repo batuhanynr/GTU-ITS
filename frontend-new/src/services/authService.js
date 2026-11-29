@@ -1,3 +1,4 @@
+import { queryClient } from './queryClient';
 import api from './api';
 
 const authService = {
@@ -7,6 +8,7 @@ const authService = {
             const response = await api.post('/login', { email, password });
             // Save token to localStorage if login successful
             if (response.data.token) {
+                queryClient.clear();
                 localStorage.setItem('token', response.data.token);
                 localStorage.setItem('user', JSON.stringify(response.data.user));
             }
@@ -48,6 +50,7 @@ const authService = {
 
     // Logout function
     logout: () => {
+        queryClient.clear();
         localStorage.removeItem('token');
         localStorage.removeItem('user');
     },
