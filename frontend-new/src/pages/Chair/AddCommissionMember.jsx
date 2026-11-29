@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { memberSchema } from '../../forms/schemas';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useToast } from '../../hooks/useToast';
 import React, { useState } from 'react';
@@ -7,11 +10,14 @@ import './AddCommissionMember.css';
 
 
 const AddCommissionMember = () => {
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        temporaryPassword: ''
+    const { register, handleSubmit: submit, formState: { errors }, reset } = useForm({
+        resolver: zodResolver(memberSchema),
+        defaultValues: {
+            firstName: '',
+            lastName: '',
+            email: '',
+            temporaryPassword: ''
+        },
     });
     const [loading, setLoading] = useState(false);
     const [actionError, setError] = useState('');
@@ -42,15 +48,6 @@ const AddCommissionMember = () => {
     const error = actionError || (!department && 'Kullanıcı bölümü bulunamadı.') ||
         (isError && 'Komisyon üyeleri yüklenirken hata oluştu.');
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-        setError('');
-        setSuccess('');
-    };
-
     const handleRemoveMember = async (memberId) => {
         showConfirm('Bu komisyon üyesini kaldırmak istediğinizden emin misiniz?', async () => {
             setLoading(true);
@@ -69,8 +66,7 @@ const AddCommissionMember = () => {
         });
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (formData) => {
         setLoading(true);
         setError('');
         setSuccess('');
@@ -92,7 +88,7 @@ const AddCommissionMember = () => {
             });
 
             showToast(response.data.message || 'Komisyon üyesi başarıyla eklendi!', 'success');
-            setFormData({ firstName: '', lastName: '', email: '', temporaryPassword: '' });
+            reset();
         } catch (error) {
             console.error('Error creating member:', error);
             showToast(error.response?.data?.error || 'Üye eklenirken hata oluştu.', 'error');
@@ -114,19 +110,19 @@ const AddCommissionMember = () => {
                     {error && <div className="error-message">{error}</div>}
                     {success && <div className="success-message">{success}</div>}
 
-                    <form className="formatted-form" onSubmit={handleSubmit}>
+                    <form noValidate className="formatted-form" onSubmit={submit(handleSubmit)}>
                         <div className="form-group">
                             <label htmlFor="firstName">İsim:</label>
                             <input
                                 type="text"
                                 id="firstName"
-                                name="firstName"
                                 placeholder="Örn: Ali"
-                                value={formData.firstName}
-                                onChange={handleChange}
+                                {...register('firstName')}
+                                aria-invalid={Boolean(errors.firstName)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.firstName && <span role="alert">{errors.firstName.message}</span>}
                         </div>
 
                         <div className="form-group">
@@ -134,13 +130,13 @@ const AddCommissionMember = () => {
                             <input
                                 type="text"
                                 id="lastName"
-                                name="lastName"
                                 placeholder="Örn: Yılmaz"
-                                value={formData.lastName}
-                                onChange={handleChange}
+                                {...register('lastName')}
+                                aria-invalid={Boolean(errors.lastName)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.lastName && <span role="alert">{errors.lastName.message}</span>}
                         </div>
 
                         <div className="form-group">
@@ -148,13 +144,13 @@ const AddCommissionMember = () => {
                             <input
                                 type="email"
                                 id="email"
-                                name="email"
                                 placeholder="Örn: ali.yilmaz@gtu.edu.tr"
-                                value={formData.email}
-                                onChange={handleChange}
+                                {...register('email')}
+                                aria-invalid={Boolean(errors.email)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.email && <span role="alert">{errors.email.message}</span>}
                         </div>
 
                         <div className="form-group">
@@ -162,13 +158,13 @@ const AddCommissionMember = () => {
                             <input
                                 type="password"
                                 id="temporaryPassword"
-                                name="temporaryPassword"
                                 placeholder="Geçici şifre belirleyin"
-                                value={formData.temporaryPassword}
-                                onChange={handleChange}
+                                {...register('temporaryPassword')}
+                                aria-invalid={Boolean(errors.temporaryPassword)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.temporaryPassword && <span role="alert">{errors.temporaryPassword.message}</span>}
                         </div>
 
                         <button 

@@ -16,3 +16,13 @@ test('shows a rejected login and keeps the form available for another attempt', 
     expect(await screen.findByText('E-posta veya şifre hatalı')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Giriş' })).toBeEnabled();
 });
+
+test('shows field errors before sending an invalid login', async () => {
+    authService.login.mockClear();
+    render(<Login />);
+    fireEvent.change(screen.getByLabelText('E-posta'), { target: { value: 'invalid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Giriş' }));
+    expect(await screen.findByText('Geçerli bir e-posta adresi giriniz.')).toBeInTheDocument();
+    expect(screen.getByText('Şifrenizi giriniz.')).toBeInTheDocument();
+    expect(authService.login).not.toHaveBeenCalled();
+});

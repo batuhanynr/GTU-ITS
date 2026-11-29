@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { termSchema } from '../../forms/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useToast } from '../../hooks/useToast';
@@ -5,7 +8,7 @@ import React, { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './UploadInternshipPDF.css';
-import { validateUploadStudent } from '../../utils/validateUploadStudent';
+import { uploadStudentSchema } from '../../utils/validateUploadStudent';
 
 
 const withDocument = (data, file) => {
@@ -28,17 +31,18 @@ const UploadInternshipPDF = () => {
     const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
     const [uploadedFiles, setUploadedFiles] = useState([]);
     const [currentStudentIndex, setCurrentStudentIndex] = useState(0);
-    const [studentsData, setStudentsData] = useState([]);
+    const review = useForm({ defaultValues: { students: [] } });
+    const studentsData = review.watch('students');
+    const setStudentsData = students => review.reset({ students });
     const [showValidation, setShowValidation] = useState(false);
     const [showAddTermModal, setShowAddTermModal] = useState(false);
     const [loading, setLoading] = useState(false);
     const [actionError, setError] = useState(null);
     const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
-    const [newTerm, setNewTerm] = useState({
-        name: '',
-        startDate: '',
-        endDate: ''
+    const termForm = useForm({
+        defaultValues: { name: '', startDate: '', endDate: '' },
+        resolver: zodResolver(termSchema),
     });
 
     const error = actionError || termsError;
@@ -114,62 +118,6 @@ const UploadInternshipPDF = () => {
         }
     };
 
-    const handleConfirmStudent = async () => {
-        const student = studentsData[currentStudentIndex];
-        setLoading(true);
-        setError(null);
-
-        try {
-            const user = authService.getCurrentUser();
-            if (!user || !user.department) {
-                throw new Error('Kullanıcı bölümü bulunamadı.');
-            }
-
-            const validationError = validateUploadStudent(student);
-            if (validationError) throw new Error(validationError);
-
-            // Prepare internship data
-            const internshipData = {
-                studentId: student.studentInfo.studentNumber,
-                studentName: student.studentInfo.name,
-                studentEmail: student.studentInfo.email,
-                studentPhone: student.studentInfo.phone || '',
-                companyName: student.internshipInfo.companyName,
-                contactName: student.internshipInfo.contactName || null,
-                contactPosition: student.internshipInfo.contactPosition || null,
-                startDate: student.internshipInfo.startDate,
-                endDate: student.internshipInfo.endDate,
-                duration: student.internshipInfo.duration ?? 20,
-                internshipType: student.internshipInfo.type, // Already STAJ1 or STAJ2 from dropdown
-                termId: selectedTermId,
-                departmentId: user.department.id,
-                isErasmus: student.studentInfo.isErasmus
-            };
-
-            console.log('Creating internship:', internshipData);
-
-            const response = await createInternship(withDocument(internshipData, student.originalFile)
-            );
-
-            console.log('Internship created:', response.data);
-            
-            // Move to next student or finish
-            if (currentStudentIndex < studentsData.length - 1) {
-                setCurrentStudentIndex(currentStudentIndex + 1);
-                showToast('Staj başarıyla kaydedildi!', 'success');
-            } else {
-                showToast('Tüm öğrenciler başarıyla kaydedildi!', 'success');
-                resetForm();
-            }
-        } catch (err) {
-            console.error('Error creating internship:', err);
-            const errorMsg = err.response?.data?.error || err.message;
-            setError('Staj kaydedilirken hata oluştu: ' + errorMsg);
-        } finally {
-            setLoading(false);
-        }
-    };
-
     const handleSaveAll = async () => {
         setLoading(true);
         setError(null);
@@ -190,8 +138,8 @@ const UploadInternshipPDF = () => {
                 const student = studentsData[i];
                 
                 try {
-                    const validationError = validateUploadStudent(student);
-                    if (validationError) throw new Error(validationError);
+                    const result = uploadStudentSchema.safeParse(student);
+                    if (!result.success) throw new Error(result.error.issues[0].message);
                     const internshipData = {
                         studentId: student.studentInfo.studentNumber,
                         studentName: student.studentInfo.name,
@@ -204,7 +152,7 @@ const UploadInternshipPDF = () => {
                         endDate: student.internshipInfo.endDate,
                         duration: student.internshipInfo.duration ?? 20,
                         internshipType: student.internshipInfo.type,
-                        termId: selectedTermId,
+                        termId: Number(selectedTermId),
                         departmentId: user.department.id,
                         isErasmus: student.studentInfo.isErasmus
                     };
@@ -225,6 +173,12 @@ const UploadInternshipPDF = () => {
             // Keep only failed records so retrying cannot submit successful records twice.
             if (failedStudents.length) {
                 setStudentsData(failedStudents);
+                failedStudents.forEach((row, index) => {
+                    const result = uploadStudentSchema.safeParse(row);
+                    for (const issue of result.error?.issues || []) {
+                        review.setError(`students.${index}.${issue.path.join('.')}`, { message: issue.message });
+                    }
+                });
                 setUploadedFiles(failedStudents.map(student => student.fileName));
                 setCurrentStudentIndex(0);
             }
@@ -293,15 +247,7 @@ const UploadInternshipPDF = () => {
         setError(null);
     };
 
-    const handleAddTerm = async () => {
-        if (!newTerm.name || !newTerm.startDate || !newTerm.endDate) {
-            showToast('Lütfen tüm alanları doldurun!', 'warning');
-            return;
-        }
-        if (newTerm.endDate < newTerm.startDate) {
-            showToast('Bitiş tarihi başlangıçtan önce olamaz.', 'warning');
-            return;
-        }
+    const handleAddTerm = async newTerm => {
         setLoading(true);
         try {
             const response = await createTerm(newTerm);
@@ -310,7 +256,7 @@ const UploadInternshipPDF = () => {
             client.setQueryData(['terms'], (previous = []) => [response.data, ...previous]);
             setSelectedTermId(response.data.id);
             setShowAddTermModal(false);
-            setNewTerm({ name: '', startDate: '', endDate: '' });
+            termForm.reset();
             showToast('Dönem başarıyla eklendi!', 'success');
         } catch (err) {
             showToast(err.response?.data?.error || 'Dönem kaydedilemedi.', 'error');
@@ -325,16 +271,6 @@ const UploadInternshipPDF = () => {
             return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
         }
         return dateStr;
-    };
-
-    const handleInputChange = (field, value, section = 'studentInfo') => {
-        const updatedStudents = [...studentsData];
-        if (section === 'internshipInfo') {
-            updatedStudents[currentStudentIndex].internshipInfo[field] = value;
-        } else {
-            updatedStudents[currentStudentIndex].studentInfo[field] = value;
-        }
-        setStudentsData(updatedStudents);
     };
 
     const currentStudent = studentsData[currentStudentIndex];
@@ -439,41 +375,41 @@ const UploadInternshipPDF = () => {
                                 <label>Adı Soyadı</label>
                                 <input 
                                     type="text" 
-                                    value={currentStudent.studentInfo.name}
-                                    onChange={(e) => handleInputChange('name', e.target.value, 'studentInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.name`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Öğrenci No</label>
                                 <input 
                                     type="text" 
-                                    value={currentStudent.studentInfo.studentNumber}
-                                    onChange={(e) => handleInputChange('studentNumber', e.target.value, 'studentInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.studentNumber`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Telefon</label>
                                 <input 
                                     type="tel" 
-                                    value={currentStudent.studentInfo.phone}
-                                    onChange={(e) => handleInputChange('phone', e.target.value, 'studentInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.phone`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>E-posta</label>
                                 <input 
                                     type="email" 
-                                    value={currentStudent.studentInfo.email}
-                                    onChange={(e) => handleInputChange('email', e.target.value, 'studentInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.email`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.email && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.email.message}</span>}
                             </div>
                             <div className="checkbox-group">
                                 <input 
                                     type="checkbox" 
                                     id={`erasmus-${currentStudentIndex}`}
-                                    checked={currentStudent.studentInfo.isErasmus}
-                                    onChange={(e) => handleInputChange('isErasmus', e.target.checked, 'studentInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.isErasmus`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.isErasmus && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.isErasmus.message}</span>}
                                 <label htmlFor={`erasmus-${currentStudentIndex}`}>Erasmus Stajı</label>
                             </div>
                         </div>
@@ -484,8 +420,7 @@ const UploadInternshipPDF = () => {
                             <div className="compact-form-group">
                                 <label>Staj Tipi</label>
                                 <select 
-                                    value={currentStudent.internshipInfo.type}
-                                    onChange={(e) => handleInputChange('type', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.type`)}
                                 >
                                     <option value="STAJ1">Zorunlu Staj 1</option>
                                     <option value="STAJ2">Zorunlu Staj 2</option>
@@ -495,46 +430,46 @@ const UploadInternshipPDF = () => {
                                 <label>Başlangıç</label>
                                 <input 
                                     type="date" 
-                                    value={currentStudent.internshipInfo.startDate}
-                                    onChange={(e) => handleInputChange('startDate', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.startDate`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Bitiş</label>
                                 <input 
                                     type="date" 
-                                    value={currentStudent.internshipInfo.endDate}
-                                    onChange={(e) => handleInputChange('endDate', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.endDate`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label htmlFor="internship-duration">Staj Süresi (İş Günü)</label>
-                                <input id="internship-duration" type="number" min="1" value={currentStudent.internshipInfo.duration ?? ''}
-                                    onChange={e => handleInputChange('duration', e.target.value, 'internshipInfo')} />
+                                <input id="internship-duration" type="number" min="1" {...review.register(`students.${currentStudentIndex}.internshipInfo.duration`)} />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Kurum Adı</label>
                                 <input 
                                     type="text" 
-                                    value={currentStudent.internshipInfo.companyName}
-                                    onChange={(e) => handleInputChange('companyName', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.companyName`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Kurum Tel.</label>
                                 <input 
                                     type="tel" 
-                                    value={currentStudent.internshipInfo.companyPhone || ''}
-                                    onChange={(e) => handleInputChange('companyPhone', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.companyPhone`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label>Kurum Mail</label>
                                 <input 
                                     type="email" 
-                                    value={currentStudent.internshipInfo.companyEmail || ''}
-                                    onChange={(e) => handleInputChange('companyEmail', e.target.value, 'internshipInfo')}
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.companyEmail`)}
                                 />
+                                {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyEmail && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyEmail.message}</span>}
                             </div>
                         </div>
 
@@ -637,9 +572,9 @@ const UploadInternshipPDF = () => {
                                     type="text" 
                                     id="new-term-name"
                                     placeholder="Örn: 2025-2026 Güz"
-                                    value={newTerm.name}
-                                    onChange={(e) => setNewTerm({...newTerm, name: e.target.value})}
+                                    {...termForm.register('name')}
                                 />
+                                {termForm.formState.errors.name && <span role="alert">{termForm.formState.errors.name.message}</span>}
                             </div>
                             
                             <div className="modal-form-group">
@@ -647,9 +582,9 @@ const UploadInternshipPDF = () => {
                                 <input 
                                     type="date"
                                     id="new-term-start"
-                                    value={newTerm.startDate}
-                                    onChange={(e) => setNewTerm({...newTerm, startDate: e.target.value})}
+                                    {...termForm.register('startDate')}
                                 />
+                                {termForm.formState.errors.startDate && <span role="alert">{termForm.formState.errors.startDate.message}</span>}
                             </div>
                             
                             <div className="modal-form-group">
@@ -657,9 +592,9 @@ const UploadInternshipPDF = () => {
                                 <input 
                                     type="date"
                                     id="new-term-end"
-                                    value={newTerm.endDate}
-                                    onChange={(e) => setNewTerm({...newTerm, endDate: e.target.value})}
+                                    {...termForm.register('endDate')}
                                 />
+                                {termForm.formState.errors.endDate && <span role="alert">{termForm.formState.errors.endDate.message}</span>}
                             </div>
                         </div>
                         
@@ -667,7 +602,7 @@ const UploadInternshipPDF = () => {
                             <button className="btn-modal-cancel" onClick={() => setShowAddTermModal(false)}>
                                 İptal
                             </button>
-                            <button className="btn-modal-confirm" disabled={loading} onClick={handleAddTerm}>
+                            <button className="btn-modal-confirm" disabled={loading} onClick={termForm.handleSubmit(handleAddTerm)}>
                                 <i className="fa-solid fa-plus"></i> Dönem Ekle
                             </button>
                         </div>
