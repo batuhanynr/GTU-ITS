@@ -70,7 +70,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     return (
         <div className="dashboard-body">
             <Header />
-            
+
             <div className="dashboard-container">
                 {/* Sidebar */}
                 <aside className="sidebar">

@@ -95,7 +95,7 @@ const StudentList = () => {
 
         } catch (error) {
             console.error('Error generating report:', error);
-            
+
             setError(await reportError(error, t('reportFailed')));
         } finally {
             setLoading(false);

@@ -200,7 +200,7 @@ const EarlyEvaluation = () => {
             }, 3000);
         } catch (error) {
             console.error('Error creating report:', error);
-            
+
             setError(await reportError(error, t('evaluationFailed')));
         } finally {
             setLoading(false);
