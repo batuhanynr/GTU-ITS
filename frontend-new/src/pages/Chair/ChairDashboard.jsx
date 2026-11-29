@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import authService from '../../services/authService';
@@ -11,34 +11,13 @@ import './ChairDashboard.css';
 
 const ChairDashboard = () => {
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
+    const user = authService.getCurrentUser();
     const [activePage, setActivePage] = useState('home');
-
-    useEffect(() => {
-        // Check if user is authenticated
-        if (!authService.isAuthenticated()) {
-            navigate('/');
-            return;
-        }
-
-        // Get user data
-        const userData = authService.getCurrentUser();
-        setUser(userData);
-
-        // Check if user is actually a commission chair
-        if (userData.role?.name !== 'Commission Chair') {
-            navigate('/dashboard');
-        }
-    }, [navigate]);
 
     const handleLogout = () => {
         authService.logout();
         navigate('/');
     };
-
-    if (!user) {
-        return <div>Yükleniyor...</div>;
-    }
 
     const renderContent = () => {
         switch (activePage) {

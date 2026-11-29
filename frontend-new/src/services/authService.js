@@ -55,8 +55,11 @@ const authService = {
     // Get current user
     getCurrentUser: () => {
         const userStr = localStorage.getItem('user');
-        if (userStr) return JSON.parse(userStr);
-        return null;
+        try {
+            return userStr ? JSON.parse(userStr) : null;
+        } catch {
+            return null;
+        }
     },
 
     // Get authentication token
