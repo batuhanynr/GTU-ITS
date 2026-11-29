@@ -3,11 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.13.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.6"
+    "react-hook-form": "^7.92.0",
+    "react-router-dom": "^7.9.6",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "start": "vite",

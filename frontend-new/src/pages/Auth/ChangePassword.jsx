@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { changeSchema } from '../../forms/schemas';
 import { useToast } from '../../hooks/useToast';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -8,42 +11,22 @@ import './ChangePassword.css';
 
 const ChangePassword = () => {
     const navigate = useNavigate();
-    const [formData, setFormData] = useState({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
+    const { register, handleSubmit: submit, formState: { errors } } = useForm({
+        resolver: zodResolver(changeSchema),
+        defaultValues: {
+            currentPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+        },
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const userEmail = authService.getCurrentUser().email;
     const { toast, showToast, dismissToast } = useToast();
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-        if (error) setError('');
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (formData) => {
         setError('');
         setLoading(true);
-
-        // Validate passwords match
-        if (formData.newPassword !== formData.confirmPassword) {
-            setError('Yeni şifreler eşleşmiyor');
-            setLoading(false);
-            return;
-        }
-
-        // Validate password length
-        if (formData.newPassword.length < 6) {
-            setError('Yeni şifre en az 6 karakter olmalıdır');
-            setLoading(false);
-            return;
-        }
 
         try {
             await api.post('/change-password', {
@@ -88,45 +71,45 @@ const ChangePassword = () => {
                     
                     {error && <div className="error-message">{error}</div>}
                     
-                    <form onSubmit={handleSubmit}>
+                    <form noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
                             <label htmlFor="currentPassword">Mevcut Şifre (Geçici Şifre)</label>
                             <input
                                 type="password"
                                 id="currentPassword"
-                                name="currentPassword"
                                 placeholder="Geçici şifrenizi giriniz"
-                                value={formData.currentPassword}
-                                onChange={handleChange}
+                                {...register('currentPassword')}
+                                aria-invalid={Boolean(errors.currentPassword)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.currentPassword && <span role="alert">{errors.currentPassword.message}</span>}
                         </div>
                         <div className="input-group">
                             <label htmlFor="newPassword">Yeni Şifre</label>
                             <input
                                 type="password"
                                 id="newPassword"
-                                name="newPassword"
                                 placeholder="Yeni şifrenizi giriniz (en az 6 karakter)"
-                                value={formData.newPassword}
-                                onChange={handleChange}
+                                {...register('newPassword')}
+                                aria-invalid={Boolean(errors.newPassword)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
                         </div>
                         <div className="input-group">
                             <label htmlFor="confirmPassword">Yeni Şifre (Tekrar)</label>
                             <input
                                 type="password"
                                 id="confirmPassword"
-                                name="confirmPassword"
                                 placeholder="Yeni şifrenizi tekrar giriniz"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
+                                {...register('confirmPassword')}
+                                aria-invalid={Boolean(errors.confirmPassword)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.confirmPassword && <span role="alert">{errors.confirmPassword.message}</span>}
                         </div>
                         <button 
                             type="submit" 

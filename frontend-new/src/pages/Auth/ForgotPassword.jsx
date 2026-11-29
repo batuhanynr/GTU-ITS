@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { resetSteps } from '../../forms/schemas';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -9,36 +12,24 @@ const ForgotPassword = () => {
     // Step 1: Email, Step 2: Code, Step 3: New Password
     const [step, setStep] = useState(1); 
     
-    const [formData, setFormData] = useState({
-        email: '',
-        code: '',
-        newPassword: '',
-        confirmPassword: ''
+    const { register, handleSubmit: submit, formState: { errors }, watch } = useForm({
+        resolver: zodResolver(resetSteps[step - 1]),
+        defaultValues: {
+            email: '',
+            code: '',
+            newPassword: '',
+            confirmPassword: ''
+        },
     });
     
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-        if (error) setError('');
-        if (success) setSuccess('');
-    };
-
     // Step 1: Send Email with Code
-    const handleEmailSubmit = async (e) => {
-        e.preventDefault();
+    const handleEmailSubmit = async (formData) => {
         setError('');
         
-        if (!formData.email) {
-            setError('E-posta adresi giriniz');
-            return;
-        }
-
         setLoading(true);
         try {
             await authService.forgotPassword(formData.email);
@@ -52,14 +43,8 @@ const ForgotPassword = () => {
     };
 
     // Step 2: Verify Code
-    const handleCodeSubmit = async (e) => {
-        e.preventDefault();
+    const handleCodeSubmit = async (formData) => {
         setError('');
-
-        if (!formData.code || formData.code.length !== 6) {
-            setError('Lütfen 6 haneli doğrulama kodunu giriniz');
-            return;
-        }
 
         setLoading(true);
         try {
@@ -74,20 +59,8 @@ const ForgotPassword = () => {
     };
 
     // Step 3: Set New Password
-    const handlePasswordSubmit = async (e) => {
-        e.preventDefault();
+    const handlePasswordSubmit = async (formData) => {
         setError('');
-
-        // Validate passwords
-        if (formData.newPassword !== formData.confirmPassword) {
-            setError('Şifreler eşleşmiyor');
-            return;
-        }
-
-        if (formData.newPassword.length < 6) {
-            setError('Şifre en az 6 karakter olmalıdır');
-            return;
-        }
 
         setLoading(true);
         try {
@@ -124,19 +97,19 @@ const ForgotPassword = () => {
                             <p className="reset-info">
                                 Sisteme kayıtlı e-posta adresinizi girin. Size bir doğrulama kodu göndereceğiz.
                             </p>
-                            <form onSubmit={handleEmailSubmit}>
+                            <form key="handleEmailSubmit" noValidate onSubmit={submit(handleEmailSubmit)}>
                                 <div className="input-group">
                                     <label htmlFor="email">E-posta</label>
                                     <input
                                         type="email"
                                         id="email"
-                                        name="email"
                                         placeholder="ornek@gtu.edu.tr"
-                                        value={formData.email}
-                                        onChange={handleChange}
+                                        {...register('email')}
+                                        aria-invalid={Boolean(errors.email)}
                                         required
                                         disabled={loading}
                                     />
+                                {errors.email && <span role="alert">{errors.email.message}</span>}
                                 </div>
                                 <button type="submit" className="btn-primary" disabled={loading}>
                                     {loading ? 'Gönderiliyor...' : 'Kod Gönder'}
@@ -152,23 +125,23 @@ const ForgotPassword = () => {
                     {step === 2 && (
                         <>
                             <p className="reset-info">
-                                Lütfen <strong>{formData.email}</strong> adresine gelen 6 haneli kodu giriniz.
+                                Lütfen <strong>{watch('email')}</strong> adresine gelen 6 haneli kodu giriniz.
                             </p>
-                            <form onSubmit={handleCodeSubmit}>
+                            <form key="handleCodeSubmit" noValidate onSubmit={submit(handleCodeSubmit)}>
                                 <div className="input-group">
                                     <label htmlFor="code">Doğrulama Kodu</label>
                                     <input
                                         type="text"
                                         id="code"
-                                        name="code"
                                         maxLength="6"
                                         placeholder="123456"
-                                        value={formData.code}
-                                        onChange={handleChange}
+                                        {...register('code')}
+                                        aria-invalid={Boolean(errors.code)}
                                         required
                                         disabled={loading}
                                         style={{ letterSpacing: '2px', fontSize: '1.2rem', textAlign: 'center' }}
                                     />
+                                {errors.code && <span role="alert">{errors.code.message}</span>}
                                 </div>
                                 <button type="submit" className="btn-primary" disabled={loading}>
                                     {loading ? 'Doğrulanıyor...' : 'Kodu Onayla'}
@@ -186,32 +159,32 @@ const ForgotPassword = () => {
                             <p className="reset-info">
                                 Yeni şifrenizi belirleyin.
                             </p>
-                            <form onSubmit={handlePasswordSubmit}>
+                            <form key="handlePasswordSubmit" noValidate onSubmit={submit(handlePasswordSubmit)}>
                                 <div className="input-group">
                                     <label htmlFor="newPassword">Yeni Şifre</label>
                                     <input
                                         type="password"
                                         id="newPassword"
-                                        name="newPassword"
                                         placeholder="Yeni şifrenizi giriniz"
-                                        value={formData.newPassword}
-                                        onChange={handleChange}
+                                        {...register('newPassword')}
+                                        aria-invalid={Boolean(errors.newPassword)}
                                         required
                                         disabled={loading}
                                     />
+                                {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
                                 </div>
                                 <div className="input-group">
                                     <label htmlFor="confirmPassword">Yeni Şifre (Tekrar)</label>
                                     <input
                                         type="password"
                                         id="confirmPassword"
-                                        name="confirmPassword"
                                         placeholder="Yeni şifrenizi tekrar giriniz"
-                                        value={formData.confirmPassword}
-                                        onChange={handleChange}
+                                        {...register('confirmPassword')}
+                                        aria-invalid={Boolean(errors.confirmPassword)}
                                         required
                                         disabled={loading}
                                     />
+                                {errors.confirmPassword && <span role="alert">{errors.confirmPassword.message}</span>}
                                 </div>
                                 <button 
                                     type="submit" 

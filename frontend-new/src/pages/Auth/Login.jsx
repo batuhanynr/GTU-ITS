@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema } from '../../forms/schemas';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -6,24 +9,17 @@ import './Login.css';
 
 const Login = () => {
     const navigate = useNavigate();
-    const [formData, setFormData] = useState({
-        email: '',
-        password: ''
+    const { register, handleSubmit: submit, formState: { errors } } = useForm({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: '',
+            password: ''
+        },
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-        // Clear error when user starts typing
-        if (error) setError('');
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (formData) => {
         setError('');
         setLoading(true);
 
@@ -66,32 +62,32 @@ const Login = () => {
                     
                     {error && <div className="error-message">{error}</div>}
                     
-                    <form onSubmit={handleSubmit}>
+                    <form noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
                             <label htmlFor="email">E-posta</label>
                             <input
                                 type="email"
                                 id="email"
-                                name="email"
                                 placeholder="E-posta adresinizi giriniz"
-                                value={formData.email}
-                                onChange={handleChange}
+                                {...register('email')}
+                                aria-invalid={Boolean(errors.email)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.email && <span role="alert">{errors.email.message}</span>}
                         </div>
                         <div className="input-group">
                             <label htmlFor="password">Şifre</label>
                             <input
                                 type="password"
                                 id="password"
-                                name="password"
                                 placeholder="Şifrenizi giriniz"
-                                value={formData.password}
-                                onChange={handleChange}
+                                {...register('password')}
+                                aria-invalid={Boolean(errors.password)}
                                 required
                                 disabled={loading}
                             />
+                                {errors.password && <span role="alert">{errors.password.message}</span>}
                         </div>
                         <div className="forgot-password">
                             <a href="#!" onClick={handleForgotPassword}>Şifremi unuttum</a>
