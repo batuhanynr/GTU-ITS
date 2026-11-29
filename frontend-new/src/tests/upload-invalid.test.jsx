@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from './render';
 import ChairUpload from '../pages/shared/UploadInternshipPDF';
 import MemberUpload from '../pages/shared/UploadInternshipPDF';
 import api from '../services/api';

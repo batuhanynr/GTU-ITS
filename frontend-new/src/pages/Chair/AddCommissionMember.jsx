@@ -1,12 +1,12 @@
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useToast } from '../../hooks/useToast';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './AddCommissionMember.css';
 
 
 const AddCommissionMember = () => {
-    const [currentMembers, setCurrentMembers] = useState([]);
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -14,7 +14,7 @@ const AddCommissionMember = () => {
         temporaryPassword: ''
     });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [actionError, setError] = useState('');
     const [success, setSuccess] = useState('');
     const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
@@ -23,26 +23,24 @@ const AddCommissionMember = () => {
         setConfirmDialog({ show: true, message, onConfirm });
     };
 
-    // Fetch current members on component mount
-    useEffect(() => {
-        fetchCurrentMembers();
-    }, []);
-
-    const fetchCurrentMembers = async () => {
-        try {
-            const user = authService.getCurrentUser();
-            if (!user || !user.department) {
-                setError('Kullanıcı bölümü bulunamadı.');
-                return;
-            }
-
-            const response = await api.get(`/department-members/${user.department.id}`);
-            setCurrentMembers(response.data);
-        } catch (error) {
-            console.error('Error fetching members:', error);
-            setError('Komisyon üyeleri yüklenirken hata oluştu.');
-        }
-    };
+    const department = authService.getCurrentUser()?.department?.id;
+    const client = useQueryClient();
+    const { data: currentMembers = [], isError } = useQuery({
+        queryKey: ['members', department], enabled: Boolean(department),
+        queryFn: async () => (await api.get(`/department-members/${department}`)).data,
+    });
+    const refreshMembers = () => Promise.all([
+        client.invalidateQueries({ queryKey: ['members', department] }),
+        client.invalidateQueries({ queryKey: ['commission-status'] }),
+    ]);
+    const { mutateAsync: createMember } = useMutation({
+        mutationFn: data => api.post('/create-commission-member', data), onSuccess: refreshMembers,
+    });
+    const { mutateAsync: removeMember } = useMutation({
+        mutationFn: id => api.delete(`/remove-commission-member/${id}`), onSuccess: refreshMembers,
+    });
+    const error = actionError || (!department && 'Kullanıcı bölümü bulunamadı.') ||
+        (isError && 'Komisyon üyeleri yüklenirken hata oluştu.');
 
     const handleChange = (e) => {
         setFormData({
@@ -60,9 +58,8 @@ const AddCommissionMember = () => {
             setSuccess('');
 
             try {
-                await api.delete(`/remove-commission-member/${memberId}`);
+                await removeMember(memberId);
                 showToast('Komisyon üyesi başarıyla kaldırıldı.', 'success');
-                fetchCurrentMembers(); // Refresh the list
             } catch (error) {
                 console.error('Error removing member:', error);
                 showToast(error.response?.data?.error || 'Üye kaldırılırken hata oluştu.', 'error');
@@ -86,7 +83,7 @@ const AddCommissionMember = () => {
                 return;
             }
 
-            const response = await api.post('/create-commission-member', {
+            const response = await createMember({
                 departmentId: user.department.id,
                 firstName: formData.firstName,
                 lastName: formData.lastName,
@@ -96,7 +93,6 @@ const AddCommissionMember = () => {
 
             showToast(response.data.message || 'Komisyon üyesi başarıyla eklendi!', 'success');
             setFormData({ firstName: '', lastName: '', email: '', temporaryPassword: '' });
-            fetchCurrentMembers(); // Refresh the list
         } catch (error) {
             console.error('Error creating member:', error);
             showToast(error.response?.data?.error || 'Üye eklenirken hata oluştu.', 'error');

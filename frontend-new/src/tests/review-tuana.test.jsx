@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from './render';
 import ChairGrade from '../pages/shared/GradeInternship';
 import MemberGrade from '../pages/shared/GradeInternship';
 import ChairEarly from '../pages/shared/EarlyEvaluation';

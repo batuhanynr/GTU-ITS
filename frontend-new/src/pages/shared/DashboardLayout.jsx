@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { CurrentUser } from '../../services/currentUser';
+import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import authService from '../../services/authService';
@@ -51,7 +52,7 @@ function CommissionHome({ user, title }) {
 }
 
 export default function DashboardLayout({ title, pages, isAdmin = false }) {
-    const user = authService.getCurrentUser();
+    const user = useContext(CurrentUser);
     const navigate = useNavigate();
     const [activePage, setActivePage] = useState('home');
     const page = pages.find(item => item.id === activePage);

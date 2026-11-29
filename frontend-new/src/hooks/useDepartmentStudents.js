@@ -1,36 +1,20 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import authService from '../services/authService';
 
-export function useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter, setLoading, setError) {
-    const [students, setStudents] = useState([]);
-    const fetchStudents = useCallback(async () => {
-        setLoading(true);
-        setError('');
-        
-        try {
-            const user = authService.getCurrentUser();
-            if (!user || !user.department) {
-                setError('Kullanıcı bölümü bulunamadı.');
-                setLoading(false);
-                return;
-            }
-
+export function useDepartmentStudents(term, gradeFilter, studentTypeFilter) {
+    const department = authService.getCurrentUser()?.department?.id;
+    const query = useQuery({
+        queryKey: ['students', department, String(term), gradeFilter, studentTypeFilter],
+        enabled: Boolean(department && term),
+        queryFn: async () => {
             const params = new URLSearchParams();
-            if (gradeFilter !== 'all') params.append('gradeFilter', gradeFilter);
-            if (studentTypeFilter !== 'all') params.append('studentTypeFilter', studentTypeFilter);
-
-            const response = await api.get(
-                `/students/${user.department.id}/${selectedTerm}?${params.toString()}`
-            );
-            setStudents(response.data);
-        } catch (error) {
-            console.error('Error fetching students:', error);
-            setError('Öğrenciler yüklenirken hata oluştu.');
-        } finally {
-            setLoading(false);
-        }
-    }, [selectedTerm, gradeFilter, studentTypeFilter, setLoading, setError]);
-    useEffect(() => { if (selectedTerm) fetchStudents(); }, [selectedTerm, fetchStudents]);
-    return { students, fetchStudents };
+            if (gradeFilter !== 'all') params.set('gradeFilter', gradeFilter);
+            if (studentTypeFilter !== 'all') params.set('studentTypeFilter', studentTypeFilter);
+            return (await api.get(`/students/${department}/${term}?${params}`)).data;
+        },
+    });
+    const studentsError = !department ? 'Kullanıcı bölümü bulunamadı.' :
+        query.isError && 'Öğrenciler yüklenirken hata oluştu.';
+    return { students: query.data, studentsError, fetching: query.isLoading, fetchStudents: query.refetch };
 }

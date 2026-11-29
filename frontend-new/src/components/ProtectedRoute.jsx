@@ -1,3 +1,4 @@
+import { CurrentUser } from '../services/currentUser';
 import { Navigate } from 'react-router-dom';
 import authService from '../services/authService';
 
@@ -15,5 +16,5 @@ export default function ProtectedRoute({ requiredRole, passwordChange = false, c
     if ((passwordChange && !user.requiresPasswordChange) || (requiredRole && requiredRole !== user.role.name)) {
         return <Navigate to={home} replace />;
     }
-    return children;
+    return <CurrentUser.Provider value={user}>{children}</CurrentUser.Provider>;
 }

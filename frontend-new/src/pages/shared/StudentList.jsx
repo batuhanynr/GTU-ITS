@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import React, { useState } from 'react';
@@ -9,13 +10,18 @@ import InternshipActions from '../../components/InternshipActions';
 
 
 const StudentList = () => {
+    const { mutateAsync: generateReport } = useMutation({
+        mutationFn: data => api.post('/internship/generate-report', data, { responseType: 'blob' }),
+    });
     const [gradeFilter, setGradeFilter] = useState('all');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [busy, setLoading] = useState(false);
+    const [actionError, setError] = useState('');
 
-    const { terms, selectedTerm, setSelectedTerm } = useTerms(setError);
-    const { students, fetchStudents } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter, setLoading, setError);
+    const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
+    const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
+    const loading = busy || fetching;
+    const error = actionError || termsError || studentsError;
 
     // Get term dates for the selected term
     const getSelectedTermDates = () => {
@@ -62,20 +68,14 @@ const StudentList = () => {
             setLoading(true);
             setError('');
 
-            const response = await api.post(
-                '/internship/generate-report',
-                {
+            const response = await generateReport({
                     termId: parseInt(selectedTerm),
                     departmentId: user.department.id,
                     gradeFilter: gradeFilter === 'all' ? null : gradeFilter,
                     studentTypeFilter: studentTypeFilter === 'all' ? null : studentTypeFilter,
                     // When regenerating, include already-reported internships too.
                     includeReported
-                },
-                {
-                    responseType: 'blob'
-                }
-            );
+                });
 
             // Create download link
             const url = window.URL.createObjectURL(new Blob([response.data]));

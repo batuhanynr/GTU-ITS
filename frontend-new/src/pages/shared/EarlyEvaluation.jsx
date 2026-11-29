@@ -1,4 +1,5 @@
-import { gradeBaseline, saveGrades } from '../../hooks/useBulkGradeSave';
+import { useMutation } from '@tanstack/react-query';
+import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import React, { useState } from 'react';
@@ -8,6 +9,10 @@ import './EarlyEvaluation.css';
 
 
 const EarlyEvaluation = () => {
+    const { mutateAsync: generateReport } = useMutation({
+        mutationFn: data => api.post('/internship/generate-report', data, { responseType: 'blob' }),
+    });
+    const saveGrades = useBulkGradeSave();
     const [gradeFilter, setGradeFilter] = useState('ungraded'); // Default: Puanlanmamış
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
@@ -15,11 +20,13 @@ const EarlyEvaluation = () => {
     const [showEvaluationModal, setShowEvaluationModal] = useState(false);
     const [evaluationData, setEvaluationData] = useState({});
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [busy, setLoading] = useState(false);
+    const [actionError, setError] = useState('');
 
-    const { terms, selectedTerm, setSelectedTerm } = useTerms(setError);
-    const { students, fetchStudents } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter, setLoading, setError);
+    const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
+    const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
+    const loading = busy || fetching;
+    const error = actionError || termsError || studentsError;
 
     // Get term dates for the selected term
     const getSelectedTermDates = () => {
@@ -150,19 +157,13 @@ const EarlyEvaluation = () => {
             }
 
             // Generate the report for exactly the selected internships (not all of the student's).
-            const reportResponse = await api.post(
-                '/internship/generate-report',
-                {
+            const reportResponse = await generateReport({
                     termId: parseInt(selectedTerm),
                     departmentId: user.department.id,
                     gradeFilter: null,
                     studentTypeFilter: null,
                     internshipIds: selectedStudents
-                },
-                {
-                    responseType: 'blob'
-                }
-            );
+                });
 
             // Create download link
             const url = window.URL.createObjectURL(new Blob([reportResponse.data]));
