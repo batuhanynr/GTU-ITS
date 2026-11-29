@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
 import { parseCurriculum, checkEligibility } from '../controllers/curriculumController.js';
+import { asyncHandler } from '../shared/asyncHandler.js';
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ const upload = multer({
   }
 });
 
-router.post('/curriculum/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), parseCurriculum);
-router.post('/curriculum/eligibility', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), checkEligibility);
+router.post('/curriculum/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(parseCurriculum));
+router.post('/curriculum/eligibility', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(checkEligibility));
 
 export default router;
