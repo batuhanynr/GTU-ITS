@@ -1,5 +1,6 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Auth/Login';
 import ForgotPassword from './pages/Auth/ForgotPassword';
 import ChangePassword from './pages/Auth/ChangePassword';
@@ -15,10 +16,11 @@ function App() {
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/change-password" element={<ChangePassword />} />
-          <Route path="/dashboard" element={<AdminDashboard />} />
-          <Route path="/chair-dashboard" element={<ChairDashboard />} />
-          <Route path="/member-dashboard" element={<MemberDashboard />} />
+          <Route path="/change-password" element={<ProtectedRoute passwordChange><ChangePassword /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute requiredRole="General Admin"><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/chair-dashboard" element={<ProtectedRoute requiredRole="Commission Chair"><ChairDashboard /></ProtectedRoute>} />
+          <Route path="/member-dashboard" element={<ProtectedRoute requiredRole="Commission Member"><MemberDashboard /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>

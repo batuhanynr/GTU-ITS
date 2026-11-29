@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import authService from '../../services/authService';
@@ -14,7 +14,7 @@ const ChangePassword = () => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [userEmail, setUserEmail] = useState('');
+    const userEmail = authService.getCurrentUser().email;
     const [toast, setToast] = useState({ show: false, message: '', type: '' });
 
     // Toast notification helper
@@ -22,23 +22,6 @@ const ChangePassword = () => {
         setToast({ show: true, message, type });
         setTimeout(() => setToast({ show: false, message: '', type: '' }), 4000);
     };
-
-    useEffect(() => {
-        // Check if user is authenticated
-        if (!authService.isAuthenticated()) {
-            navigate('/');
-            return;
-        }
-
-        // Get user email
-        const user = authService.getCurrentUser();
-        setUserEmail(user.email);
-
-        // Check if user actually needs to change password
-        if (!user.requiresPasswordChange) {
-            navigate('/dashboard');
-        }
-    }, [navigate]);
 
     const handleChange = (e) => {
         setFormData({

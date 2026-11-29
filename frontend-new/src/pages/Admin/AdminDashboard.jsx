@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import CommissionChairAssignment from './CommissionChairAssignment';
@@ -8,35 +8,13 @@ import './AdminDashboard.css';
 
 const AdminDashboard = () => {
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
+    const user = authService.getCurrentUser();
     const [activePage, setActivePage] = useState('home'); // Track active page
-
-    useEffect(() => {
-        // Check if user is authenticated
-        if (!authService.isAuthenticated()) {
-            navigate('/');
-            return;
-        }
-
-        // Get user data
-        const userData = authService.getCurrentUser();
-        // Restrict the admin screen before rendering any management controls.
-        if (userData?.role?.name !== 'General Admin') {
-            navigate(userData?.role?.name === 'Commission Chair' ? '/chair-dashboard' :
-                userData?.role?.name === 'Commission Member' ? '/member-dashboard' : '/', { replace: true });
-            return;
-        }
-        setUser(userData);
-    }, [navigate]);
 
     const handleLogout = () => {
         authService.logout();
         navigate('/');
     };
-
-    if (!user) {
-        return <div>Yükleniyor...</div>;
-    }
 
     // Render content based on active page
     const renderContent = () => {
