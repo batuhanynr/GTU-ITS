@@ -19,8 +19,11 @@ dotenv.config();
 // Create express app
 const app = express();
 
+// Trust the single Nginx hop so rate limiting keys on the real client IP.
+app.set('trust proxy', 1);
+
 // Middleware
-app.use(cors()); 
+app.use(cors());
 app.use(express.json());
 
 // Make prisma available to all routes via req.app.locals
