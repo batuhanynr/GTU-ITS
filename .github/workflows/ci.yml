@@ -56,10 +56,14 @@ jobs:
         run: |
           ./node_modules/.bin/prisma generate
           ./node_modules/.bin/prisma migrate deploy
+      - name: Type-check the backend
+        # After prisma generate so the generated client types are available to tsc.
+        run: npm --prefix backend run typecheck
       - name: Test the backend
+        working-directory: backend
         run: |
-          node --test backend/tests/*.test.js
-          node --test --test-concurrency=1 backend/tests/integration/*.test.js
+          node --import tsx --test tests/*.test.js
+          node --import tsx --test --test-concurrency=1 tests/integration/*.test.js
       - name: Test the frontend
         run: npm --prefix frontend-new test -- --watchAll=false --runInBand
       - name: Build the frontend
@@ -76,7 +80,7 @@ jobs:
         run: |
           npm ci --prefix e2e
           cd backend
-          node scripts/bootstrap-production.js
+          node --import tsx scripts/bootstrap-production.js
           cd ../e2e
           ./node_modules/.bin/playwright install --with-deps chromium
           ./node_modules/.bin/playwright test

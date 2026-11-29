@@ -30,8 +30,8 @@ test('chair replacement uses one transaction and preserves the old chair on fail
     const req = { body: { departmentId: 1, firstName: 'New', lastName: 'Chair', email: 'new@example.com', temporaryPassword: 'test-password' } };
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
     try {
-        await createCommissionChair(req, res);
-        assert.equal(res.statusCode, 400);
+        // createCommissionChair now throws a typed error (central middleware -> 400) on P2002.
+        await assert.rejects(createCommissionChair(req, res), e => e.statusCode === 400);
         assert.deepEqual(records, [oldChair]);
         shouldFail = false;
         await createCommissionChair(req, res);
