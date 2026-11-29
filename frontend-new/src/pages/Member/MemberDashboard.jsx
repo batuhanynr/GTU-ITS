@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import DashboardLayout from '../shared/DashboardLayout';
 import UploadInternshipPDF from '../shared/UploadInternshipPDF';
 import StudentList from '../shared/StudentList';
@@ -6,13 +7,13 @@ import EarlyEvaluation from '../shared/EarlyEvaluation';
 import './MemberDashboard.css';
 
 const pages = [
-    { id: 'home', icon: 'fa-house', label: 'Ana Sayfa' },
-    { id: 'upload-pdf', icon: 'fa-file-arrow-up', label: 'Staj PDF Yükleme', screen: <UploadInternshipPDF /> },
-    { id: 'student-list', icon: 'fa-list-ol', label: 'Öğrenci Listesi', screen: <StudentList /> },
-    { id: 'grade-internship', icon: 'fa-star', label: 'Staj Puanlandır', screen: <GradeInternship /> },
-    { id: 'early-evaluation', icon: 'fa-clock', label: 'Erken Değerlendirme', screen: <EarlyEvaluation /> },
+    { id: 'home', icon: 'fa-house', label: t('home') },
+    { id: 'upload-pdf', icon: 'fa-file-arrow-up', label: t('uploadPdf'), screen: <UploadInternshipPDF /> },
+    { id: 'student-list', icon: 'fa-list-ol', label: t('studentList'), screen: <StudentList /> },
+    { id: 'grade-internship', icon: 'fa-star', label: t('gradeInternships'), screen: <GradeInternship /> },
+    { id: 'early-evaluation', icon: 'fa-clock', label: t('earlyEvaluation'), screen: <EarlyEvaluation /> },
 ];
 
 export default function MemberDashboard() {
-    return <DashboardLayout title="Komisyon Üyesi" pages={pages} />;
+    return <DashboardLayout title={t('commissionMember')} pages={pages} />;
 }

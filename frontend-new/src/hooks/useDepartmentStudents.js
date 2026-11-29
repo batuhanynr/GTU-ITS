@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import authService from '../services/authService';
@@ -14,7 +15,7 @@ export function useDepartmentStudents(term, gradeFilter, studentTypeFilter) {
             return (await api.get(`/students/${department}/${term}?${params}`)).data;
         },
     });
-    const studentsError = !department ? 'Kullanıcı bölümü bulunamadı.' :
-        query.isError && 'Öğrenciler yüklenirken hata oluştu.';
+    const studentsError = !department ? t('noDepartment') :
+        query.isError && t('studentsFailed');
     return { students: query.data, studentsError, fetching: query.isLoading, fetchStudents: query.refetch };
 }

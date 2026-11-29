@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../../forms/schemas';
@@ -42,7 +43,7 @@ const Login = () => {
             }
         } catch (err) {
             console.error('Login error:', err);
-            setError(err.error || 'Giriş yapılırken bir hata oluştu');
+            setError(err.error || t('loginFailed'));
         } finally {
             setLoading(false);
         }
@@ -56,19 +57,19 @@ const Login = () => {
         <>
             <Header />
             <div className="login-container">
-                <h1 className="system-title">Staj Takip Sistemi</h1>
+                <h1 className="system-title">{t('appName')}</h1>
                 <div className="login-box">
-                    <h2>Giriş Yap</h2>
+                    <h2>{t('signIn')}</h2>
                     
                     {error && <div className="error-message">{error}</div>}
                     
                     <form noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
-                            <label htmlFor="email">E-posta</label>
+                            <label htmlFor="email">{t('email')}</label>
                             <input
                                 type="email"
                                 id="email"
-                                placeholder="E-posta adresinizi giriniz"
+                                placeholder={t('emailHint')}
                                 {...register('email')}
                                 aria-invalid={Boolean(errors.email)}
                                 required
@@ -77,11 +78,11 @@ const Login = () => {
                                 {errors.email && <span role="alert">{errors.email.message}</span>}
                         </div>
                         <div className="input-group">
-                            <label htmlFor="password">Şifre</label>
+                            <label htmlFor="password">{t('password')}</label>
                             <input
                                 type="password"
                                 id="password"
-                                placeholder="Şifrenizi giriniz"
+                                placeholder={t('passwordHint')}
                                 {...register('password')}
                                 aria-invalid={Boolean(errors.password)}
                                 required
@@ -90,18 +91,18 @@ const Login = () => {
                                 {errors.password && <span role="alert">{errors.password.message}</span>}
                         </div>
                         <div className="forgot-password">
-                            <a href="#!" onClick={handleForgotPassword}>Şifremi unuttum</a>
+                            <a href="#!" onClick={handleForgotPassword}>{t('forgotPassword')}</a>
                         </div>
                         <button 
                             type="submit" 
                             className="login-button"
                             disabled={loading}
                         >
-                            {loading ? 'Giriş yapılıyor...' : 'Giriş'}
+                            {loading ? t('signingIn') : t('login')}
                         </button>
                     </form>
                 </div>
-                {import.meta.env.VITE_STAGING === 'true' && <p className="login-environment">Staging ortamı</p>}
+                {import.meta.env.VITE_STAGING === 'true' && <p className="login-environment">{t('staging')}</p>}
             </div>
         </>
     );

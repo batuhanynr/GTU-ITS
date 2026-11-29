@@ -1,8 +1,9 @@
+import { t } from '../i18n';
 import { z } from 'zod';
 
-const identityError = 'Öğrenci adı, numarası ve kurum adı doğru doldurulmalıdır.';
-const dateError = 'Geçerli bir başlangıç ve bitiş tarihi giriniz.';
-const durationError = 'Staj süresi pozitif bir tam sayı olmalıdır.';
+const identityError = t('invalidIdentity');
+const dateError = t('invalidDates');
+const durationError = t('invalidDuration');
 const text = z.string({ error: identityError }).trim().min(1, identityError)
     .refine(value => value.toUpperCase() !== 'NOT FOUND', identityError);
 

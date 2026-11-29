@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../../hooks/useToast';
 import React, { useState } from 'react';
@@ -37,7 +38,7 @@ const CommissionChairAssignment = () => {
         client.invalidateQueries({ queryKey: ['chair'] }),
         client.invalidateQueries({ queryKey: ['commission-status'] }),
     ]);
-    const error = actionError || (isError && 'Bölümler yüklenirken bir hata oluştu.');
+    const error = actionError || (isError && t('departmentsFailed'));
 
     const handleDepartmentChange = (e) => {
         const deptId = e.target.value;
@@ -61,15 +62,15 @@ const CommissionChairAssignment = () => {
     const handleRemoveChair = async () => {
         if (!currentChair || !formData.departmentId) return;
 
-        showConfirm('Bu komisyon başkanını kaldırmak istediğinizden emin misiniz?', async () => {
+        showConfirm(t('confirmRemoveChair'), async () => {
             setLoading(true);
             try {
                 await api.delete(`/remove-commission-chair/${currentChair.id}`);
-                showToast('Komisyon başkanı başarıyla kaldırıldı.', 'success');
+                showToast(t('chairRemoved'), 'success');
                 await refreshChair();
             } catch (err) {
                 console.error('Error removing chair:', err);
-                showToast(err.response?.data?.error || 'Başkan kaldırılırken bir hata oluştu.', 'error');
+                showToast(err.response?.data?.error || t('removeChairFailed'), 'error');
             } finally {
                 setLoading(false);
             }
@@ -85,7 +86,7 @@ const CommissionChairAssignment = () => {
         // Confirm replacement if there's an existing chair
         if (showWarning && currentChair) {
             showConfirm(
-                `${currentChair.name} adlı kullanıcı zaten bu bölümün başkanı. Yeni başkan atandığında mevcut başkan kaldırılacak. Devam etmek istiyor musunuz?`,
+                t('confirmReplaceChair', { name: currentChair.name }),
                 async () => {
                     await performSubmit();
                 }
@@ -108,14 +109,14 @@ const CommissionChairAssignment = () => {
                 temporaryPassword: formData.temporaryPassword
             });
 
-            showToast('Komisyon başkanı başarıyla atandı!', 'success');
+            showToast(t('chairAssigned'), 'success');
             setFormData({ departmentId: formData.departmentId, firstName: '', lastName: '', email: '', temporaryPassword: '' });
             
             // Refresh current chair
             await refreshChair();
         } catch (err) {
             console.error('Error assigning chair:', err);
-            showToast(err.response?.data?.error || 'Atama sırasında bir hata oluştu.', 'error');
+            showToast(err.response?.data?.error || t('assignFailed'), 'error');
         } finally {
             setLoading(false);
         }
@@ -125,20 +126,20 @@ const CommissionChairAssignment = () => {
 
     return (
         <div>
-            <h2>Komisyon Başkanı Atama</h2>
-            <p>Yeni komisyon başkanlarını atayın veya mevcut başkanları yönetin.</p>
+            <h2>{t('assignChair')}</h2>
+            <p>{t('manageChairs')}</p>
 
             <div className="content-layout">
                 {/* Left Side - Form */}
                 <div className="form-container-card">
-                    <h3>Yeni Başkan Ekleme Formu</h3>
+                    <h3>{t('newChairForm')}</h3>
 
                     {error && <div className="error-message">{error}</div>}
                     {success && <div className="success-message">{success}</div>}
 
                     <form className="formatted-form" onSubmit={handleSubmit}>
                         <div className="form-group">
-                            <label htmlFor="departmentId">Bölüm Seçiniz:</label>
+                            <label htmlFor="departmentId">{t('selectDepartment')}</label>
                             <select
                                 id="departmentId"
                                 name="departmentId"
@@ -147,7 +148,7 @@ const CommissionChairAssignment = () => {
                                 required
                                 disabled={loading}
                             >
-                                <option value="">Bölüm seçiniz...</option>
+                                <option value="">{t('chooseDepartment')}</option>
                                 {departments.map(dept => (
                                     <option key={dept.id} value={dept.id}>
                                         {dept.name}
@@ -157,12 +158,12 @@ const CommissionChairAssignment = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="firstName">İsim:</label>
+                            <label htmlFor="firstName">{t('firstName')}</label>
                             <input
                                 type="text"
                                 id="firstName"
                                 name="firstName"
-                                placeholder="Örn: Habil"
+                                placeholder={t('exampleFirstName')}
                                 value={formData.firstName}
                                 onChange={handleChange}
                                 required
@@ -171,12 +172,12 @@ const CommissionChairAssignment = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="lastName">Soyisim:</label>
+                            <label htmlFor="lastName">{t('lastName')}</label>
                             <input
                                 type="text"
                                 id="lastName"
                                 name="lastName"
-                                placeholder="Örn: Kalkan"
+                                placeholder={t('exampleLastName')}
                                 value={formData.lastName}
                                 onChange={handleChange}
                                 required
@@ -185,12 +186,12 @@ const CommissionChairAssignment = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="email">E-posta:</label>
+                            <label htmlFor="email">{t('emailLabel')}</label>
                             <input
                                 type="email"
                                 id="email"
                                 name="email"
-                                placeholder="Örn: habil@gtu.edu.tr"
+                                placeholder={t('exampleChairEmail')}
                                 value={formData.email}
                                 onChange={handleChange}
                                 required
@@ -199,12 +200,12 @@ const CommissionChairAssignment = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="temporaryPassword">Geçici Şifre:</label>
+                            <label htmlFor="temporaryPassword">{t('temporaryPassword')}</label>
                             <input
                                 type="password"
                                 id="temporaryPassword"
                                 name="temporaryPassword"
-                                placeholder="Geçici şifre belirleyin"
+                                placeholder={t('chooseTemporaryPassword')}
                                 value={formData.temporaryPassword}
                                 onChange={handleChange}
                                 required
@@ -214,8 +215,7 @@ const CommissionChairAssignment = () => {
 
                         {showWarning && currentChair && (
                             <div className="error-message" style={{ marginBottom: '20px' }}>
-                                <strong>Uyarı:</strong> Bu bölümde zaten bir başkan mevcut. Yeni başkan atandığında mevcut başkan kaldırılacaktır.
-                            </div>
+                                <strong>{t('warning')}</strong>{t('chairReplacement')}</div>
                         )}
 
                         <button 
@@ -224,28 +224,26 @@ const CommissionChairAssignment = () => {
                             disabled={loading}
                         >
                             <i className="fa-solid fa-user-plus"></i>
-                            {loading ? ' Kaydediliyor...' : ' Başkanı Kaydet'}
+                            {loading ? t('savingAction') : t('saveChair')}
                         </button>
                     </form>
                 </div>
 
                 {/* Right Side - Current Chair */}
                 <div className="table-container-card">
-                    <h3>Mevcut Komisyon {selectedDepartment ? `(${selectedDepartment.name})` : ''}</h3>
-                    <p>Her bölümde sadece 1 Başkan bulunabilir.</p>
+                    <h3>{t('currentCommission')}{selectedDepartment ? `(${selectedDepartment.name})` : ''}</h3>
+                    <p>{t('chairLimit')}</p>
 
                     {!formData.departmentId ? (
                         <div className="info-bar">
-                            <i className="fa-solid fa-circle-info"></i>
-                            Lütfen önce bir bölüm seçiniz.
-                        </div>
+                            <i className="fa-solid fa-circle-info"></i>{t('selectDepartmentFirst')}</div>
                     ) : currentChair ? (
                         <table className="styled-table">
                             <thead>
                                 <tr>
-                                    <th>İsim Soyisim</th>
-                                    <th>E-posta</th>
-                                    <th>İşlem</th>
+                                    <th>{t('fullName')}</th>
+                                    <th>{t('email')}</th>
+                                    <th>{t('action')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -258,17 +256,14 @@ const CommissionChairAssignment = () => {
                                             onClick={handleRemoveChair}
                                             disabled={loading}
                                         >
-                                            <i className="fa-solid fa-trash"></i> Sil
-                                        </button>
+                                            <i className="fa-solid fa-trash"></i>{t('removeAction')}</button>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     ) : (
                         <div className="info-bar">
-                            <i className="fa-solid fa-circle-info"></i>
-                            Bu bölümde henüz komisyon başkanı atanmamış.
-                        </div>
+                            <i className="fa-solid fa-circle-info"></i>{t('noChair')}</div>
                     )}
                 </div>
             </div>
@@ -297,7 +292,7 @@ const CommissionChairAssignment = () => {
                     <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
                         <div className="confirm-header">
                             <i className="fa-solid fa-question-circle"></i>
-                            <h3>Onay</h3>
+                            <h3>{t('confirmation')}</h3>
                         </div>
                         <div className="confirm-body">
                             <p>{confirmDialog.message}</p>
@@ -306,9 +301,7 @@ const CommissionChairAssignment = () => {
                             <button 
                                 className="btn-modal-cancel" 
                                 onClick={() => setConfirmDialog({ show: false, message: '', onConfirm: null })}
-                            >
-                                İptal
-                            </button>
+                            >{t('cancel')}</button>
                             <button 
                                 className="btn-modal-confirm btn-confirm-danger" 
                                 onClick={() => {
@@ -316,8 +309,7 @@ const CommissionChairAssignment = () => {
                                     setConfirmDialog({ show: false, message: '', onConfirm: null });
                                 }}
                             >
-                                <i className="fa-solid fa-check"></i> Onayla
-                            </button>
+                                <i className="fa-solid fa-check"></i>{t('confirmAction')}</button>
                         </div>
                     </div>
                 </div>

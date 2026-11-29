@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { CurrentUser } from '../../services/currentUser';
 import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,16 +10,15 @@ function AdminHome({ user }) {
         <div>
             <div className="info-bar">
                 <i className="fa-solid fa-circle-info"></i>
-                <strong>Bilgilendirme:</strong> Staj Takip Sistemi Admin Paneline hoş geldiniz.
-            </div>
-            <h2>Ana Sayfa</h2>
-            <p>Hoş geldiniz, <strong>{user.name || user.username}</strong>!</p>
+                <strong>{t('information')}</strong>{t('adminWelcome')}</div>
+            <h2>{t('home')}</h2>
+            <p>{t('welcome')}<strong>{user.name || user.username}</strong>!</p>
             <div className="card-container">
                 <div className="card">
-                    <h3>Kullanıcı Bilgileri</h3>
-                    <p><strong>E-posta:</strong> {user.email}</p>
-                    <p><strong>Rol:</strong> {user.role?.name}</p>
-                    {user.department && <p><strong>Bölüm:</strong> {user.department.name}</p>}
+                    <h3>{t('userInfo')}</h3>
+                    <p><strong>{t('emailLabel')}</strong> {user.email}</p>
+                    <p><strong>{t('roleLabel')}</strong> {user.role?.name}</p>
+                    {user.department && <p><strong>{t('departmentLabel')}</strong> {user.department.name}</p>}
                 </div>
             </div>
         </div>
@@ -30,21 +30,20 @@ function CommissionHome({ user, title }) {
         <div>
             <div className="info-bar">
                 <i className="fa-solid fa-circle-info"></i>
-                <strong>Bilgilendirme:</strong> {title} Paneline hoş geldiniz.
-            </div>
-            <h2>Ana Sayfa</h2>
-            <p>Hoş geldiniz, <strong>{user.name || user.username}</strong>!</p>
+                <strong>{t('information')}</strong> {title}{t('panelWelcome')}</div>
+            <h2>{t('home')}</h2>
+            <p>{t('welcome')}<strong>{user.name || user.username}</strong>!</p>
             <div className="card-container">
                 <div className="card">
-                    <h3>Kullanıcı Bilgileri</h3>
-                    <p><strong>İsim:</strong> {user.name || user.username}</p>
-                    <p><strong>E-posta:</strong> {user.email}</p>
-                    <p><strong>Rol:</strong> {user.role?.name}</p>
-                    {user.department && <p><strong>Bölüm:</strong> {user.department.name}</p>}
+                    <h3>{t('userInfo')}</h3>
+                    <p><strong>{t('firstName')}</strong> {user.name || user.username}</p>
+                    <p><strong>{t('emailLabel')}</strong> {user.email}</p>
+                    <p><strong>{t('roleLabel')}</strong> {user.role?.name}</p>
+                    {user.department && <p><strong>{t('departmentLabel')}</strong> {user.department.name}</p>}
                 </div>
                 <div className="card">
-                    <h3>Hızlı İşlemler</h3>
-                    <p>Soldaki menüden yapmak istediğiniz işlemi seçebilirsiniz.</p>
+                    <h3>{t('quickActions')}</h3>
+                    <p>{t('menuHint')}</p>
                 </div>
             </div>
         </div>
@@ -90,7 +89,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }) {
                     {/* Top Navbar */}
                     <nav className="top-navbar">
                         <div className="nav-left">
-                            <a href="#!" className="nav-icon" title="Ana Sayfa" onClick={(e) => { e.preventDefault(); setActivePage('home'); }}>
+                            <a href="#!" className="nav-icon" title={t('home')} onClick={(e) => { e.preventDefault(); setActivePage('home'); }}>
                                 <i className="fa-solid fa-house"></i>
                             </a>
                         </div>
@@ -100,8 +99,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }) {
                                 <span className="profile-name">{(user.name || user.username).toUpperCase()}</span>
                             </div>
                             <button className="logout-button-small" onClick={handleLogout}>
-                                <i className="fa-solid fa-right-from-bracket"></i> Çıkış
-                            </button>
+                                <i className="fa-solid fa-right-from-bracket"></i>{t('logout')}</button>
                         </div>
                     </nav>
 

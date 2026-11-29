@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changeSchema } from '../../forms/schemas';
@@ -41,7 +42,7 @@ const ChangePassword = () => {
             localStorage.setItem('user', JSON.stringify(user));
 
             // Show success message and redirect
-            showToast('Şifreniz başarıyla değiştirildi!', 'success');
+            showToast(t('passwordChanged'), 'success');
             setTimeout(() => {
                 if (user.role?.name === 'Commission Chair') {
                     navigate('/chair-dashboard');
@@ -53,7 +54,7 @@ const ChangePassword = () => {
             }, 1500);
         } catch (err) {
             console.error('Password change error:', err);
-            setError(err.response?.data?.error || 'Şifre değiştirilirken bir hata oluştu');
+            setError(err.response?.data?.error || t('changeFailed'));
         } finally {
             setLoading(false);
         }
@@ -64,20 +65,18 @@ const ChangePassword = () => {
             <Header />
             <div className="change-password-container">
                 <div className="change-password-box">
-                    <h2>Şifre Değiştirme</h2>
-                    <p className="info-text">
-                        Güvenliğiniz için ilk girişte geçici şifrenizi değiştirmeniz gerekmektedir.
-                    </p>
+                    <h2>{t('changePasswordTitle')}</h2>
+                    <p className="info-text">{t('firstLogin')}</p>
                     
                     {error && <div className="error-message">{error}</div>}
                     
                     <form noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
-                            <label htmlFor="currentPassword">Mevcut Şifre (Geçici Şifre)</label>
+                            <label htmlFor="currentPassword">{t('currentPassword')}</label>
                             <input
                                 type="password"
                                 id="currentPassword"
-                                placeholder="Geçici şifrenizi giriniz"
+                                placeholder={t('enterTemporaryPassword')}
                                 {...register('currentPassword')}
                                 aria-invalid={Boolean(errors.currentPassword)}
                                 required
@@ -86,11 +85,11 @@ const ChangePassword = () => {
                                 {errors.currentPassword && <span role="alert">{errors.currentPassword.message}</span>}
                         </div>
                         <div className="input-group">
-                            <label htmlFor="newPassword">Yeni Şifre</label>
+                            <label htmlFor="newPassword">{t('newPassword')}</label>
                             <input
                                 type="password"
                                 id="newPassword"
-                                placeholder="Yeni şifrenizi giriniz (en az 6 karakter)"
+                                placeholder={t('enterLongPassword')}
                                 {...register('newPassword')}
                                 aria-invalid={Boolean(errors.newPassword)}
                                 required
@@ -99,11 +98,11 @@ const ChangePassword = () => {
                                 {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
                         </div>
                         <div className="input-group">
-                            <label htmlFor="confirmPassword">Yeni Şifre (Tekrar)</label>
+                            <label htmlFor="confirmPassword">{t('repeatPassword')}</label>
                             <input
                                 type="password"
                                 id="confirmPassword"
-                                placeholder="Yeni şifrenizi tekrar giriniz"
+                                placeholder={t('repeatPasswordHint')}
                                 {...register('confirmPassword')}
                                 aria-invalid={Boolean(errors.confirmPassword)}
                                 required
@@ -116,7 +115,7 @@ const ChangePassword = () => {
                             className="btn-primary"
                             disabled={loading}
                         >
-                            {loading ? 'Değiştiriliyor...' : 'Şifreyi Değiştir'}
+                            {loading ? t('changing') : t('changePassword')}
                         </button>
                     </form>
                 </div>

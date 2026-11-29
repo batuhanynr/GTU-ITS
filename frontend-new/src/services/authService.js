@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { queryClient } from './queryClient';
 import api from './api';
 
@@ -14,7 +15,7 @@ const authService = {
             }
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: 'Bağlantı hatası oluştu' };
+            throw error.response?.data || { error: t('connectionFailed') };
         }
     },
 
@@ -24,7 +25,7 @@ const authService = {
             const response = await api.post('/forgot-password', { email });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: 'Bağlantı hatası oluştu' };
+            throw error.response?.data || { error: t('connectionFailed') };
         }
     },
 
@@ -34,7 +35,7 @@ const authService = {
             const response = await api.post('/verify-reset-code', { email, code });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: 'Bağlantı hatası oluştu' };
+            throw error.response?.data || { error: t('connectionFailed') };
         }
     },
 
@@ -44,7 +45,7 @@ const authService = {
             const response = await api.post('/reset-password-secure', { email, code, newPassword });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: 'Bağlantı hatası oluştu' };
+            throw error.response?.data || { error: t('connectionFailed') };
         }
     },
 

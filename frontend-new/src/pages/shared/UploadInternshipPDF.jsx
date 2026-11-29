@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { termSchema } from '../../forms/schemas';
@@ -108,11 +109,11 @@ const UploadInternshipPDF = () => {
                 setShowValidation(true);
                 setCurrentStudentIndex(0);
             } else {
-                setError('Hiçbir dosya başarıyla ayrıştırılamadı.');
+                setError(t('noParsedFiles'));
             }
         } catch (err) {
             console.error('Error parsing PDFs:', err);
-            setError('PDF dosyaları ayrıştırılırken hata oluştu: ' + (err.response?.data?.error || err.message));
+            setError(t('parseFailed') + (err.response?.data?.error || err.message));
         } finally {
             setLoading(false);
         }
@@ -125,7 +126,7 @@ const UploadInternshipPDF = () => {
         try {
             const user = authService.getCurrentUser();
             if (!user || !user.department) {
-                throw new Error('Kullanıcı bölümü bulunamadı.');
+                throw new Error(t('noDepartment'));
             }
 
             let successCount = 0;
@@ -185,25 +186,25 @@ const UploadInternshipPDF = () => {
 
             // Show results
             if (failCount === 0) {
-                showToast(`Tüm ${successCount} öğrenci başarıyla kaydedildi!`, 'success');
+                showToast(t('allStudentsSaved', { successCount }), 'success');
                 resetForm();
             } else if (successCount === 0) {
-                setError(`Tüm öğrenciler kaydedilemedi:\n${errors.join('\n')}`);
-                showToast('Hiçbir öğrenci kaydedilemedi!', 'error');
+                setError(t('studentsFailedDetails', { details: errors.join('\n') }));
+                showToast(t('noneSaved'), 'error');
             } else {
-                setError(`Bazı öğrenciler kaydedilemedi:\n${errors.join('\n')}`);
-                showToast(`${successCount} öğrenci kaydedildi, ${failCount} öğrenci başarısız oldu.`, 'warning');
+                setError(t('someFailedDetails', { details: errors.join('\n') }));
+                showToast(t('partialSave', { successCount, failCount }), 'warning');
             }
         } catch (err) {
             console.error('Error in handleSaveAll:', err);
-            showToast('Toplu kaydetme sırasında hata oluştu!', 'error');
+            showToast(t('bulkSaveFailed'), 'error');
         } finally {
             setLoading(false);
         }
     };
 
     const handleRejectStudent = () => {
-        showConfirm('Bu öğrenciyi reddetmek istediğinizden emin misiniz?', () => {
+        showConfirm(t('rejectConfirm'), () => {
             // Remove rejected records from the save queue instead of only moving the cursor.
             const remaining = studentsData.filter((_, index) => index !== currentStudentIndex);
             if (!remaining.length) {
@@ -213,7 +214,7 @@ const UploadInternshipPDF = () => {
                 setUploadedFiles(remaining.map(student => student.fileName));
                 setCurrentStudentIndex(Math.min(currentStudentIndex, remaining.length - 1));
             }
-            showToast('Öğrenci reddedildi', 'warning');
+            showToast(t('studentRejected'), 'warning');
         });
     };
 
@@ -223,7 +224,7 @@ const UploadInternshipPDF = () => {
         if (currentStudentIndex < studentsData.length - 1) {
             setCurrentStudentIndex(currentStudentIndex + 1);
         } else {
-            alert('Son öğrenciye ulaştınız!');
+            alert(t('lastStudent'));
         }
     };
 
@@ -257,9 +258,9 @@ const UploadInternshipPDF = () => {
             setSelectedTermId(response.data.id);
             setShowAddTermModal(false);
             termForm.reset();
-            showToast('Dönem başarıyla eklendi!', 'success');
+            showToast(t('termAdded'), 'success');
         } catch (err) {
-            showToast(err.response?.data?.error || 'Dönem kaydedilemedi.', 'error');
+            showToast(err.response?.data?.error || t('termSaveFailed'), 'error');
         } finally { setLoading(false); }
     };
 
@@ -277,20 +278,20 @@ const UploadInternshipPDF = () => {
 
     return (
         <div>
-            <h2>Staj PDF Yükleme</h2>
-            <p>Yeni staj belgelerini yükleyin ve sistemin ayrıştırdığı bilgileri doğrulayın.</p>
+            <h2>{t('uploadPdf')}</h2>
+            <p>{t('uploadIntro')}</p>
 
             {error && <div className="error-message" style={{ marginBottom: '20px', padding: '15px', background: '#fee', border: '1px solid #fcc', borderRadius: '5px', color: '#c00' }}>{error}</div>}
-            {loading && <div style={{ textAlign: 'center', padding: '20px' }}>Yükleniyor...</div>}
+            {loading && <div style={{ textAlign: 'center', padding: '20px' }}>{t('loading')}</div>}
 
             {/* ADIM 1: Dosya Yükleme */}
             {!showValidation && (
                 <div className="form-container-card">
-                    <h3>Adım 1: Staj Belgelerini Yükle</h3>
+                    <h3>{t('uploadStep')}</h3>
                     
                     <div className="formatted-form">
                         <div className="form-group">
-                            <label htmlFor="donem">Dönem Seçimi</label>
+                            <label htmlFor="donem">{t('termSelection')}</label>
                             <div className="input-group-with-button">
                                 <select 
                                     id="donem"
@@ -303,13 +304,12 @@ const UploadInternshipPDF = () => {
                                     ))}
                                 </select>
                                 {['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name) && <button className="btn-add-term" onClick={() => setShowAddTermModal(true)}>
-                                    <i className="fa-solid fa-plus"></i> Dönem Ekle
-                                </button>}
+                                    <i className="fa-solid fa-plus"></i>{t('addTerm')}</button>}
                             </div>
                         </div>
                         
                         <div className="form-group">
-                            <label htmlFor="staj-fisi">Staj Fişlerini Yükle</label>
+                            <label htmlFor="staj-fisi">{t('uploadForms')}</label>
                             <div style={{ flexBasis: '72%' }}>
                                 <input 
                                     type="file" 
@@ -333,8 +333,7 @@ const UploadInternshipPDF = () => {
                         </div>
 
                         <div className="info-note" style={{ marginTop: '15px', padding: '12px', background: '#e8f4fd', border: '1px solid #bee5eb', borderRadius: '5px' }}>
-                            <i className="fa-solid fa-info-circle"></i> PDF dosyalarını seçin. Her dosya otomatik olarak ayrıştırılacak ve onayınız için sunulacaktır.
-                        </div>
+                            <i className="fa-solid fa-info-circle"></i>{t('pdfHint')}</div>
                     </div>
                 </div>
             )}
@@ -344,25 +343,22 @@ const UploadInternshipPDF = () => {
                 <div className="validation-container">
                     <div className="validation-header">
                         <div>
-                            <h3>Adım 2: Ayrıştırılan Bilgileri Doğrula</h3>
-                            <p className="validation-subtitle">
-                                Sistem tarafından PDF'den ({currentStudent.fileName}) okunan bilgileri kontrol edin ve (varsa) düzenleyin.
-                            </p>
+                            <h3>{t('reviewStep')}</h3>
+                            <p className="validation-subtitle">{t('parsedIntro')}{currentStudent.fileName}{t('parsedOutro')}</p>
                         </div>
                         <div className="header-right">
                             <button 
                                 className="close-validation-btn"
                                 onClick={() => {
-                                    showConfirm('Staj ekleme işlemini iptal etmek istediğinizden emin misiniz?', () => {
+                                    showConfirm(t('cancelUpload'), () => {
                                         resetForm();
                                     });
                                 }}
-                                title="İptal Et"
+                                title={t('cancelAction')}
                             >
                                 <i className="fa-solid fa-times"></i>
                             </button>
-                            <div className="student-counter">
-                                Öğrenci {currentStudentIndex + 1} / {studentsData.length}
+                            <div className="student-counter">{t('student')}{currentStudentIndex + 1} / {studentsData.length}
                             </div>
                         </div>
                     </div>
@@ -370,9 +366,9 @@ const UploadInternshipPDF = () => {
                     <div className="three-column-layout">
                         {/* Öğrenci Bilgileri */}
                         <div className="info-card">
-                            <h4 className="card-title">Öğrenci Bilgileri</h4>
+                            <h4 className="card-title">{t('studentInfo')}</h4>
                             <div className="compact-form-group">
-                                <label>Adı Soyadı</label>
+                                <label>{t('studentName')}</label>
                                 <input 
                                     type="text" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.name`)}
@@ -380,7 +376,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Öğrenci No</label>
+                                <label>{t('studentNumber')}</label>
                                 <input 
                                     type="text" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.studentNumber`)}
@@ -388,7 +384,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Telefon</label>
+                                <label>{t('phone')}</label>
                                 <input 
                                     type="tel" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.phone`)}
@@ -396,7 +392,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>E-posta</label>
+                                <label>{t('email')}</label>
                                 <input 
                                     type="email" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.email`)}
@@ -410,24 +406,24 @@ const UploadInternshipPDF = () => {
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.isErasmus`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.isErasmus && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.isErasmus.message}</span>}
-                                <label htmlFor={`erasmus-${currentStudentIndex}`}>Erasmus Stajı</label>
+                                <label htmlFor={`erasmus-${currentStudentIndex}`}>{t('erasmus')}</label>
                             </div>
                         </div>
 
                         {/* Mevcut Staj Bilgileri */}
                         <div className="info-card">
-                            <h4 className="card-title">Mevcut Staj Bilgileri</h4>
+                            <h4 className="card-title">{t('currentInternship')}</h4>
                             <div className="compact-form-group">
-                                <label>Staj Tipi</label>
+                                <label>{t('internshipType')}</label>
                                 <select 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.type`)}
                                 >
-                                    <option value="STAJ1">Zorunlu Staj 1</option>
-                                    <option value="STAJ2">Zorunlu Staj 2</option>
+                                    <option value="STAJ1">{t('internshipOne')}</option>
+                                    <option value="STAJ2">{t('internshipTwo')}</option>
                                 </select>
                             </div>
                             <div className="compact-form-group">
-                                <label>Başlangıç</label>
+                                <label>{t('start')}</label>
                                 <input 
                                     type="date" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.startDate`)}
@@ -435,7 +431,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Bitiş</label>
+                                <label>{t('end')}</label>
                                 <input 
                                     type="date" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.endDate`)}
@@ -443,12 +439,12 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label htmlFor="internship-duration">Staj Süresi (İş Günü)</label>
+                                <label htmlFor="internship-duration">{t('internshipDays')}</label>
                                 <input id="internship-duration" type="number" min="1" {...review.register(`students.${currentStudentIndex}.internshipInfo.duration`)} />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Kurum Adı</label>
+                                <label>{t('companyName')}</label>
                                 <input 
                                     type="text" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyName`)}
@@ -456,7 +452,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Kurum Tel.</label>
+                                <label>{t('companyPhone')}</label>
                                 <input 
                                     type="tel" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyPhone`)}
@@ -464,7 +460,7 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>Kurum Mail</label>
+                                <label>{t('companyEmail')}</label>
                                 <input 
                                     type="email" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyEmail`)}
@@ -475,11 +471,11 @@ const UploadInternshipPDF = () => {
 
                         {/* Önceki Staj Bilgileri */}
                         <div className="info-card">
-                            <h4 className="card-title">Önceki Staj Bilgileri</h4>
+                            <h4 className="card-title">{t('previousInternship')}</h4>
                             {currentStudent.previousInternship ? (
                                 <>
                                     <div className="compact-form-group">
-                                        <label>Staj Tipi</label>
+                                        <label>{t('internshipType')}</label>
                                         <input 
                                             type="text" 
                                             value={currentStudent.previousInternship.type}
@@ -488,7 +484,7 @@ const UploadInternshipPDF = () => {
                                         />
                                     </div>
                                     <div className="compact-form-group">
-                                        <label>Başlangıç</label>
+                                        <label>{t('start')}</label>
                                         <input 
                                             type="date" 
                                             value={currentStudent.previousInternship.startDate}
@@ -497,7 +493,7 @@ const UploadInternshipPDF = () => {
                                         />
                                     </div>
                                     <div className="compact-form-group">
-                                        <label>Bitiş</label>
+                                        <label>{t('end')}</label>
                                         <input 
                                             type="date" 
                                             value={currentStudent.previousInternship.endDate}
@@ -506,7 +502,7 @@ const UploadInternshipPDF = () => {
                                         />
                                     </div>
                                     <div className="compact-form-group">
-                                        <label>Kurum Adı</label>
+                                        <label>{t('companyName')}</label>
                                         <input 
                                             type="text" 
                                             value={currentStudent.previousInternship.companyName}
@@ -518,7 +514,7 @@ const UploadInternshipPDF = () => {
                             ) : (
                                 <div className="no-previous-internship">
                                     <i className="fa-solid fa-circle-info"></i>
-                                    <p>Bu öğrencinin ilk stajıdır.</p>
+                                    <p>{t('firstInternship')}</p>
                                 </div>
                             )}
                         </div>
@@ -532,23 +528,20 @@ const UploadInternshipPDF = () => {
                                 onClick={handlePreviousStudent}
                                 disabled={currentStudentIndex === 0 || loading}
                             >
-                                <i className="fa-solid fa-chevron-left"></i> Geri
-                            </button>
+                                <i className="fa-solid fa-chevron-left"></i>{t('previous')}</button>
                             <button 
                                 className="btn-submit btn-secondary" 
                                 onClick={handleNextStudent}
                                 disabled={currentStudentIndex === studentsData.length - 1 || loading}
-                            >
-                                İleri <i className="fa-solid fa-chevron-right"></i>
+                            >{t('next')}<i className="fa-solid fa-chevron-right"></i>
                             </button>
                         </div>
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <button className="btn-submit btn-success" onClick={handleSaveAll} disabled={loading}>
-                                <i className="fa-solid fa-check"></i> {loading ? 'Kaydediliyor...' : 'Tümünü Onayla ve Kaydet'}
+                                <i className="fa-solid fa-check"></i> {loading ? t('saving') : t('confirmAll')}
                             </button>
                             <button className="btn-submit btn-danger" onClick={handleRejectStudent} disabled={loading}>
-                                <i className="fa-solid fa-ban"></i> Reddet
-                            </button>
+                                <i className="fa-solid fa-ban"></i>{t('reject')}</button>
                         </div>
                     </div>
                 </div>
@@ -559,7 +552,7 @@ const UploadInternshipPDF = () => {
                 <div className="modal-overlay" onClick={() => setShowAddTermModal(false)}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h3>Yeni Dönem Ekle</h3>
+                            <h3>{t('newTerm')}</h3>
                             <button className="modal-close" onClick={() => setShowAddTermModal(false)}>
                                 <i className="fa-solid fa-times"></i>
                             </button>
@@ -567,18 +560,18 @@ const UploadInternshipPDF = () => {
                         
                         <div className="modal-body">
                             <div className="modal-form-group">
-                                <label htmlFor="new-term-name">Dönem Adı:</label>
+                                <label htmlFor="new-term-name">{t('termName')}</label>
                                 <input 
                                     type="text" 
                                     id="new-term-name"
-                                    placeholder="Örn: 2025-2026 Güz"
+                                    placeholder={t('exampleTerm')}
                                     {...termForm.register('name')}
                                 />
                                 {termForm.formState.errors.name && <span role="alert">{termForm.formState.errors.name.message}</span>}
                             </div>
                             
                             <div className="modal-form-group">
-                                <label htmlFor="new-term-start">Başlangıç Tarihi:</label>
+                                <label htmlFor="new-term-start">{t('startLabel')}</label>
                                 <input 
                                     type="date"
                                     id="new-term-start"
@@ -588,7 +581,7 @@ const UploadInternshipPDF = () => {
                             </div>
                             
                             <div className="modal-form-group">
-                                <label htmlFor="new-term-end">Bitiş Tarihi:</label>
+                                <label htmlFor="new-term-end">{t('endLabel')}</label>
                                 <input 
                                     type="date"
                                     id="new-term-end"
@@ -599,12 +592,9 @@ const UploadInternshipPDF = () => {
                         </div>
                         
                         <div className="modal-footer">
-                            <button className="btn-modal-cancel" onClick={() => setShowAddTermModal(false)}>
-                                İptal
-                            </button>
+                            <button className="btn-modal-cancel" onClick={() => setShowAddTermModal(false)}>{t('cancel')}</button>
                             <button className="btn-modal-confirm" disabled={loading} onClick={termForm.handleSubmit(handleAddTerm)}>
-                                <i className="fa-solid fa-plus"></i> Dönem Ekle
-                            </button>
+                                <i className="fa-solid fa-plus"></i>{t('addTerm')}</button>
                         </div>
                     </div>
                 </div>
@@ -634,7 +624,7 @@ const UploadInternshipPDF = () => {
                     <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
                         <div className="confirm-header">
                             <i className="fa-solid fa-question-circle"></i>
-                            <h3>Onay</h3>
+                            <h3>{t('confirmation')}</h3>
                         </div>
                         <div className="confirm-body">
                             <p>{confirmDialog.message}</p>
@@ -643,9 +633,7 @@ const UploadInternshipPDF = () => {
                             <button 
                                 className="btn-modal-cancel" 
                                 onClick={() => setConfirmDialog({ show: false, message: '', onConfirm: null })}
-                            >
-                                İptal
-                            </button>
+                            >{t('cancel')}</button>
                             <button 
                                 className="btn-modal-confirm btn-confirm-danger" 
                                 onClick={() => {
@@ -653,8 +641,7 @@ const UploadInternshipPDF = () => {
                                     setConfirmDialog({ show: false, message: '', onConfirm: null });
                                 }}
                             >
-                                <i className="fa-solid fa-check"></i> Onayla
-                            </button>
+                                <i className="fa-solid fa-check"></i>{t('confirmAction')}</button>
                         </div>
                     </div>
                 </div>

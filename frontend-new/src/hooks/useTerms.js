@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
@@ -9,5 +10,5 @@ export function useTerms() {
         queryFn: async () => (await api.get('/terms')).data,
     });
     const selectedTerm = choice || String(terms[0]?.id ?? '');
-    return { terms, selectedTerm, setSelectedTerm, termsError: isError && 'Dönemler yüklenirken hata oluştu.' };
+    return { terms, selectedTerm, setSelectedTerm, termsError: isError && t('termsFailed') };
 }
