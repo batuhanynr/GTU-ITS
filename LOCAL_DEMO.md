@@ -15,7 +15,7 @@ prepared on), with macOS/Linux notes where they differ.
 | Piece | Tech | URL |
 |-------|------|-----|
 | Backend API | Node + Express + Prisma | http://localhost:3001 |
-| Frontend | React (Create React App dev server) | http://localhost:3000 |
+| Frontend | React (Vite dev server) | http://localhost:3000 |
 | Database | PostgreSQL 18 | localhost:5432 |
 
 The frontend defaults to `http://localhost:3001/api`, so the backend **must** run
@@ -29,7 +29,7 @@ applies to production builds — so local runs always hit localhost.)
 Already installed on this machine — verify with:
 
 ```powershell
-node --version    # v22.x  (need v16+)
+node --version    # v22.12 or later
 npm --version     # 10.x
 ```
 
