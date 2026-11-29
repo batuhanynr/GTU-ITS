@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { memberSchema } from '../../forms/schemas';
@@ -45,21 +46,21 @@ const AddCommissionMember = () => {
     const { mutateAsync: removeMember } = useMutation({
         mutationFn: id => api.delete(`/remove-commission-member/${id}`), onSuccess: refreshMembers,
     });
-    const error = actionError || (!department && 'Kullanıcı bölümü bulunamadı.') ||
-        (isError && 'Komisyon üyeleri yüklenirken hata oluştu.');
+    const error = actionError || (!department && t('noDepartment')) ||
+        (isError && t('membersFailed'));
 
     const handleRemoveMember = async (memberId) => {
-        showConfirm('Bu komisyon üyesini kaldırmak istediğinizden emin misiniz?', async () => {
+        showConfirm(t('confirmRemoveMember'), async () => {
             setLoading(true);
             setError('');
             setSuccess('');
 
             try {
                 await removeMember(memberId);
-                showToast('Komisyon üyesi başarıyla kaldırıldı.', 'success');
+                showToast(t('memberRemoved'), 'success');
             } catch (error) {
                 console.error('Error removing member:', error);
-                showToast(error.response?.data?.error || 'Üye kaldırılırken hata oluştu.', 'error');
+                showToast(error.response?.data?.error || t('removeMemberFailed'), 'error');
             } finally {
                 setLoading(false);
             }
@@ -74,7 +75,7 @@ const AddCommissionMember = () => {
         try {
             const user = authService.getCurrentUser();
             if (!user || !user.department) {
-                setError('Kullanıcı bölümü bulunamadı.');
+                setError(t('noDepartment'));
                 setLoading(false);
                 return;
             }
@@ -87,11 +88,11 @@ const AddCommissionMember = () => {
                 temporaryPassword: formData.temporaryPassword
             });
 
-            showToast(response.data.message || 'Komisyon üyesi başarıyla eklendi!', 'success');
+            showToast(response.data.message || t('memberAdded'), 'success');
             reset();
         } catch (error) {
             console.error('Error creating member:', error);
-            showToast(error.response?.data?.error || 'Üye eklenirken hata oluştu.', 'error');
+            showToast(error.response?.data?.error || t('addMemberFailed'), 'error');
         } finally {
             setLoading(false);
         }
@@ -99,24 +100,24 @@ const AddCommissionMember = () => {
 
     return (
         <div>
-            <h2>Komisyon Üyesi Ekleme</h2>
-            <p>Yeni komisyon üyelerini atayın veya mevcut üyeleri yönetin.</p>
+            <h2>{t('addMember')}</h2>
+            <p>{t('manageMembers')}</p>
 
             <div className="content-layout">
                 {/* Left Side - Form */}
                 <div className="form-container-card">
-                    <h3>Yeni Üye Ekleme Formu</h3>
+                    <h3>{t('newMemberForm')}</h3>
 
                     {error && <div className="error-message">{error}</div>}
                     {success && <div className="success-message">{success}</div>}
 
                     <form noValidate className="formatted-form" onSubmit={submit(handleSubmit)}>
                         <div className="form-group">
-                            <label htmlFor="firstName">İsim:</label>
+                            <label htmlFor="firstName">{t('firstName')}</label>
                             <input
                                 type="text"
                                 id="firstName"
-                                placeholder="Örn: Ali"
+                                placeholder={t('exampleMemberFirst')}
                                 {...register('firstName')}
                                 aria-invalid={Boolean(errors.firstName)}
                                 required
@@ -126,11 +127,11 @@ const AddCommissionMember = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="lastName">Soyisim:</label>
+                            <label htmlFor="lastName">{t('lastName')}</label>
                             <input
                                 type="text"
                                 id="lastName"
-                                placeholder="Örn: Yılmaz"
+                                placeholder={t('exampleMemberLast')}
                                 {...register('lastName')}
                                 aria-invalid={Boolean(errors.lastName)}
                                 required
@@ -140,11 +141,11 @@ const AddCommissionMember = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="email">E-posta:</label>
+                            <label htmlFor="email">{t('emailLabel')}</label>
                             <input
                                 type="email"
                                 id="email"
-                                placeholder="Örn: ali.yilmaz@gtu.edu.tr"
+                                placeholder={t('exampleMemberEmail')}
                                 {...register('email')}
                                 aria-invalid={Boolean(errors.email)}
                                 required
@@ -154,11 +155,11 @@ const AddCommissionMember = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="temporaryPassword">Geçici Şifre:</label>
+                            <label htmlFor="temporaryPassword">{t('temporaryPassword')}</label>
                             <input
                                 type="password"
                                 id="temporaryPassword"
-                                placeholder="Geçici şifre belirleyin"
+                                placeholder={t('chooseTemporaryPassword')}
                                 {...register('temporaryPassword')}
                                 aria-invalid={Boolean(errors.temporaryPassword)}
                                 required
@@ -173,28 +174,26 @@ const AddCommissionMember = () => {
                             disabled={loading}
                         >
                             <i className="fa-solid fa-user-plus"></i>
-                            {loading ? ' Kaydediliyor...' : ' Üyeyi Kaydet'}
+                            {loading ? t('savingAction') : t('saveMember')}
                         </button>
                     </form>
                 </div>
 
                 {/* Right Side - Current Members */}
                 <div className="table-container-card">
-                    <h3>Mevcut Komisyon Üyeleri</h3>
-                    <p>Her bölümde en fazla 2 üye bulunabilir.</p>
+                    <h3>{t('currentMembers')}</h3>
+                    <p>{t('memberLimit')}</p>
 
                     {currentMembers.length === 0 ? (
                         <div className="info-bar">
-                            <i className="fa-solid fa-circle-info"></i>
-                            Bu bölümde henüz komisyon üyesi atanmamış.
-                        </div>
+                            <i className="fa-solid fa-circle-info"></i>{t('noMembers')}</div>
                     ) : (
                         <table className="styled-table">
                             <thead>
                                 <tr>
-                                    <th>İsim Soyisim</th>
-                                    <th>E-posta</th>
-                                    <th>İşlem</th>
+                                    <th>{t('fullName')}</th>
+                                    <th>{t('email')}</th>
+                                    <th>{t('action')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -208,8 +207,7 @@ const AddCommissionMember = () => {
                                                 onClick={() => handleRemoveMember(member.id)}
                                                 disabled={loading}
                                             >
-                                                <i className="fa-solid fa-trash"></i> Sil
-                                            </button>
+                                                <i className="fa-solid fa-trash"></i>{t('removeAction')}</button>
                                         </td>
                                     </tr>
                                 ))}
@@ -219,9 +217,7 @@ const AddCommissionMember = () => {
 
                     {currentMembers.length >= 2 && (
                         <div className="warning-message" style={{ marginTop: '15px' }}>
-                            <i className="fa-solid fa-exclamation-triangle"></i>
-                            Maksimum üye sayısına ulaşıldı. Yeni üye eklemek için mevcut bir üyeyi kaldırın.
-                        </div>
+                            <i className="fa-solid fa-exclamation-triangle"></i>{t('maxMembers')}</div>
                     )}
                 </div>
             </div>
@@ -250,7 +246,7 @@ const AddCommissionMember = () => {
                     <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
                         <div className="confirm-header">
                             <i className="fa-solid fa-question-circle"></i>
-                            <h3>Onay</h3>
+                            <h3>{t('confirmation')}</h3>
                         </div>
                         <div className="confirm-body">
                             <p>{confirmDialog.message}</p>
@@ -259,9 +255,7 @@ const AddCommissionMember = () => {
                             <button 
                                 className="btn-modal-cancel" 
                                 onClick={() => setConfirmDialog({ show: false, message: '', onConfirm: null })}
-                            >
-                                İptal
-                            </button>
+                            >{t('cancel')}</button>
                             <button 
                                 className="btn-modal-confirm btn-confirm-danger" 
                                 onClick={() => {
@@ -269,8 +263,7 @@ const AddCommissionMember = () => {
                                     setConfirmDialog({ show: false, message: '', onConfirm: null });
                                 }}
                             >
-                                <i className="fa-solid fa-check"></i> Onayla
-                            </button>
+                                <i className="fa-solid fa-check"></i>{t('confirmAction')}</button>
                         </div>
                     </div>
                 </div>

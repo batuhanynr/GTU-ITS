@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { resetSteps } from '../../forms/schemas';
@@ -33,10 +34,10 @@ const ForgotPassword = () => {
         setLoading(true);
         try {
             await authService.forgotPassword(formData.email);
-            setSuccess('Doğrulama kodu e-posta adresinize gönderildi.');
+            setSuccess(t('codeSent'));
             setStep(2); // Move to code verification
         } catch (err) {
-            setError(err.error || 'Bir hata oluştu. Lütfen tekrar deneyin.');
+            setError(err.error || t('tryAgain'));
         } finally {
             setLoading(false);
         }
@@ -49,10 +50,10 @@ const ForgotPassword = () => {
         setLoading(true);
         try {
             await authService.verifyResetCode(formData.email, formData.code);
-            setSuccess('Kod doğrulandı. Yeni şifrenizi belirleyin.');
+            setSuccess(t('codeVerified'));
             setStep(3); // Move to password reset
         } catch (err) {
-            setError(err.error || 'Geçersiz kod.');
+            setError(err.error || t('badCode'));
         } finally {
             setLoading(false);
         }
@@ -65,13 +66,13 @@ const ForgotPassword = () => {
         setLoading(true);
         try {
             await authService.resetPasswordSecure(formData.email, formData.code, formData.newPassword);
-            setSuccess('Şifreniz başarıyla değiştirildi! Giriş sayfasına yönlendiriliyorsunuz...');
+            setSuccess(t('resetComplete'));
             setTimeout(() => {
                 navigate('/');
             }, 3000);
         } catch (err) {
             console.error('Password reset error:', err);
-            setError(err.error || 'Şifre sıfırlama sırasında bir hata oluştu');
+            setError(err.error || t('resetFailed'));
         } finally {
             setLoading(false);
         }
@@ -86,7 +87,7 @@ const ForgotPassword = () => {
             <Header />
             <div className="forgot-password-container">
                 <div className="forgot-password-box">
-                    <h2>Şifre Sıfırlama</h2>
+                    <h2>{t('resetPassword')}</h2>
                     
                     {error && <div className="error-message">{error}</div>}
                     {success && <div className="success-message">{success}</div>}
@@ -94,16 +95,14 @@ const ForgotPassword = () => {
                     {/* STEP 1: Email Input */}
                     {step === 1 && (
                         <>
-                            <p className="reset-info">
-                                Sisteme kayıtlı e-posta adresinizi girin. Size bir doğrulama kodu göndereceğiz.
-                            </p>
+                            <p className="reset-info">{t('resetInstructions')}</p>
                             <form key="handleEmailSubmit" noValidate onSubmit={submit(handleEmailSubmit)}>
                                 <div className="input-group">
-                                    <label htmlFor="email">E-posta</label>
+                                    <label htmlFor="email">{t('email')}</label>
                                     <input
                                         type="email"
                                         id="email"
-                                        placeholder="ornek@gtu.edu.tr"
+                                        placeholder={t('emailExample')}
                                         {...register('email')}
                                         aria-invalid={Boolean(errors.email)}
                                         required
@@ -112,10 +111,10 @@ const ForgotPassword = () => {
                                 {errors.email && <span role="alert">{errors.email.message}</span>}
                                 </div>
                                 <button type="submit" className="btn-primary" disabled={loading}>
-                                    {loading ? 'Gönderiliyor...' : 'Kod Gönder'}
+                                    {loading ? t('sending') : t('sendCode')}
                                 </button>
                                 <div className="back-to-login">
-                                    <a href="#!" onClick={handleBackToLogin}>Giriş Ekranına Dön</a>
+                                    <a href="#!" onClick={handleBackToLogin}>{t('returnToLogin')}</a>
                                 </div>
                             </form>
                         </>
@@ -124,12 +123,10 @@ const ForgotPassword = () => {
                     {/* STEP 2: Code Input */}
                     {step === 2 && (
                         <>
-                            <p className="reset-info">
-                                Lütfen <strong>{watch('email')}</strong> adresine gelen 6 haneli kodu giriniz.
-                            </p>
+                            <p className="reset-info">{t('please')}<strong>{watch('email')}</strong>{t('codeSentTo')}</p>
                             <form key="handleCodeSubmit" noValidate onSubmit={submit(handleCodeSubmit)}>
                                 <div className="input-group">
-                                    <label htmlFor="code">Doğrulama Kodu</label>
+                                    <label htmlFor="code">{t('verificationCode')}</label>
                                     <input
                                         type="text"
                                         id="code"
@@ -144,10 +141,10 @@ const ForgotPassword = () => {
                                 {errors.code && <span role="alert">{errors.code.message}</span>}
                                 </div>
                                 <button type="submit" className="btn-primary" disabled={loading}>
-                                    {loading ? 'Doğrulanıyor...' : 'Kodu Onayla'}
+                                    {loading ? t('verifying') : t('confirmCode')}
                                 </button>
                                 <div className="back-to-login">
-                                    <a href="#!" onClick={() => setStep(1)}>E-postayı Değiştir</a>
+                                    <a href="#!" onClick={() => setStep(1)}>{t('changeEmail')}</a>
                                 </div>
                             </form>
                         </>
@@ -156,16 +153,14 @@ const ForgotPassword = () => {
                     {/* STEP 3: New Password */}
                     {step === 3 && (
                         <>
-                            <p className="reset-info">
-                                Yeni şifrenizi belirleyin.
-                            </p>
+                            <p className="reset-info">{t('choosePassword')}</p>
                             <form key="handlePasswordSubmit" noValidate onSubmit={submit(handlePasswordSubmit)}>
                                 <div className="input-group">
-                                    <label htmlFor="newPassword">Yeni Şifre</label>
+                                    <label htmlFor="newPassword">{t('newPassword')}</label>
                                     <input
                                         type="password"
                                         id="newPassword"
-                                        placeholder="Yeni şifrenizi giriniz"
+                                        placeholder={t('newPasswordHint')}
                                         {...register('newPassword')}
                                         aria-invalid={Boolean(errors.newPassword)}
                                         required
@@ -174,11 +169,11 @@ const ForgotPassword = () => {
                                 {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
                                 </div>
                                 <div className="input-group">
-                                    <label htmlFor="confirmPassword">Yeni Şifre (Tekrar)</label>
+                                    <label htmlFor="confirmPassword">{t('repeatPassword')}</label>
                                     <input
                                         type="password"
                                         id="confirmPassword"
-                                        placeholder="Yeni şifrenizi tekrar giriniz"
+                                        placeholder={t('repeatPasswordHint')}
                                         {...register('confirmPassword')}
                                         aria-invalid={Boolean(errors.confirmPassword)}
                                         required
@@ -191,7 +186,7 @@ const ForgotPassword = () => {
                                     className="btn-primary"
                                     disabled={loading}
                                 >
-                                    {loading ? 'Kaydediliyor...' : 'Şifreyi Değiştir'}
+                                    {loading ? t('saving') : t('changePassword')}
                                 </button>
                             </form>
                         </>

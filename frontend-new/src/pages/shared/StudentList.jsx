@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
@@ -61,7 +62,7 @@ const StudentList = () => {
         try {
             const user = authService.getCurrentUser();
             if (!user || !user.department) {
-                setError('Kullanıcı bölümü bulunamadı.');
+                setError(t('noDepartment'));
                 return;
             }
 
@@ -98,14 +99,14 @@ const StudentList = () => {
                 try {
                     const text = await error.response.data.text();
                     const errorData = JSON.parse(text);
-                    setError(errorData.error || 'Rapor oluşturulurken hata oluştu.');
+                    setError(errorData.error || t('reportFailed'));
                 } catch (parseError) {
-                    setError('Rapor oluşturulurken hata oluştu.');
+                    setError(t('reportFailed'));
                 }
             } else if (error.response && error.response.data && error.response.data.error) {
                 setError(error.response.data.error);
             } else {
-                setError('Rapor oluşturulurken hata oluştu.');
+                setError(t('reportFailed'));
             }
         } finally {
             setLoading(false);
@@ -114,8 +115,8 @@ const StudentList = () => {
 
     return (
         <div>
-            <h2>Öğrenci Listesi</h2>
-            <p>Seçilen döneme ait staj yapan öğrencileri ve not durumlarını listeleyin.</p>
+            <h2>{t('studentList')}</h2>
+            <p>{t('listDescription')}</p>
 
             {error && <div className="error-message" style={{ marginBottom: '20px' }}>{error}</div>}
 
@@ -123,7 +124,7 @@ const StudentList = () => {
             <div className="filters-card">
                 <div className="filter-row">
                     <div className="filter-group">
-                        <label htmlFor="term-select">Dönem Seçiniz:</label>
+                        <label htmlFor="term-select">{t('selectTerm')}</label>
                         <select 
                             id="term-select"
                             value={selectedTerm}
@@ -131,7 +132,7 @@ const StudentList = () => {
                             disabled={loading || terms.length === 0}
                         >
                             {terms.length === 0 ? (
-                                <option>Dönem bulunamadı</option>
+                                <option>{t('noTerm')}</option>
                             ) : (
                                 terms.map(term => (
                                     <option key={term.id} value={term.id}>
@@ -143,31 +144,31 @@ const StudentList = () => {
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="grade-filter">Puana Göre Filtrele:</label>
+                        <label htmlFor="grade-filter">{t('filterGrade')}</label>
                         <select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => setGradeFilter(e.target.value)}
                             disabled={loading}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="S">Başarılı (S)</option>
-                            <option value="U">Başarısız (U)</option>
-                            <option value="ungraded">Puanlanmamış</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="S">{t('passed')}</option>
+                            <option value="U">{t('failed')}</option>
+                            <option value="ungraded">{t('ungraded')}</option>
                         </select>
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="type-filter">Staj Tipi:</label>
+                        <label htmlFor="type-filter">{t('typeLabel')}</label>
                         <select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => setStudentTypeFilter(e.target.value)}
                             disabled={loading}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="first">Zorunlu Staj 1</option>
-                            <option value="second">Zorunlu Staj 2</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="first">{t('internshipOne')}</option>
+                            <option value="second">{t('internshipTwo')}</option>
                         </select>
                     </div>
                 </div>
@@ -176,45 +177,41 @@ const StudentList = () => {
             {/* Öğrenci Listesi Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || 'Seçili Dönem'} Staj Listesi</h3>
+                    <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || t('selectedTerm')}{t('listHeading')}</h3>
                     <span className="student-count">
-                        {loading ? 'Yükleniyor...' : `${students.length} öğrenci`}
+                        {loading ? t('loading') : t('studentCount', { length: students.length })}
                     </span>
                 </div>
                 
                 <div className="info-legend">
                     <span className="legend-item">
-                        <span className="legend-box out-of-range"></span>
-                        Kırmızı çerçeve: Dönem dışı tarih
-                    </span>
+                        <span className="legend-box out-of-range"></span>{t('outsideTerm')}</span>
                 </div>
 
                 <table className="styled-table">
                     <thead>
                         <tr>
-                            <th>Numara</th>
-                            <th>Ad Soyad</th>
-                            <th>Önceki Staj Yeri</th>
-                            <th>Mevcut Staj Yeri</th>
-                            <th>Başlangıç Tarihi</th>
-                            <th>Bitiş Tarihi</th>
-                            <th>Staj Notu</th>
-                            <th>Orijinal PDF</th>
-                            <th>İşlemler</th>
+                            <th>{t('number')}</th>
+                            <th>{t('name')}</th>
+                            <th>{t('previousCompany')}</th>
+                            <th>{t('currentCompany')}</th>
+                            <th>{t('startDate')}</th>
+                            <th>{t('endDate')}</th>
+                            <th>{t('grade')}</th>
+                            <th>{t('originalPdf')}</th>
+                            <th>{t('actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
                                 <td colSpan="9" style={{ textAlign: 'center', padding: '30px' }}>
-                                    <i className="fa-solid fa-spinner fa-spin"></i> Yükleniyor...
-                                </td>
+                                    <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
                         ) : students.length === 0 ? (
                             <tr>
                                 <td colSpan="9" style={{ textAlign: 'center', padding: '30px' }}>
-                                    <i className="fa-solid fa-circle-info"></i> Seçili filtrelere uygun öğrenci bulunamadı.
-                                </td>
+                                    <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
                             students.map((student, index) => {
@@ -258,18 +255,14 @@ const StudentList = () => {
                         onClick={() => handleGenerateReport(false)}
                         disabled={loading || students.length === 0}
                     >
-                        <i className="fa-solid fa-file-signature"></i>
-                        Komisyon Değerlendirme Tutanağı Oluştur
-                    </button>
+                        <i className="fa-solid fa-file-signature"></i>{t('generateReport')}</button>
                     {/* Regenerate includes already-reported internships, e.g. after a lost file or grade fix. */}
                     <button
                         className="btn-generate-report"
                         onClick={() => handleGenerateReport(true)}
                         disabled={loading || students.length === 0}
                     >
-                        <i className="fa-solid fa-rotate-right"></i>
-                        Tutanağı Yeniden Oluştur
-                    </button>
+                        <i className="fa-solid fa-rotate-right"></i>{t('regenerateReport')}</button>
                 </div>
             </div>
         </div>

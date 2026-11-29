@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React, { useState } from 'react';
 import api from '../services/api';
 import authService from '../services/authService';
@@ -23,30 +24,30 @@ export default function InternshipActions({ internship, onSaved }) {
             await api.put(`/internship/${internship.id}`, { ...form, durationDays: Number(form.durationDays) });
             setEditing(false);
             await onSaved();
-        } catch (err) { setError(err.response?.data?.error || 'Kayıt güncellenemedi.'); }
+        } catch (err) { setError(err.response?.data?.error || t('updateFailed')); }
         finally { setBusy(false); }
     };
     const remove = async () => {
         // Require confirmation because deleting a record also removes its grade.
-        if (!window.confirm('Bu staj ve varsa notu silinecek. Devam edilsin mi?')) return;
+        if (!window.confirm(t('confirmDelete'))) return;
         setBusy(true);
         setError('');
         try {
             await api.delete(`/internship/${internship.id}`);
             await onSaved();
-        } catch (err) { setError(err.response?.data?.error || 'Kayıt silinemedi.'); }
+        } catch (err) { setError(err.response?.data?.error || t('deleteFailed')); }
         finally { setBusy(false); }
     };
     return <div>
-        <button disabled={busy} onClick={open}>Düzenle</button>
-        {canDelete && <button disabled={busy} onClick={remove}>Sil</button>}
-        {editing && <form onSubmit={save} aria-label="Staj düzenle">
-            <label>Kurum<input required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
-            <label>Başlangıç<input required type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
-            <label>Bitiş<input required type="date" min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
-            <label>İş günü<input required type="number" min="1" value={form.durationDays} onChange={e => setForm({ ...form, durationDays: e.target.value })} /></label>
-            <button disabled={busy} type="submit">Kaydet</button>
-            <button disabled={busy} type="button" onClick={() => setEditing(false)}>İptal</button>
+        <button disabled={busy} onClick={open}>{t('edit')}</button>
+        {canDelete && <button disabled={busy} onClick={remove}>{t('remove')}</button>}
+        {editing && <form onSubmit={save} aria-label={t('editInternship')}>
+            <label>{t('company')}<input required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
+            <label>{t('start')}<input required type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
+            <label>{t('end')}<input required type="date" min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
+            <label>{t('workDays')}<input required type="number" min="1" value={form.durationDays} onChange={e => setForm({ ...form, durationDays: e.target.value })} /></label>
+            <button disabled={busy} type="submit">{t('save')}</button>
+            <button disabled={busy} type="button" onClick={() => setEditing(false)}>{t('cancel')}</button>
         </form>}
         {error && <p role="alert">{error}</p>}
     </div>;

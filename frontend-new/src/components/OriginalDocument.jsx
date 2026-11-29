@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React, { useState } from 'react';
 import api from '../services/api';
 
@@ -20,9 +21,9 @@ export default function OriginalDocument({ internship }) {
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-        } catch { setError('PDF indirilemedi.'); }
+        } catch { setError(t('documentFailed')); }
         finally { setBusy(false); }
     };
-    if (!internship.hasOriginalDocument) return <span>PDF saklanmamış</span>;
-    return <><button disabled={busy} onClick={download}>PDF indir</button>{error && <span role="alert">{error}</span>}</>;
+    if (!internship.hasOriginalDocument) return <span>{t('pdfMissing')}</span>;
+    return <><button disabled={busy} onClick={download}>{t('downloadPdf')}</button>{error && <span role="alert">{error}</span>}</>;
 }

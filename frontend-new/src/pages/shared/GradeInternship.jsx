@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useTerms } from '../../hooks/useTerms';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
@@ -75,7 +76,7 @@ const GradeInternship = () => {
 
     // Warn before an action that would reload the list and discard unsaved edits.
     const confirmDiscardIfDirty = () =>
-        !isDirty || window.confirm('Kaydedilmemiş notlar var. Devam ederseniz kaybolacak. Devam edilsin mi?');
+        !isDirty || window.confirm(t('discardEdits'));
 
     const handleSaveGrades = async () => {
         if (saving) return; // a save is already in flight; do not submit the same edits twice
@@ -115,7 +116,7 @@ const GradeInternship = () => {
             });
 
             if (gradesToSubmit.length === 0) {
-                showToast('Kaydedilecek not bulunamadı. Lütfen en az bir öğrenciye not verin.', 'warning');
+                showToast(t('noGrades'), 'warning');
                 return;
             }
 
@@ -135,9 +136,9 @@ const GradeInternship = () => {
                     const s = students.find(st => st.currentInternship?.id === e.internshipId);
                     return s ? `${s.name} (${s.id})` : (e.studentId || e.internshipId);
                 }).join(', ');
-                showToast(`${successCount} not kaydedildi, ${errorCount} kaydedilemedi: ${failed}`, 'warning');
+                showToast(t('gradesPartlySaved', { successCount, errorCount, failed }), 'warning');
             } else {
-                showToast(`${successCount} öğrencinin notu başarıyla kaydedildi!`, 'success');
+                showToast(t('gradesSaved', { successCount }), 'success');
             }
 
             const refreshResponse = await fetchStudents({ throwOnError: true });
@@ -174,7 +175,7 @@ const GradeInternship = () => {
             console.error('Error response:', err.response);
             console.error('Error message:', err.message);
             
-            let errorMessage = 'Notları kaydederken bir hata oluştu.';
+            let errorMessage = t('gradeSaveFailed');
             
             if (err.response) {
                 // Server responded with error
@@ -182,14 +183,14 @@ const GradeInternship = () => {
                 console.error('Server error data:', err.response.data);
             } else if (err.request) {
                 // Request made but no response
-                errorMessage = 'Sunucuya ulaşılamadı. Lütfen backend sunucusunun çalıştığından emin olun.';
+                errorMessage = t('serverUnavailable');
                 console.error('No response received:', err.request);
             } else {
                 // Error in request setup
                 errorMessage = err.message;
             }
             
-            showToast(`Hata: ${errorMessage}`, 'error');
+            showToast(t('errorDetail', { errorMessage }), 'error');
             // Edits are preserved (editedIds untouched) so a failed save can be retried.
         } finally {
             setSaving(false);
@@ -236,8 +237,8 @@ const GradeInternship = () => {
 
     return (
         <div>
-            <h2>Staj Puanlandır</h2>
-            <p>Öğrencilerin staj çalışmalarını değerlendirin ve notlandırın.</p>
+            <h2>{t('gradeInternships')}</h2>
+            <p>{t('gradingDescription')}</p>
 
             {error && <div className="error-message">{error}</div>}
 
@@ -245,7 +246,7 @@ const GradeInternship = () => {
             <div className="filters-card">
                 <div className="filter-row">
                     <div className="filter-group">
-                        <label htmlFor="term-select">Dönem Seçiniz:</label>
+                        <label htmlFor="term-select">{t('selectTerm')}</label>
                         <select 
                             id="term-select"
                             value={selectedTermId}
@@ -259,31 +260,31 @@ const GradeInternship = () => {
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="grade-filter">Puana Göre Filtrele:</label>
+                        <label htmlFor="grade-filter">{t('filterGrade')}</label>
                         <select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => { const v = e.target.value; changeFilter(setGradeFilter, v); }}
                             disabled={loading || saving}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="S">Başarılı (S)</option>
-                            <option value="U">Başarısız (U)</option>
-                            <option value="ungraded">Puanlanmamış</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="S">{t('passed')}</option>
+                            <option value="U">{t('failed')}</option>
+                            <option value="ungraded">{t('ungraded')}</option>
                         </select>
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="type-filter">Staj Tipi:</label>
+                        <label htmlFor="type-filter">{t('typeLabel')}</label>
                         <select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => { const v = e.target.value; changeFilter(setStudentTypeFilter, v); }}
                             disabled={loading || saving}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="first">Zorunlu Staj 1</option>
-                            <option value="second">Zorunlu Staj 2</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="first">{t('internshipOne')}</option>
+                            <option value="second">{t('internshipTwo')}</option>
                         </select>
                     </div>
                 </div>
@@ -293,7 +294,7 @@ const GradeInternship = () => {
                     <i className="fa-solid fa-search"></i>
                     <input 
                         type="text"
-                        placeholder="Öğrenci adı veya numarası ile ara..."
+                        placeholder={t('studentSearch')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         disabled={loading || saving}
@@ -309,38 +310,35 @@ const GradeInternship = () => {
             {/* Puanlama Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id === Number(selectedTermId))?.name || 'Dönem'} Staj Puanlama</h3>
-                    <span className="student-count">{filteredStudents.length} öğrenci</span>
+                    <h3>{terms.find(t => t.id === Number(selectedTermId))?.name || t('term')}{t('gradeHeading')}</h3>
+                    <span className="student-count">{filteredStudents.length}{t('studentsCount')}</span>
                 </div>
                 
                 <div className="info-legend">
                     <span className="legend-item">
-                        <span className="legend-box out-of-range"></span>
-                        Kırmızı çerçeve: Dönem dışı tarih
-                    </span>
+                        <span className="legend-box out-of-range"></span>{t('outsideTerm')}</span>
                 </div>
 
                 {loading ? (
-                    <div style={{ textAlign: 'center', padding: '30px' }}>Yükleniyor...</div>
+                    <div style={{ textAlign: 'center', padding: '30px' }}>{t('loading')}</div>
                 ) : (
                     <table className="styled-table grading-table">
                         <thead>
                             <tr>
-                                <th style={{width: '10%'}}>Numara</th>
-                                <th style={{width: '15%'}}>Ad Soyad</th>
-                                <th style={{width: '15%'}}>Staj Yeri</th>
-                                    <th style={{width: '10%'}}>Başlangıç</th>
-                                <th style={{width: '10%'}}>Bitiş</th>
-                                <th style={{width: '12%'}}>Staj Notu</th>
-                                <th style={{width: '28%'}}>Açıklama (Opsiyonel)</th>
+                                <th style={{width: '10%'}}>{t('number')}</th>
+                                <th style={{width: '15%'}}>{t('name')}</th>
+                                <th style={{width: '15%'}}>{t('internshipCompany')}</th>
+                                    <th style={{width: '10%'}}>{t('start')}</th>
+                                <th style={{width: '10%'}}>{t('end')}</th>
+                                <th style={{width: '12%'}}>{t('grade')}</th>
+                                <th style={{width: '28%'}}>{t('optionalNote')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredStudents.length === 0 ? (
                                 <tr>
                                     <td colSpan="7" style={{ textAlign: 'center', padding: '30px' }}>
-                                        <i className="fa-solid fa-circle-info"></i> Seçili filtrelere uygun öğrenci bulunamadı.
-                                    </td>
+                                        <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                                 </tr>
                             ) : (
                                 filteredStudents.map(student => {
@@ -366,16 +364,16 @@ const GradeInternship = () => {
                                                     onChange={(e) => handleGradeChange(internship.id, e.target.value)}
                                                     disabled={saving}
                                                 >
-                                                    <option value="">Seçiniz</option>
-                                                    <option value="S">S (Başarılı)</option>
-                                                    <option value="U">U (Başarısız)</option>
+                                                    <option value="">{t('chooseOption')}</option>
+                                                    <option value="S">{t('passOption')}</option>
+                                                    <option value="U">{t('failOption')}</option>
                                                 </select>
                                             </td>
                                             <td>
                                                 <input
                                                     type="text"
                                                     className="note-input"
-                                                    placeholder="Açıklama ekleyin..."
+                                                    placeholder={t('noteHint')}
                                                     value={getNoteValue(student)}
                                                     onChange={(e) => handleNoteChange(internship.id, e.target.value)}
                                                     disabled={saving}
@@ -395,9 +393,7 @@ const GradeInternship = () => {
                         onClick={handleSaveGrades}
                         disabled={loading || saving}
                     >
-                        <i className="fa-solid fa-save"></i> 
-                        Tüm Notları Kaydet
-                    </button>
+                        <i className="fa-solid fa-save"></i>{t('saveGrades')}</button>
                 </div>
             </div>
 

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
@@ -84,7 +85,7 @@ const EarlyEvaluation = () => {
 
     const handleOpenEvaluationModal = () => {
         if (selectedStudents.length === 0) {
-            alert('Lütfen en az bir öğrenci seçin!');
+            alert(t('selectStudent'));
             return;
         }
         
@@ -117,7 +118,7 @@ const EarlyEvaluation = () => {
         );
 
         if (!allFilled) {
-            alert('Lütfen tüm öğrenciler için not ve sebep giriniz!');
+            alert(t('gradeAndReasonRequired'));
             return;
         }
 
@@ -151,7 +152,7 @@ const EarlyEvaluation = () => {
                     const s = students.find(st => st.currentInternship?.id === e.internshipId);
                     return s ? `${s.name} (${s.studentNumber})` : (e.studentId || e.internshipId);
                 }).join(', ');
-                setError(`Bazı notlar kaydedilemedi, tutanak oluşturulmadı: ${failed}`);
+                setError(t('incompleteGrades', { failed }));
                 setLoading(false);
                 return;
             }
@@ -199,14 +200,14 @@ const EarlyEvaluation = () => {
                 try {
                     const text = await error.response.data.text();
                     const errorData = JSON.parse(text);
-                    setError(errorData.error || 'Değerlendirme kaydedilirken veya rapor oluşturulurken hata oluştu.');
+                    setError(errorData.error || t('evaluationFailed'));
                 } catch (parseError) {
-                    setError('Değerlendirme kaydedilirken veya rapor oluşturulurken hata oluştu.');
+                    setError(t('evaluationFailed'));
                 }
             } else if (error.response && error.response.data && error.response.data.error) {
                 setError(error.response.data.error);
             } else {
-                setError('Değerlendirme kaydedilirken veya rapor oluşturulurken hata oluştu.');
+                setError(t('evaluationFailed'));
             }
         } finally {
             setLoading(false);
@@ -222,8 +223,8 @@ const EarlyEvaluation = () => {
 
     return (
         <div>
-            <h2>Erken Değerlendirme</h2>
-            <p>Staj sürecini erken tamamlayan öğrencileri değerlendirin ve raporlayın.</p>
+            <h2>{t('earlyEvaluation')}</h2>
+            <p>{t('evaluationDescription')}</p>
 
             {/* Error Message */}
             {error && <div className="error-message" style={{ marginBottom: '20px' }}>{error}</div>}
@@ -231,16 +232,14 @@ const EarlyEvaluation = () => {
             {/* Success Message */}
             {showSuccessMessage && (
                 <div className="success-banner">
-                    <i className="fa-solid fa-circle-check"></i>
-                    Erken değerlendirme tutanağı başarıyla oluşturuldu!
-                </div>
+                    <i className="fa-solid fa-circle-check"></i>{t('reportReady')}</div>
             )}
 
             {/* Filtreler ve Arama */}
             <div className="filters-card">
                 <div className="filter-row">
                     <div className="filter-group">
-                        <label htmlFor="term-select">Dönem Seçiniz:</label>
+                        <label htmlFor="term-select">{t('selectTerm')}</label>
                         <select 
                             id="term-select"
                             value={selectedTerm}
@@ -248,7 +247,7 @@ const EarlyEvaluation = () => {
                             disabled={loading || terms.length === 0}
                         >
                             {terms.length === 0 ? (
-                                <option>Dönem bulunamadı</option>
+                                <option>{t('noTerm')}</option>
                             ) : (
                                 terms.map(term => (
                                     <option key={term.id} value={term.id}>
@@ -260,31 +259,31 @@ const EarlyEvaluation = () => {
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="grade-filter">Puana Göre Filtrele:</label>
+                        <label htmlFor="grade-filter">{t('filterGrade')}</label>
                         <select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => setGradeFilter(e.target.value)}
                             disabled={loading}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="S">Başarılı (S)</option>
-                            <option value="U">Başarısız (U)</option>
-                            <option value="ungraded">Puanlanmamış</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="S">{t('passed')}</option>
+                            <option value="U">{t('failed')}</option>
+                            <option value="ungraded">{t('ungraded')}</option>
                         </select>
                     </div>
 
                     <div className="filter-group">
-                        <label htmlFor="type-filter">Staj Tipi:</label>
+                        <label htmlFor="type-filter">{t('typeLabel')}</label>
                         <select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => setStudentTypeFilter(e.target.value)}
                             disabled={loading}
                         >
-                            <option value="all">Tümü</option>
-                            <option value="first">Zorunlu Staj 1</option>
-                            <option value="second">Zorunlu Staj 2</option>
+                            <option value="all">{t('all')}</option>
+                            <option value="first">{t('internshipOne')}</option>
+                            <option value="second">{t('internshipTwo')}</option>
                         </select>
                     </div>
                 </div>
@@ -294,7 +293,7 @@ const EarlyEvaluation = () => {
                     <i className="fa-solid fa-search"></i>
                     <input 
                         type="text"
-                        placeholder="Öğrenci adı veya numarası ile ara..."
+                        placeholder={t('studentSearch')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -309,17 +308,16 @@ const EarlyEvaluation = () => {
             {/* Öğrenci Listesi Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || 'Seçili Dönem'} Dönemi - Erken Değerlendirme</h3>
+                    <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || t('selectedTerm')}{t('earlyTerm')}</h3>
                     <span className="student-count">
-                        {loading ? 'Yükleniyor...' : `${filteredStudents.length} öğrenci`}
+                        {loading ? t('loading') : t('studentCount', { length: filteredStudents.length })}
                     </span>
                 </div>
                 
                 {selectedStudents.length > 0 && (
                     <div className="selection-info">
                         <i className="fa-solid fa-check-circle"></i>
-                        {selectedStudents.length} öğrenci seçildi
-                    </div>
+                        {selectedStudents.length}{t('selectedCount')}</div>
                 )}
 
                 <table className="styled-table">
@@ -332,27 +330,25 @@ const EarlyEvaluation = () => {
                                     onChange={handleSelectAll}
                                 />
                             </th>
-                            <th style={{width: '10%'}}>Numara</th>
-                            <th style={{width: '13%'}}>Ad Soyad</th>
-                            <th style={{width: '15%'}}>Önceki Staj Yeri</th>
-                            <th style={{width: '15%'}}>Mevcut Staj Yeri</th>
-                            <th style={{width: '12%'}}>Başlangıç</th>
-                            <th style={{width: '12%'}}>Bitiş</th>
-                            <th style={{width: '10%'}}>Staj Notu</th>
+                            <th style={{width: '10%'}}>{t('number')}</th>
+                            <th style={{width: '13%'}}>{t('name')}</th>
+                            <th style={{width: '15%'}}>{t('previousCompany')}</th>
+                            <th style={{width: '15%'}}>{t('currentCompany')}</th>
+                            <th style={{width: '12%'}}>{t('start')}</th>
+                            <th style={{width: '12%'}}>{t('end')}</th>
+                            <th style={{width: '10%'}}>{t('grade')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
                                 <td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>
-                                    <i className="fa-solid fa-spinner fa-spin"></i> Yükleniyor...
-                                </td>
+                                    <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
                         ) : filteredStudents.length === 0 ? (
                             <tr>
                                 <td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>
-                                    <i className="fa-solid fa-circle-info"></i> Seçili filtrelere uygun öğrenci bulunamadı.
-                                </td>
+                                    <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
                             filteredStudents.map(student => {
@@ -401,8 +397,7 @@ const EarlyEvaluation = () => {
                         onClick={handleOpenEvaluationModal}
                         disabled={loading || selectedStudents.length === 0}
                     >
-                        <i className="fa-solid fa-clock-rotate-left"></i> 
-                        Erken Değerlendir ({selectedStudents.length})
+                        <i className="fa-solid fa-clock-rotate-left"></i>{t('evaluateSelected')}{selectedStudents.length})
                     </button>
                 </div>
             </div>
@@ -412,16 +407,14 @@ const EarlyEvaluation = () => {
                 <div className="modal-overlay" onClick={() => setShowEvaluationModal(false)}>
                     <div className="modal-content evaluation-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h3>Erken Değerlendirme Formu</h3>
+                            <h3>{t('earlyForm')}</h3>
                             <button className="modal-close" onClick={() => setShowEvaluationModal(false)}>
                                 <i className="fa-solid fa-times"></i>
                             </button>
                         </div>
                         
                         <div className="modal-body">
-                            <p className="modal-description">
-                                Seçilen öğrenciler için erken değerlendirme notlarını ve sebeplerini girin.
-                            </p>
+                            <p className="modal-description">{t('earlyInstructions')}</p>
 
                             <div className="evaluation-list">
                                 {getSelectedStudentData().map(student => (
@@ -430,27 +423,27 @@ const EarlyEvaluation = () => {
                                             <strong>{student.name}</strong>
                                             <span className="student-number">({student.studentNumber})</span>
                                             {/* Show which internship is being graded to distinguish Staj 1 / Staj 2 */}
-                                            <span className="student-number"> - {student.currentInternship.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}</span>
+                                            <span className="student-number"> - {student.currentInternship.internshipOrder === 'STAJ1' ? t('shortInternshipOne') : t('shortInternshipTwo')}</span>
                                         </div>
 
                                         <div className="evaluation-inputs">
                                             <div className="eval-input-group">
-                                                <label>Not:</label>
+                                                <label>{t('gradeLabel')}</label>
                                                 <select
                                                     value={evaluationData[student.currentInternship.id]?.grade || ''}
                                                     onChange={(e) => handleEvaluationChange(student.currentInternship.id, 'grade', e.target.value)}
                                                 >
-                                                    <option value="">Seçiniz</option>
-                                                    <option value="S">S (Başarılı)</option>
-                                                    <option value="U">U (Başarısız)</option>
+                                                    <option value="">{t('chooseOption')}</option>
+                                                    <option value="S">{t('passOption')}</option>
+                                                    <option value="U">{t('failOption')}</option>
                                                 </select>
                                             </div>
 
                                             <div className="eval-input-group">
-                                                <label>Sebep:</label>
+                                                <label>{t('reasonLabel')}</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Erken değerlendirme sebebi..."
+                                                    placeholder={t('reasonHint')}
                                                     value={evaluationData[student.currentInternship.id]?.reason || ''}
                                                     onChange={(e) => handleEvaluationChange(student.currentInternship.id, 'reason', e.target.value)}
                                                 />
@@ -462,18 +455,14 @@ const EarlyEvaluation = () => {
                         </div>
                         
                         <div className="modal-footer">
-                            <button className="btn-modal-cancel" onClick={() => setShowEvaluationModal(false)} disabled={loading}>
-                                İptal
-                            </button>
+                            <button className="btn-modal-cancel" onClick={() => setShowEvaluationModal(false)} disabled={loading}>{t('cancel')}</button>
                             <button className="btn-modal-confirm" onClick={handleCreateReport} disabled={loading}>
                                 {loading ? (
                                     <>
-                                        <i className="fa-solid fa-spinner fa-spin"></i> İşleniyor...
-                                    </>
+                                        <i className="fa-solid fa-spinner fa-spin"></i>{t('processing')}</>
                                 ) : (
                                     <>
-                                        <i className="fa-solid fa-file-signature"></i> Değerlendirme Tutanağı Oluştur
-                                    </>
+                                        <i className="fa-solid fa-file-signature"></i>{t('createEvaluation')}</>
                                 )}
                             </button>
                         </div>
