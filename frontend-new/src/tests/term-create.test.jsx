@@ -17,7 +17,7 @@ test('selects the server-created term after a successful save', async () => {
     await fill();
     await screen.findByText('Dönem başarıyla eklendi!');
     expect(screen.getByLabelText('Dönem Seçimi')).toHaveValue('5');
-    expect(api.post).toHaveBeenCalledWith(expect.stringContaining('/terms'), expect.objectContaining({ name: 'Summer 2027' }), expect.any(Object));
+    expect(api.post).toHaveBeenCalledWith(expect.stringContaining('/terms'), expect.objectContaining({ name: 'Summer 2027' }));
 });
 test('keeps input open when saving fails and does not show success', async () => {
     api.post.mockRejectedValue({ response: { data: { error: 'Duplicate term' } } });

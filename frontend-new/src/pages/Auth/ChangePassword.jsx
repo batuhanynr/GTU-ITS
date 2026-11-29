@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import authService from '../../services/authService';
-import axios from '../../services/api';
+import api from '../../services/api';
 import './ChangePassword.css';
 
 const ChangePassword = () => {
@@ -68,7 +68,7 @@ const ChangePassword = () => {
         }
 
         try {
-            await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/change-password`, {
+            await api.post('/change-password', {
                 email: userEmail,
                 currentPassword: formData.currentPassword,
                 newPassword: formData.newPassword

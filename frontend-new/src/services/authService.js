@@ -1,17 +1,5 @@
-import axios from 'axios';
+import api from './api';
 
-// Base URL for the backend API
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
-
-// Create axios instance with default config
-const api = axios.create({
-    baseURL: API_URL,
-    headers: {
-        'Content-Type': 'application/json'
-    }
-});
-
-// API Service functions
 const authService = {
     // Login function
     login: async (email, password) => {
