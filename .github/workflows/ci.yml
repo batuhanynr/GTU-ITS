@@ -44,13 +44,14 @@ jobs:
         run: |
           npm ci --prefix backend
           npm ci --prefix frontend-new
-      - name: Type-check the backend
-        run: npm --prefix backend run typecheck
       - name: Apply database migrations
         working-directory: backend
         run: |
           ./node_modules/.bin/prisma generate
           ./node_modules/.bin/prisma migrate deploy
+      - name: Type-check the backend
+        # After prisma generate so the generated client types are available to tsc.
+        run: npm --prefix backend run typecheck
       - name: Test the backend
         working-directory: backend
         run: |
