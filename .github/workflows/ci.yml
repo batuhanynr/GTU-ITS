@@ -85,7 +85,14 @@ jobs:
           REVISION: ${{ github.sha }}
           POSTGRES_PASSWORD: ci-only
           JWT_SECRET: ci-only
-        run: docker compose -f ops/staging/compose.yml config --quiet
+        run: |
+          docker compose -f ops/staging/compose.yml config --images |
+            while IFS= read -r image; do
+              if [[ "$image" == *@sha256:* && ! "$image" =~ @sha256:[0-9a-f]{64}$ ]]; then
+                printf 'Invalid image digest: %s\n' "$image" >&2
+                exit 1
+              fi
+            done
       - name: Save the tested frontend
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-rc.')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
