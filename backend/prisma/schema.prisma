@@ -54,6 +54,10 @@ model User {
   departmentId            Int?
   department              Department? @relation(fields: [departmentId], references: [id])
   createdAt               DateTime @default(now())
+
+  // Index the foreign keys used by auth/commission lookups (Postgres does not auto-index FKs).
+  @@index([roleId])
+  @@index([departmentId])
 }
 
 model PasswordResetToken {
@@ -91,6 +95,9 @@ model Student {
   departmentId Int
   department   Department   @relation(fields: [departmentId], references: [id])
   internships  Internship[]
+
+  // Students are listed per department.
+  @@index([departmentId])
 }
 
 model Term {
@@ -167,6 +174,16 @@ model Internship {
 
   /// Scope uniqueness to the term so a failed internship can be retaken in a later term.
   @@unique([studentId, internshipOrder, termId])
+
+  // Index the foreign keys used by report/student filters (Postgres does not auto-index FKs).
+  @@index([termId])
+  @@index([studentId])
+  @@index([companyId])
+
+  // NOTE: a PARTIAL unique index "Internship_active_or_passed_unique" on
+  // (studentId, internshipOrder) WHERE grade IS NULL OR grade = 'S' is created by the
+  // migration 20261025150000_active_internship_unique. Prisma cannot express partial
+  // indexes, so it is invisible here — do NOT drop it with `prisma migrate dev`.
 }
 // Store approved source PDFs with their internship so database backups include them.
 model InternshipDocument {
