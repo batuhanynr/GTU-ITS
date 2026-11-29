@@ -25,7 +25,8 @@ test('missing contact fields preserve existing data and uploads cannot move stud
         assert.equal(student.email, 'real@example.org'); assert.equal(student.phone_number, '555');
         await createInternship({ user: { userId: 1 }, body: { ...body, studentEmail: 'updated@example.org', studentPhone: '777' } }, res);
         assert.equal(student.email, 'updated@example.org'); assert.equal(student.phone_number, '777');
-        await createInternship({ user: { userId: 1 }, body: { ...body, departmentId: 2 } }, res);
-        assert.equal(res.statusCode, 409); assert.equal(student.departmentId, 1); assert.equal(updates, 2);
+        // Moving a student's department via upload now throws a typed 409 conflict.
+        await assert.rejects(createInternship({ user: { userId: 1 }, body: { ...body, departmentId: 2 } }, res), e => e.statusCode === 409);
+        assert.equal(student.departmentId, 1); assert.equal(updates, 2);
     } finally { prisma.$transaction = originalTransaction; prisma.internship.findFirst = originalFindFirst; [prisma.user.findUnique, prisma.student.findUnique, prisma.student.upsert, prisma.company.upsert, prisma.internship.findUnique, prisma.internship.create] = originals; }
 });

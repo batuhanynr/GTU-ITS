@@ -10,7 +10,7 @@ COPY index.js ./
 COPY scripts ./scripts
 USER node
 ENV NODE_ENV=production HOST=127.0.0.1 PORT=3001
-CMD ["node", "index.js"]
+CMD ["node", "--import", "tsx", "index.js"]
 
 FROM app AS release
 COPY .release-frontend/ /app/frontend/

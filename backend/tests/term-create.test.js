@@ -15,8 +15,9 @@ test('terms are persisted and invalid or duplicate terms are rejected', async ()
         const body = { name: 'Summer 2027', startDate: '2027-06-01', endDate: '2027-09-01' };
         await createTerm({ body }, res);
         assert.equal(res.statusCode, 201); assert.equal(res.body.id, 5); assert.equal(records.length, 1);
-        await createTerm({ body }, res); assert.equal(res.statusCode, 409);
-        await createTerm({ body: { ...body, endDate: '2027-05-01' } }, res); assert.equal(res.statusCode, 400);
+        // createTerm now throws typed errors (central middleware turns them into 409/400).
+        await assert.rejects(createTerm({ body }, res), e => e.statusCode === 409);
+        await assert.rejects(createTerm({ body: { ...body, endDate: '2027-05-01' } }, res), e => e.statusCode === 400);
         assert.equal(calendarDate('2027-02-30'), null);
         assert.equal(calendarDate('31.04.2027'), null);
         assert.equal(calendarDate('29.02.2028').toISOString(), '2028-02-29T00:00:00.000Z');

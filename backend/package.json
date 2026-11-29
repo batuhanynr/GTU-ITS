@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
     "prisma:seed": "node prisma/seed.js",
-    "dev": "node index.js",
-    "start": "node index.js"
+    "dev": "node --import tsx index.js",
+    "start": "node --import tsx index.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -26,9 +27,17 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "nodemailer": "^7.0.12",
-    "pdf-parse": "^1.1.1"
+    "pdf-parse": "^1.1.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
-    "prisma": "^6.18.0"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "prisma": "^6.18.0",
+    "typescript": "^5.9.3"
   }
 }

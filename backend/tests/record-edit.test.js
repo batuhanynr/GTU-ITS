@@ -20,8 +20,8 @@ test('corrections use the selected ID and cannot change grades or ownership', as
         await deleteInternship(req, res);
         assert.deepEqual(deleted.where, { id: 42 });
         req.body = { endDate: '2026-06-01' };
-        await updateInternship(req, res);
-        assert.equal(res.statusCode, 400);
+        // updateInternship now throws a typed 400 for an invalid date range.
+        await assert.rejects(updateInternship(req, res), e => e.statusCode === 400);
         assert.equal(writes, 1);
     } finally { [prisma.user.findUnique, prisma.internship.findUnique, prisma.internship.update, prisma.internship.delete, prisma.company.upsert] = original; }
 });
