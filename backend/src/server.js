@@ -11,6 +11,7 @@ import studentRoutes from './routes/studentRoutes.js';
 import gradingRoutes from './routes/gradingRoutes.js';
 import internshipRoutes from './routes/internshipRoutes.js';
 import curriculumRoutes from './routes/curriculumRoutes.js';
+import { errorMiddleware } from './shared/errorMiddleware.js';
 
 // Load environment variables
 dotenv.config();
@@ -49,10 +50,7 @@ app.use('/api', gradingRoutes);
 app.use('/api', internshipRoutes);
 app.use('/api', curriculumRoutes);
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).json({ error: 'Bir şeyler yanlış gitti!' });
-});
+// Central error handling: typed AppErrors become their HTTP response, everything else a 500.
+app.use(errorMiddleware);
 
 export default app;
