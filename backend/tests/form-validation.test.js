@@ -13,8 +13,8 @@ test('invalid form fields are rejected before any database access', async () => 
     try {
         for (const fields of cases) {
             const res = { status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; } };
-            await createInternship({ user: { userId: 1 }, body: { ...valid, ...fields } }, res);
-            assert.equal(res.statusCode, 400, JSON.stringify(fields));
+            // createInternship now throws a typed 400 for invalid fields (central middleware -> 400).
+            await assert.rejects(createInternship({ user: { userId: 1 }, body: { ...valid, ...fields } }, res), e => e.statusCode === 400, JSON.stringify(fields));
         }
         assert.equal(reads, 0);
     } finally { prisma.user.findUnique = original; }

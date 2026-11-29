@@ -10,6 +10,7 @@ import {
   generateCommissionReport
 } from '../controllers/internshipController.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
+import { asyncHandler } from '../shared/asyncHandler.js';
 
 const router = express.Router();
 
@@ -29,7 +30,7 @@ const upload = multer({
 });
 
 // Authenticate before accepting document uploads.
-router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), parsePdf);
+router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(parsePdf));
 
 function readUploadData(req, res, next) {
   if (req.body.data !== undefined) {
@@ -39,21 +40,21 @@ function readUploadData(req, res, next) {
   next();
 }
 
-router.get('/internship/:id/document', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), getOriginalDocument);
+router.get('/internship/:id/document', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(getOriginalDocument));
 
 // Create internship from parsed data (requires authentication)
-router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.single('file'), readUploadData, createInternship);
+router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.single('file'), readUploadData, asyncHandler(createInternship));
 
 // Get internships with filters
-router.get('/internships', authenticateToken, getInternships);
+router.get('/internships', authenticateToken, asyncHandler(getInternships));
 
 // Update internship
-router.put('/internship/:id', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), updateInternship);
+router.put('/internship/:id', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(updateInternship));
 
 // Delete internship
-router.delete('/internship/:id', authenticateToken, requireRole(['Commission Chair', 'General Admin']), deleteInternship);
+router.delete('/internship/:id', authenticateToken, requireRole(['Commission Chair', 'General Admin']), asyncHandler(deleteInternship));
 
 // Generate commission evaluation report
-router.post('/internship/generate-report', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), generateCommissionReport);
+router.post('/internship/generate-report', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(generateCommissionReport));
 
 export default router;

@@ -36,8 +36,8 @@ test('approved PDF bytes are saved and downloads enforce department access', asy
         assert.equal(res.bytes, null);
         department = 1;
         prisma.internshipDocument.findUnique = async () => null;
-        await getOriginalDocument({ user: { userId: 1 }, params: { id: '42' } }, res);
-        assert.equal(res.statusCode, 404);
+        // A missing stored document now throws a typed 404 (central middleware -> 404).
+        await assert.rejects(getOriginalDocument({ user: { userId: 1 }, params: { id: '42' } }, res), e => e.statusCode === 404);
     } finally { prisma.$transaction = originalTransaction; prisma.internship.findFirst = originalFindFirst;
         [prisma.user.findUnique, prisma.student.findUnique, prisma.student.upsert, prisma.company.upsert,
             prisma.internship.findUnique, prisma.internship.create, prisma.internshipDocument.findUnique] = originals;
