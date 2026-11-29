@@ -1,11 +1,11 @@
-import type { ReportRequest, Student } from '../../services/models';
+import type { ReportRequest } from '../../services/models';
 import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './EarlyEvaluation.css';

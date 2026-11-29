@@ -1,7 +1,6 @@
 import type { ChangeEvent } from 'react';
 import type { FieldPath } from 'react-hook-form';
 import type { Term } from '../../services/models';
-import { isAxiosError } from 'axios';
 import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,7 +8,7 @@ import { termSchema } from '../../forms/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useToast } from '../../hooks/useToast';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './UploadInternshipPDF.css';
@@ -272,16 +271,6 @@ const UploadInternshipPDF = () => {
             }
             showToast(t('studentRejected'), 'warning');
         });
-    };
-
-    const handleSkipStudent = () => {
-        console.log('Öğrenci atlandı:', studentsData[currentStudentIndex]);
-        
-        if (currentStudentIndex < studentsData.length - 1) {
-            setCurrentStudentIndex(currentStudentIndex + 1);
-        } else {
-            alert(t('lastStudent'));
-        }
     };
 
     const handlePreviousStudent = () => {

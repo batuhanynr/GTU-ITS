@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './StudentList.css';
@@ -203,7 +203,7 @@ const StudentList = () => {
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
-                            students.map((student, index) => {
+                            students.map(student => {
                                 if (!student.currentInternship) return null;
                                 
                                 const outOfRange = isOutOfTermRange(

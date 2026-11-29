@@ -5,7 +5,7 @@ import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useTerms } from '../../hooks/useTerms';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useToast } from '../../hooks/useToast';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './GradeInternship.css';
 
 
