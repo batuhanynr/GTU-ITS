@@ -1,16 +1,34 @@
 # CI and staging
 
-GitHub Actions runs the backend, PostgreSQL, frontend and Chromium tests on branch pushes and PRs. The browser checks the built app through its real API and a temporary database. When a regression fails, fix the app. If the expected behavior has changed, link the decision and have the other code owner review the test change.
+GitHub Actions runs the backend, PostgreSQL, frontend and Chromium tests on branch pushes, PRs and version tags. The browser checks the built app through its real API and a temporary database. When a regression fails, fix the app. If the expected behavior has changed, link the decision and have the other code owner review the test change.
 
-On `batuhan-oracle1`, `gtu-stage-sync.timer` checks `main` as the `gtu-its-stage` user. It builds the exact commit whose push run passed. Deployment applies migrations and checks the gateway and database-backed API. If the application fails its startup checks, the script restarts the previous application images. Staging database migrations must remain compatible with that version. The university deployment is a separate release step.
+## Cut a staging release
 
-Connect through the server's SSH session:
+Open feature PRs against the protected `staging` branch. Once the intended changes pass CI and merge, tag the commit you want to test. Use `vMAJOR.MINOR.PATCH-rc.N` with `N` starting at 1.
+
+```sh
+git fetch origin staging
+git tag -a v1.1.0-rc.1 origin/staging -m "Staging v1.1.0-rc.1"
+git push origin refs/tags/v1.1.0-rc.1
+```
+
+On `batuhan-oracle1`, `gtu-stage-sync.timer` checks for a newer release candidate on `staging` as the `gtu-its-stage` user. The exact tag and commit need a green CI run. Branch pushes alone do not deploy. If the newest candidate is pending or fails, the active release stays in place. Fix the issue on `staging` and cut a higher candidate tag. GitHub protects version tags from updates and deletions.
+
+Deployment applies migrations and checks the gateway and database-backed API. If the application fails its startup checks, the script restarts the previous application images. Staging database migrations must remain compatible with that version.
+
+Test and approve the deployed candidate before opening a release PR to `main`. A new candidate starts a new test window. Stable tags such as `v1.1.0` are reserved for approved releases on `main`. University deployments use a separate process.
+
+## Open staging
+
+Open [gtu-its.com.tr](https://gtu-its.com.tr). For the winter demo, select `2026–2027 Dönem Arası (Staging)`. The dates are sample values. Use synthetic records.
+
+Use the SSH tunnel if you need to check the gateway directly:
 
 ```sh
 ssh -N -L 18126:127.0.0.1:18126 batuhan-oracle1
 ```
 
-Open `http://127.0.0.1:18126` and select `2026–2027 Dönem Arası (Staging)` for the winter demo. The dates are sample values. Use synthetic records.
+Open `http://127.0.0.1:18126` while the tunnel is running.
 
 | Role | Demo email |
 | --- | --- |
@@ -22,13 +40,14 @@ The 11 staff accounts use the local demo names and emails. Their individual pass
 
 ## Server setup
 
-Use an isolated rootless Docker account with its own home, systemd user session and resource limits. Clone `main` to `$HOME/source` without checking it out. Create `$HOME/staging.env` with mode `0600` and independent, randomly generated hexadecimal `POSTGRES_PASSWORD` and `JWT_SECRET` values. Install `sync.sh` as `$HOME/bin/gtu-stage-sync` and both units under `$HOME/.config/systemd/user/`. Run `systemctl --user daemon-reload` and `systemctl --user enable --now gtu-stage-sync.timer`. Check the deployment log with `journalctl --user -u gtu-stage-sync.service`. Reinstall the script and units when they change.
+Use an isolated rootless Docker account with its own home, systemd user session and resource limits. Clone the repository to `$HOME/source` without checking it out. Create `$HOME/staging.env` with mode `0600` and independent, randomly generated hexadecimal `POSTGRES_PASSWORD` and `JWT_SECRET` values. Install `sync.sh` as `$HOME/bin/gtu-stage-sync` and both units under `$HOME/.config/systemd/user/`. Run `systemctl --user daemon-reload` and `systemctl --user enable --now gtu-stage-sync.timer`. Check the deployment log with `journalctl --user -u gtu-stage-sync.service` and the active tag and SHA with `readlink current`. Reinstall the script and units when they change.
 
 After the first deploy, run this as the staging user from its home. Keep the generated password file for repeat runs.
 
 ```sh
 umask 077
-export REVISION=$(basename "$(readlink current)")
+release=$(basename "$(readlink current)")
+export REVISION=${release##*-}
 compose() { docker compose -p gtu-its-staging --env-file staging.env -f current/ops/staging/compose.yml "$@"; }
 if [ ! -f demo-accounts.json ]; then
   compose exec -T api node --input-type=module - --generate-passwords < current/ops/staging/seed-demo.mjs > demo-accounts.json.tmp &&
