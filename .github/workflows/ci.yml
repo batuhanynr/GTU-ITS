@@ -37,7 +37,8 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release/')
         env:
           RELEASE_BRANCH: ${{ github.head_ref }}
-        run: ops/release/verify-candidate.sh "${RELEASE_BRANCH#release/}" "$GITHUB_SHA" > /dev/null
+          RELEASE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: ops/release/verify-candidate.sh "${RELEASE_BRANCH#release/}" "$GITHUB_SHA" "$RELEASE_HEAD" > /dev/null
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '22'

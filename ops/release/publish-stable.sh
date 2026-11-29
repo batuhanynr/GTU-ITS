@@ -23,12 +23,9 @@ if [[ "$state" == false ]]; then
     exit 0
 fi
 
-candidate_manifest=$("$release_dir/verify-candidate.sh" "$candidate" "$commit")
+head=$(jq -er '.head.sha' <<< "$release_pr")
+candidate_manifest=$("$release_dir/verify-candidate.sh" "$candidate" "$commit" "$head")
 candidate_commit=$(jq -er .commit <<< "$candidate_manifest")
-if [[ "$(jq -r '.head.sha' <<< "$release_pr")" != "$candidate_commit" ]]; then
-    echo "The release PR must start from $candidate." >&2
-    exit 1
-fi
 
 versions=$(gh api --paginate "repos/$release_repo/releases?per_page=100" | jq -r --arg pattern "$stable_pattern" '
     .[] | select(.prerelease == false and .draft == false and .immutable == true and
