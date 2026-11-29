@@ -46,3 +46,19 @@ describe.each([['chair', ChairUpload], ['member', MemberUpload]])('%s upload', (
         expect(saved()).toEqual(['1', '2', '2']);
     });
 });
+
+test('keeps each student’s edits and PDF when switching records', async () => {
+    await upload(ChairUpload);
+    fireEvent.change(screen.getByDisplayValue('Company'), { target: { value: 'First company' } });
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    fireEvent.change(screen.getByDisplayValue('Company'), { target: { value: 'Second company' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Geri' }));
+    expect(screen.getByDisplayValue('First company')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tümünü Onayla ve Kaydet' }));
+    await screen.findByText('Adım 1: Staj Belgelerini Yükle');
+    const records = api.post.mock.calls.filter(([url]) => url.endsWith('/create'));
+    expect(records.map(([, form]) => [
+        JSON.parse(form.get('data')).companyName, form.get('file').name
+    ])).toEqual([['First company', 'one.pdf'], ['Second company', 'two.pdf']]);
+});

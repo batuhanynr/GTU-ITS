@@ -367,7 +367,8 @@ const UploadInternshipPDF = () => {
                         </div>
                     </div>
 
-                    <div className="three-column-layout">
+                    {/* Remount the fields when the review moves to a different student. */}
+                    <div className="three-column-layout" key={currentStudentIndex}>
                         {/* Öğrenci Bilgileri */}
                         <div className="info-card">
                             <h4 className="card-title">Öğrenci Bilgileri</h4>
