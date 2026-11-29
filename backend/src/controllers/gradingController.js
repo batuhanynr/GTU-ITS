@@ -1,5 +1,7 @@
 import { departmentAccess } from '../utils/departmentAccess.js';
 import prisma from '../config/prisma.js';
+import { isValidGrade } from '../shared/constants.js';
+import { applyGrade } from '../modules/grading/gradingService.js';
 
 /**
  * Grade an internship
@@ -18,7 +20,7 @@ export async function gradeInternship(req, res) {
     }
 
     // Validate grade value
-    if (!['S', 'U'].includes(grade)) {
+    if (!isValidGrade(grade)) {
       return res.status(400).json({ error: 'Grade must be either "S" or "U"' });
     }
 
@@ -28,20 +30,9 @@ export async function gradeInternship(req, res) {
     if (!target) return res.status(404).json({ error: 'Internship not found' });
     if (!await departmentAccess(req, res, target.student.departmentId)) return;
 
-    // Atomic optimistic lock: put the expected prior value in the WHERE so two parallel
-    // writes with the same expectation cannot both succeed (no read-then-update race).
-    const where = { id: target.id };
-    if (expectedGrade !== undefined) where.grade = expectedGrade ?? null;
-    if (expectedGradeComment !== undefined) where.gradeComment = expectedGradeComment ?? null;
-    const result = await prisma.internship.updateMany({
-      where,
-      data: {
-        grade,
-        gradeComment: gradeComment || null,
-        status: 'COMPLETED', // Mark as completed when graded
-      },
-    });
-    if (result.count === 0) {
+    // The single endpoint only locks the grade when the client sent what it last saw.
+    const updated = await applyGrade(target.id, { grade, gradeComment, expectedGrade, expectedGradeComment }, { alwaysLockGrade: false });
+    if (!updated) {
       return res.status(409).json({ error: 'Conflict: grade was changed by someone else' });
     }
 
@@ -109,7 +100,7 @@ export async function bulkGradeInternships(req, res) {
       }
 
       // Validate grade value
-      if (!['S', 'U'].includes(grade)) {
+      if (!isValidGrade(grade)) {
         errors.push({
           internshipId,
           studentId,
@@ -133,23 +124,13 @@ export async function bulkGradeInternships(req, res) {
           errors.push({ internshipId, studentId, internshipOrder, error: accessError });
           continue;
         }
-        // Optimistic lock: only overwrite if the stored grade still matches what the client last
-        // saw. A bulk save always carries this baseline, so a missing expectedGrade means the
-        // client expected an ungraded record; a stale screen then cannot clobber a newer grade.
-        const where = { id: target.id, grade: (gradeData.expectedGrade ?? null) };
-        // When the client also sends the comment it last saw, protect comment-only edits too.
-        if (expectedGradeComment !== undefined) {
-          where.gradeComment = expectedGradeComment ?? null;
-        }
-        const updated = await prisma.internship.updateMany({
-          where,
-          data: {
-            grade,
-            gradeComment: gradeComment || null,
-            status: 'COMPLETED',
-          },
-        });
-        if (updated.count === 0) {
+        // A bulk save always carries the grade baseline, so the grade lock is always applied.
+        const updated = await applyGrade(
+          target.id,
+          { grade, gradeComment, expectedGrade: gradeData.expectedGrade, expectedGradeComment },
+          { alwaysLockGrade: true },
+        );
+        if (!updated) {
           errors.push({ internshipId, studentId, internshipOrder, error: 'Conflict: grade was changed by someone else' });
           continue;
         }
