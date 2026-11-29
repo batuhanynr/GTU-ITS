@@ -20,8 +20,7 @@ services:
         max-file: '2'
 
   api:
-    image: gtu-its-staging-api:${REVISION:?Set the release commit}
-    build: ../../backend
+    image: ${API_IMAGE:-gtu-its-staging-api:${REVISION:?Set the release commit}}
     restart: unless-stopped
     environment:
       HOST: 0.0.0.0
@@ -38,17 +37,17 @@ services:
     logging: *logs
 
   web:
-    image: gtu-its-staging-web:${REVISION:?Set the release commit}
-    build:
-      context: ../../frontend-new
-      dockerfile: Dockerfile.staging
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02936a5bb7acce22c0d3
     restart: unless-stopped
     depends_on:
       api:
         condition: service_healthy
     ports:
-      # Keep the demo reachable through SSH forwarding only.
       - '127.0.0.1:18126:80'
+    volumes:
+      - ../../frontend:/usr/share/nginx/html:ro
+      - ../../frontend-new/nginx.staging.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../gtu-release.json:/etc/nginx/gtu-release.json:ro
     logging: *logs
 
 volumes:
