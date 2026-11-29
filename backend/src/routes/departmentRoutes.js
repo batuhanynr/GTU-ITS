@@ -13,26 +13,27 @@ import {
     createCommissionMember,
     removeCommissionMember
 } from '../controllers/departmentController.js';
+import { asyncHandler } from '../shared/asyncHandler.js';
 
 const router = express.Router();
 router.use(authenticateToken);
 
 // Department routes
-router.get('/departments', getAllDepartments);
+router.get('/departments', asyncHandler(getAllDepartments));
 
 // Commission Chair routes
-router.get('/department-chair/:departmentId', requireRole(['General Admin']), getDepartmentChair);
-router.post('/create-commission-chair', requireRole(['General Admin']), createCommissionChair);
-router.delete('/remove-commission-chair/:userId', requireRole(['General Admin']), removeCommissionChair);
-router.get('/commission-chairs', requireRole(['General Admin']), getCommissionChairs);
-router.post('/assign-commission-chair', requireRole(['General Admin']), assignCommissionChair);
+router.get('/department-chair/:departmentId', requireRole(['General Admin']), asyncHandler(getDepartmentChair));
+router.post('/create-commission-chair', requireRole(['General Admin']), asyncHandler(createCommissionChair));
+router.delete('/remove-commission-chair/:userId', requireRole(['General Admin']), asyncHandler(removeCommissionChair));
+router.get('/commission-chairs', requireRole(['General Admin']), asyncHandler(getCommissionChairs));
+router.post('/assign-commission-chair', requireRole(['General Admin']), asyncHandler(assignCommissionChair));
 
 // Commission Member routes
-router.get('/department-members/:departmentId', requireRole(['General Admin', 'Commission Chair']), memberScope, getDepartmentMembers);
-router.post('/create-commission-member', requireRole(['General Admin', 'Commission Chair']), memberScope, createCommissionMember);
-router.delete('/remove-commission-member/:userId', requireRole(['General Admin', 'Commission Chair']), memberScope, removeCommissionMember);
+router.get('/department-members/:departmentId', requireRole(['General Admin', 'Commission Chair']), memberScope, asyncHandler(getDepartmentMembers));
+router.post('/create-commission-member', requireRole(['General Admin', 'Commission Chair']), memberScope, asyncHandler(createCommissionMember));
+router.delete('/remove-commission-member/:userId', requireRole(['General Admin', 'Commission Chair']), memberScope, asyncHandler(removeCommissionMember));
 
 // Commission Status
-router.get('/commission-status', requireRole(['General Admin']), getCommissionStatus);
+router.get('/commission-status', requireRole(['General Admin']), asyncHandler(getCommissionStatus));
 
 export default router;
