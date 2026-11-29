@@ -1,3 +1,5 @@
+import { isAxiosError } from 'axios';
+import type { GradeUpdate, Student } from '../../services/models';
 import { t } from '../../i18n';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useTerms } from '../../hooks/useTerms';
@@ -13,28 +15,28 @@ const GradeInternship = () => {
     const [gradeFilter, setGradeFilter] = useState('ungraded');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
-    const [studentGrades, setStudentGrades] = useState({});
-    const [studentNotes, setStudentNotes] = useState({});
+    const [studentGrades, setStudentGrades] = useState<Record<number, string>>({});
+    const [studentNotes, setStudentNotes] = useState<Record<number, string>>({});
     const { toast, showToast, dismissToast } = useToast();
     // Tracks unsaved grade/note edits so we can warn before they are discarded.
     const [isDirty, setIsDirty] = useState(false);
     // Internship ids the user actually edited, so only those are submitted (not unchanged rows).
-    const [editedIds, setEditedIds] = useState(() => new Set());
+    const [editedIds, setEditedIds] = useState(() => new Set<number>());
     // True while a save is in flight, to block double submits and term/filter changes.
     const [saving, setSaving] = useState(false);
 
     const { students: rows, fetching: loading, studentsError, fetchStudents } =
         useDepartmentStudents(selectedTermId, gradeFilter, studentTypeFilter);
-    const [snapshot, setSnapshot] = useState(null);
+    const [snapshot, setSnapshot] = useState<Student[] | null>(null);
     const students = snapshot || rows || [];
     const error = termsError || studentsError;
 
-    const changeFilter = (setter, value) => {
+    const changeFilter = (setter: (value: string) => void, value: string) => {
         if (!confirmDiscardIfDirty()) return;
         setSnapshot(null);
         setStudentGrades({});
         setStudentNotes({});
-        setEditedIds(new Set());
+        setEditedIds(new Set<number>());
         setIsDirty(false);
         setter(value);
     };
@@ -52,9 +54,9 @@ const GradeInternship = () => {
         return true;
     });
 
-    const markEdited = (internshipId) => setEditedIds(prev => new Set(prev).add(internshipId));
+    const markEdited = (internshipId: number) => setEditedIds(prev => new Set(prev).add(internshipId));
 
-    const handleGradeChange = (internshipId, grade) => {
+    const handleGradeChange = (internshipId: number, grade: string) => {
         setStudentGrades(prev => ({
             ...prev,
             [internshipId]: grade
@@ -64,7 +66,7 @@ const GradeInternship = () => {
         markEdited(internshipId);
     };
 
-    const handleNoteChange = (internshipId, note) => {
+    const handleNoteChange = (internshipId: number, note: string) => {
         setStudentNotes(prev => ({
             ...prev,
             [internshipId]: note
@@ -82,7 +84,7 @@ const GradeInternship = () => {
         if (saving) return; // a save is already in flight; do not submit the same edits twice
         try {
             // Collect all modified grades from the full loaded list, not just search-visible rows.
-            const gradesToSubmit = [];
+            const gradesToSubmit: GradeUpdate[] = [];
 
             students.forEach(student => {
                 const internshipId = student.currentInternship?.id;
@@ -96,7 +98,7 @@ const GradeInternship = () => {
 
                 // Only submit if grade is set
                 if (grade && (grade === 'S' || grade === 'U')) {
-                    const gradeData = {
+                    const gradeData: GradeUpdate = {
                         // Send internshipId so the exact internship is graded, not the first match.
                         internshipId,
                         studentId: student.id,
@@ -143,8 +145,8 @@ const GradeInternship = () => {
 
             const refreshResponse = await fetchStudents({ throwOnError: true });
             // Keep failed/conflicting rows visible even if the refreshed filter now excludes them.
-            const failedIds = new Set((errors || []).map(e => e.internshipId));
-            const refreshed = refreshResponse.data;
+            const failedIds = new Set((errors || []).map(e => e.internshipId).filter((id): id is number => id !== undefined));
+            const refreshed = refreshResponse.data ?? [];
             const refreshedIds = new Set(refreshed.map(s => s.currentInternship?.id));
             const keptFailedRows = students.filter(s => {
                 const id = s.currentInternship?.id;
@@ -154,7 +156,7 @@ const GradeInternship = () => {
             setSnapshot(errorCount ? combined : null);
 
             // Keep pending edits for failed rows (independent of the filter); clear saved rows.
-            const grades = {}, notes = {};
+            const grades: Record<number, string> = {}, notes: Record<number, string> = {};
             combined.forEach(student => {
                 const id = student.currentInternship?.id;
                 if (!id) return;
@@ -172,20 +174,18 @@ const GradeInternship = () => {
             setEditedIds(failedIds); // only failed/conflicting rows stay pending for retry
         } catch (err) {
             console.error('Full error object:', err);
-            console.error('Error response:', err.response);
-            console.error('Error message:', err.message);
-            
+
             let errorMessage = t('gradeSaveFailed');
             
-            if (err.response) {
+            if (isAxiosError(err) && err.response) {
                 // Server responded with error
                 errorMessage = err.response.data?.error || err.response.data?.message || `Server error: ${err.response.status}`;
                 console.error('Server error data:', err.response.data);
-            } else if (err.request) {
+            } else if (isAxiosError(err) && err.request) {
                 // Request made but no response
                 errorMessage = t('serverUnavailable');
                 console.error('No response received:', err.request);
-            } else {
+            } else if (err instanceof Error) {
                 // Error in request setup
                 errorMessage = err.message;
             }
@@ -197,7 +197,7 @@ const GradeInternship = () => {
         }
     };
 
-    const getGradeValue = (student) => {
+    const getGradeValue = (student: Student) => {
         const internshipId = student.currentInternship?.id;
         if (!internshipId) return '';
         
@@ -208,7 +208,7 @@ const GradeInternship = () => {
         return student.currentInternship.grade || '';
     };
 
-    const getNoteValue = (student) => {
+    const getNoteValue = (student: Student) => {
         const internshipId = student.currentInternship?.id;
         if (!internshipId) return '';
         
@@ -229,7 +229,7 @@ const GradeInternship = () => {
         };
     };
 
-    const isOutOfTermRange = (startDate, endDate) => {
+    const isOutOfTermRange = (startDate: string, endDate: string) => {
         const termDates = getTermDates();
         if (!termDates.start || !termDates.end) return false;
         return startDate < termDates.start || endDate > termDates.end;
@@ -250,7 +250,7 @@ const GradeInternship = () => {
                         <select 
                             id="term-select"
                             value={selectedTermId}
-                            onChange={(e) => { const v = parseInt(e.target.value); changeFilter(setSelectedTermId, v); }}
+                            onChange={(e) => { const v = e.target.value; changeFilter(setSelectedTermId, v); }}
                             disabled={loading || saving}
                         >
                             {terms.map(term => (
@@ -337,7 +337,7 @@ const GradeInternship = () => {
                         <tbody>
                             {filteredStudents.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" style={{ textAlign: 'center', padding: '30px' }}>
+                                    <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
                                         <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                                 </tr>
                             ) : (

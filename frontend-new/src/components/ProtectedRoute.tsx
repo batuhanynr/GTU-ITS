@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CurrentUser } from '../services/currentUser';
 import { Navigate } from 'react-router-dom';
 import authService from '../services/authService';
@@ -8,9 +9,13 @@ const dashboards = new Map([
     ['Commission Member', '/member-dashboard'],
 ]);
 
-export default function ProtectedRoute({ requiredRole, passwordChange = false, children }) {
+export default function ProtectedRoute({ requiredRole, passwordChange = false, children }: {
+    requiredRole?: string;
+    passwordChange?: boolean;
+    children: ReactNode;
+}) {
     const user = authService.getCurrentUser();
-    const home = dashboards.get(user?.role?.name);
+    const home = user && dashboards.get(user.role?.name);
     if (!authService.getToken() || !home) return <Navigate to="/" replace />;
     if (user.requiresPasswordChange && !passwordChange) return <Navigate to="/change-password" replace />;
     if ((passwordChange && !user.requiresPasswordChange) || (requiredRole && requiredRole !== user.role.name)) {

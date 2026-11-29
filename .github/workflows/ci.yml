@@ -57,6 +57,8 @@ jobs:
         run: |
           node --import tsx --test tests/*.test.js
           node --import tsx --test --test-concurrency=1 tests/integration/*.test.js
+      - name: Type-check the frontend
+        run: npm --prefix frontend-new run typecheck
       - name: Test the frontend
         run: npm --prefix frontend-new test
       - name: Build the frontend

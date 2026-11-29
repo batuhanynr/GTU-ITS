@@ -1,3 +1,5 @@
+import type { ReportRequest } from '../../services/models';
+import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
@@ -12,7 +14,7 @@ import InternshipActions from '../../components/InternshipActions';
 
 const StudentList = () => {
     const { mutateAsync: generateReport } = useMutation({
-        mutationFn: data => api.post('/internship/generate-report', data, { responseType: 'blob' }),
+        mutationFn: (data: ReportRequest) => api.post<Blob>('/internship/generate-report', data, { responseType: 'blob' }),
     });
     const [gradeFilter, setGradeFilter] = useState('all');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
@@ -37,7 +39,7 @@ const StudentList = () => {
     };
 
     // Tarihin dönem dışında olup olmadığını kontrol et
-    const isOutOfTermRange = (startDate, endDate) => {
+    const isOutOfTermRange = (startDate: string, endDate: string) => {
         const termDates = getSelectedTermDates();
         if (!termDates.start || !termDates.end) return false;
         
@@ -46,13 +48,13 @@ const StudentList = () => {
         return start < termDates.start || end > termDates.end;
     };
 
-    const getGradeBadgeClass = (grade) => {
+    const getGradeBadgeClass = (grade: string | null) => {
         if (grade === 'S') return 'grade-s';
         if (grade === 'U') return 'grade-u';
         return 'grade-ungraded';
     };
 
-    const getGradeDisplay = (grade) => {
+    const getGradeDisplay = (grade: string | null) => {
         if (grade === 'S') return 'S';
         if (grade === 'U') return 'U';
         return '-';
@@ -94,20 +96,7 @@ const StudentList = () => {
         } catch (error) {
             console.error('Error generating report:', error);
             
-            // Handle blob error responses
-            if (error.response && error.response.data instanceof Blob) {
-                try {
-                    const text = await error.response.data.text();
-                    const errorData = JSON.parse(text);
-                    setError(errorData.error || t('reportFailed'));
-                } catch (parseError) {
-                    setError(t('reportFailed'));
-                }
-            } else if (error.response && error.response.data && error.response.data.error) {
-                setError(error.response.data.error);
-            } else {
-                setError(t('reportFailed'));
-            }
+            setError(await reportError(error, t('reportFailed')));
         } finally {
             setLoading(false);
         }
@@ -205,12 +194,12 @@ const StudentList = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="9" style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
                         ) : students.length === 0 ? (
                             <tr>
-                                <td colSpan="9" style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (

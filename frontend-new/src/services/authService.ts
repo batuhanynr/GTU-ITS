@@ -1,12 +1,14 @@
+import { isAxiosError } from 'axios';
+import type { User } from './models';
 import { t } from '../i18n';
 import { queryClient } from './queryClient';
 import api from './api';
 
 const authService = {
     // Login function
-    login: async (email, password) => {
+    login: async (email: string, password: string) => {
         try {
-            const response = await api.post('/login', { email, password });
+            const response = await api.post<{ token: string; user: User; message: string }>('/login', { email, password });
             // Save token to localStorage if login successful
             if (response.data.token) {
                 queryClient.clear();
@@ -15,37 +17,37 @@ const authService = {
             }
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: t('connectionFailed') };
+            throw (isAxiosError(error) && error.response?.data) || { error: t('connectionFailed') };
         }
     },
 
     // Step 1: Request Password Reset Code
-    forgotPassword: async (email) => {
+    forgotPassword: async (email: string) => {
         try {
-            const response = await api.post('/forgot-password', { email });
+            const response = await api.post<{ message: string }>('/forgot-password', { email });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: t('connectionFailed') };
+            throw (isAxiosError(error) && error.response?.data) || { error: t('connectionFailed') };
         }
     },
 
     // Step 2: Verify Code
-    verifyResetCode: async (email, code) => {
+    verifyResetCode: async (email: string, code: string) => {
         try {
-            const response = await api.post('/verify-reset-code', { email, code });
+            const response = await api.post<{ message: string }>('/verify-reset-code', { email, code });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: t('connectionFailed') };
+            throw (isAxiosError(error) && error.response?.data) || { error: t('connectionFailed') };
         }
     },
 
     // Step 3: Reset Password with Verified Code
-    resetPasswordSecure: async (email, code, newPassword) => {
+    resetPasswordSecure: async (email: string, code: string, newPassword: string) => {
         try {
-            const response = await api.post('/reset-password-secure', { email, code, newPassword });
+            const response = await api.post<{ message: string }>('/reset-password-secure', { email, code, newPassword });
             return response.data;
         } catch (error) {
-            throw error.response?.data || { error: t('connectionFailed') };
+            throw (isAxiosError(error) && error.response?.data) || { error: t('connectionFailed') };
         }
     },
 
@@ -57,7 +59,7 @@ const authService = {
     },
 
     // Get current user
-    getCurrentUser: () => {
+    getCurrentUser: (): User | null => {
         const userStr = localStorage.getItem('user');
         try {
             return userStr ? JSON.parse(userStr) : null;
