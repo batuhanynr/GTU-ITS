@@ -1,9 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import ForgotPassword from './ForgotPassword';
 import authService from '../../services/authService';
-jest.mock('react-router-dom', () => ({ useNavigate: () => jest.fn() }), { virtual: true });
-jest.mock('../../components/Header', () => () => null);
-jest.mock('../../services/authService', () => ({ forgotPassword: jest.fn() }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../components/Header', () => ({ default: () => null }));
+vi.mock('../../services/authService', () => ({ default: { forgotPassword: vi.fn() } }));
 test('mail errors keep the user on the email step', async () => {
     authService.forgotPassword.mockRejectedValue({ error: 'E-posta gönderilemedi.' });
     render(<ForgotPassword />);

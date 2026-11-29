@@ -2,8 +2,8 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import ChairUpload from '../pages/Chair/UploadInternshipPDF';
 import MemberUpload from '../pages/Member/UploadInternshipPDF';
 import api from '../services/api';
-jest.mock('../services/api', () => ({ get: jest.fn(), post: jest.fn() }));
-jest.mock('../services/authService', () => ({ getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'test-token' }));
+vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'test-token' } }));
 const saved = () => api.post.mock.calls.filter(([url]) => url.endsWith('/create')).map(([, form]) => JSON.parse(form.get('data')).studentId);
 async function upload(Component, failSecond = false) {
     let parsed = 0;
@@ -25,7 +25,7 @@ async function upload(Component, failSecond = false) {
     ] } });
     await screen.findByDisplayValue('Student 1');
 }
-afterEach(() => { cleanup(); jest.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe.each([['chair', ChairUpload], ['member', MemberUpload]])('%s upload', (_, Component) => {
     test('a rejected record is excluded from save all', async () => {
         await upload(Component);

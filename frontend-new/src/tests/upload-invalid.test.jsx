@@ -2,10 +2,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ChairUpload from '../pages/Chair/UploadInternshipPDF';
 import MemberUpload from '../pages/Member/UploadInternshipPDF';
 import api from '../services/api';
-jest.mock('../services/api', () => ({ get: jest.fn(), post: jest.fn() }));
-jest.mock('../services/authService', () => ({ getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'token' }));
+vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'token' } }));
 test.each([ChairUpload, MemberUpload])('unread fields stay in review and are not submitted', async Component => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     api.get.mockResolvedValue({ data: [{ id: 1, name: 'Summer' }] });
     api.post.mockResolvedValue({ data: { success: true, data: { studentId: 'NOT FOUND', studentName: 'Student', internshipType: 'STAJ1',
         startDate: '01.07.2026', endDate: '01.08.2026', duration: 20, companyName: 'Company', contactName: '', contactPosition: '' } } });

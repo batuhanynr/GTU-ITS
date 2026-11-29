@@ -5,14 +5,14 @@ import MemberGrade from '../pages/Member/GradeInternship';
 import ChairEarly from '../pages/Chair/EarlyEvaluation';
 import MemberEarly from '../pages/Member/EarlyEvaluation';
 import api from '../services/api';
-jest.mock('../services/api',()=>({get:jest.fn(),post:jest.fn()}));
-jest.mock('../services/authService',()=>({getCurrentUser:()=>({department:{id:1},role:{name:'Commission Chair'}}),getToken:()=> 'review'}));
+vi.mock('../services/api',()=>({ default: {get:vi.fn(),post:vi.fn()} }));
+vi.mock('../services/authService',()=>({ default: {getCurrentUser:()=>({department:{id:1},role:{name:'Commission Chair'}}),getToken:()=> 'review'} }));
 const terms=[{id:1,name:'Review',startDate:'2028-01-01T00:00:00Z',endDate:'2028-12-31T00:00:00Z'}];
 const row=(name,id,grade=null)=>({id:String(id),studentNumber:String(id),name,currentInternship:{id,grade,internshipOrder:'STAJ1',company:'Review',startDate:'2028-06-01',endDate:'2028-07-01',durationDays:20}});
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 const setgrade=(name,value)=>fireEvent.change(within(screen.getByText(name).closest('tr')).getByRole('combobox'),{target:{value}});
-beforeEach(()=>{jest.clearAllMocks();jest.spyOn(window,'confirm').mockReturnValue(false);window.URL.createObjectURL=jest.fn(()=> 'blob:review');window.URL.revokeObjectURL=jest.fn();jest.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});});
-afterEach(()=>jest.restoreAllMocks());
+beforeEach(()=>{vi.clearAllMocks();vi.spyOn(window,'confirm').mockReturnValue(false);window.URL.createObjectURL=vi.fn(()=> 'blob:review');window.URL.revokeObjectURL=vi.fn();vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});});
+afterEach(()=>vi.restoreAllMocks());
 describe.each([['Başkan',ChairGrade],['Üye',MemberGrade]])('%s kayıt sonrası veri koruması',(_,Component)=>{
  test('Kayıt beklerken yazılan ikinci öğrencinin notu kaybolmaz',async()=>{
   const pending=deferred();let saved=false;

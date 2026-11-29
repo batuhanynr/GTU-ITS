@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import OriginalDocument from './OriginalDocument';
 import axios from 'axios';
-jest.mock('axios', () => ({ get: jest.fn() }));
-jest.mock('../services/authService', () => ({ getToken: () => 'test-token' }));
+vi.mock('axios', () => ({ default: { get: vi.fn() } }));
+vi.mock('../services/authService', () => ({ default: { getToken: () => 'test-token' } }));
 test('legacy records show that the PDF is unavailable', () => {
     render(<OriginalDocument internship={{ id: 1, hasOriginalDocument: false }} />);
     expect(screen.getByText('PDF saklanmamış')).toBeInTheDocument();

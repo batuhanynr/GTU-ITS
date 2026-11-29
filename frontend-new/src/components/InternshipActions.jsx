@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import authService from '../services/authService';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export default function InternshipActions({ internship, onSaved }) {
     const [editing, setEditing] = useState(false);

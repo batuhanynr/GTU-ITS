@@ -58,11 +58,8 @@ jobs:
           node --import tsx --test tests/*.test.js
           node --import tsx --test --test-concurrency=1 tests/integration/*.test.js
       - name: Test the frontend
-        run: npm --prefix frontend-new test -- --watchAll=false --runInBand
+        run: npm --prefix frontend-new test
       - name: Build the frontend
-        # CRA treats existing lint warnings as build errors when CI=true.
-        env:
-          CI: 'false'
         run: npm --prefix frontend-new run build
       - name: Test sign-in in Chromium
         env:
