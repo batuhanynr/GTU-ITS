@@ -42,8 +42,7 @@ export async function createInternship(req: Request, res: Response) {
       !validId(termId) || !validId(departmentId) || !parsedStartDate || !parsedEndDate || parsedEndDate < parsedStartDate ||
       !Number.isInteger(parsedDuration) || parsedDuration <= 0 ||
       (studentEmail !== undefined && studentEmail !== null && (typeof studentEmail !== 'string' || (studentEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)))) ||
-      (studentPhone !== undefined && typeof studentPhone !== 'string') ||
-      (req.file && !req.file.buffer.subarray(0, 5).equals(Buffer.from('%PDF-')))) {
+      (studentPhone !== undefined && typeof studentPhone !== 'string')) {
     throw new BadRequestError('Öğrenci, kurum, tarih ve süre bilgilerini kontrol ediniz; eksik veya geçersiz alanlar kaydedilemez.');
   }
 
