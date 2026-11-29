@@ -11,6 +11,7 @@ import {
   generateCommissionReport
 } from '../controllers/internshipController.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
+import { validatePdfSignature } from '../middlewares/pdfUpload.js';
 import { asyncHandler } from '../shared/asyncHandler.js';
 
 const router = express.Router();
@@ -31,7 +32,7 @@ const upload = multer({
 });
 
 // Authenticate before accepting document uploads.
-router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(parsePdf));
+router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), validatePdfSignature, asyncHandler(parsePdf));
 
 function readUploadData(req: Request, res: Response, next: NextFunction) {
   if (req.body.data !== undefined) {
@@ -44,7 +45,7 @@ function readUploadData(req: Request, res: Response, next: NextFunction) {
 router.get('/internship/:id/document', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(getOriginalDocument));
 
 // Create internship from parsed data (requires authentication)
-router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.single('file'), readUploadData, asyncHandler(createInternship));
+router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.single('file'), validatePdfSignature, readUploadData, asyncHandler(createInternship));
 
 // Get internships with filters
 router.get('/internships', authenticateToken, asyncHandler(getInternships));
