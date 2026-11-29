@@ -10,21 +10,22 @@ metadata=$(curl --silent --show-error --max-time 30 --write-out '\n%{http_code}'
     "https://api.github.com/repos/$release_repo/releases/latest")
 status=${metadata##*$'\n'}
 [[ "$status" != 404 ]] || exit 0
-[[ "$status" == 200 ]]
+[[ "$status" == 200 ]] || exit 1
 tag=$(jq -er .tag_name <<< "${metadata%$'\n'*}")
 [[ "$tag" =~ $stable_pattern ]] || exit 0
 if [[ -f "$root/current/gtu-release.json" ]]; then
     previous=$(jq -er .tag "$root/current/gtu-release.json")
-    [[ "$previous" =~ $stable_pattern ]]
+    [[ "$previous" =~ $stable_pattern ]] || exit 1
     version_is_newer "$tag" "$previous" || exit 0
 fi
 
 manifest=$(release_manifest "$tag" false)
+verify_release_signature "$tag" /usr/local/lib/gtu-its/release.pub <<< "$manifest"
 commit=$(jq -er .commit <<< "$manifest")
 source_commit=$(jq -er .source_commit <<< "$manifest")
 candidate=$(jq -er .candidate <<< "$manifest")
-[[ "$commit" =~ $commit_pattern && "$source_commit" =~ $commit_pattern ]]
-[[ "$candidate" =~ $candidate_pattern && "${candidate%-rc.*}" == "$tag" ]]
+[[ "$commit" =~ $commit_pattern && "$source_commit" =~ $commit_pattern ]] || exit 1
+[[ "$candidate" =~ $candidate_pattern && "${candidate%-rc.*}" == "$tag" ]] || exit 1
 image=$(manifest_image "$tag" "$commit" <<< "$manifest")
 
 release_get "https://api.github.com/repos/$release_repo/git/ref/tags/$tag" |

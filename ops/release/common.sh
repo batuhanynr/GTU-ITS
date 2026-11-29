@@ -29,6 +29,17 @@ manifest_image() {
     '
 }
 
+verify_release_signature() (
+    set -e
+    local tag=$1 public_key=$2 proof
+    proof=$(mktemp -d)
+    trap 'rm -rf -- "$proof"' EXIT
+    cat > "$proof/manifest"
+    release_get "https://github.com/$release_repo/releases/download/$tag/gtu-release.sig" > "$proof/signature"
+    openssl pkeyutl -verify -pubin -inkey "$public_key" -rawin \
+        -in "$proof/manifest" -sigfile "$proof/signature" >/dev/null
+)
+
 version_is_newer() {
     [[ "$1" != "$2" && "$(printf '%s\n' "$2" "$1" | sort -V | tail -n 1)" == "$1" ]]
 }

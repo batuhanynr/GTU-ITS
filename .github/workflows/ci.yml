@@ -126,6 +126,7 @@ jobs:
     needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    environment: production
     concurrency:
       group: production-release
     permissions:
@@ -139,4 +140,5 @@ jobs:
       - name: Publish the same image for production
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_SIGNING_KEY: ${{ secrets.GTU_RELEASE_SIGNING_KEY }}
         run: ops/release/publish-stable.sh

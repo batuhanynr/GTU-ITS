@@ -4,7 +4,7 @@ source "$(dirname "$0")/common.sh"
 
 tag=${GITHUB_REF_NAME:?}
 commit=${GITHUB_SHA:?}
-[[ "$tag" =~ $candidate_pattern && "$commit" =~ $commit_pattern ]]
+[[ "$tag" =~ $candidate_pattern && "$commit" =~ $commit_pattern ]] || exit 1
 git fetch --no-tags origin refs/heads/staging:refs/remotes/origin/staging
 git merge-base --is-ancestor "$commit" refs/remotes/origin/staging
 
