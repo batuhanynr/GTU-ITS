@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import authService from '../../services/authService';
 import './EarlyEvaluation.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const EarlyEvaluation = () => {
     const [terms, setTerms] = useState([]);
@@ -33,7 +32,7 @@ const EarlyEvaluation = () => {
 
     const fetchTerms = async () => {
         try {
-            const response = await axios.get(`${API_URL}/terms`);
+            const response = await api.get('/terms');
             setTerms(response.data);
             if (response.data.length > 0) {
                 setSelectedTerm(response.data[0].id.toString());
@@ -60,8 +59,8 @@ const EarlyEvaluation = () => {
             if (gradeFilter !== 'all') params.append('gradeFilter', gradeFilter);
             if (studentTypeFilter !== 'all') params.append('studentTypeFilter', studentTypeFilter);
 
-            const response = await axios.get(
-                `${API_URL}/students/${user.department.id}/${selectedTerm}?${params.toString()}`
+            const response = await api.get(
+                `/students/${user.department.id}/${selectedTerm}?${params.toString()}`
             );
             setStudents(response.data);
         } catch (error) {
@@ -169,7 +168,6 @@ const EarlyEvaluation = () => {
             setLoading(true);
             setError('');
             const user = authService.getCurrentUser();
-            const token = localStorage.getItem('token');
 
             // Prepare bulk grade data keyed by internship id (selectedStudents holds internship ids).
             const grades = selectedStudents.map(internshipId => {
@@ -187,14 +185,9 @@ const EarlyEvaluation = () => {
             });
 
             // First, save the grades
-            const gradeResponse = await axios.post(
-                `${API_URL}/grade-internships-bulk`,
-                { grades },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
+            const gradeResponse = await api.post(
+                '/grade-internships-bulk',
+                { grades }
             );
 
             console.log('Grades saved:', gradeResponse.data);
@@ -211,8 +204,8 @@ const EarlyEvaluation = () => {
             }
 
             // Generate the report for exactly the selected internships (not all of the student's).
-            const reportResponse = await axios.post(
-                `${API_URL}/internship/generate-report`,
+            const reportResponse = await api.post(
+                '/internship/generate-report',
                 {
                     termId: parseInt(selectedTerm),
                     departmentId: user.department.id,
@@ -221,9 +214,6 @@ const EarlyEvaluation = () => {
                     internshipIds: selectedStudents
                 },
                 {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    },
                     responseType: 'blob'
                 }
             );

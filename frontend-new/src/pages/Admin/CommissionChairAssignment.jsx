@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import './CommissionChairAssignment.css';
 
 // API Configuration
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const CommissionChairAssignment = () => {
     const [departments, setDepartments] = useState([]);
@@ -38,7 +37,7 @@ const CommissionChairAssignment = () => {
 
     const fetchDepartments = async () => {
         try {
-            const response = await axios.get(`${API_URL}/departments`);
+            const response = await api.get('/departments');
             setDepartments(response.data);
         } catch (err) {
             console.error('Error fetching departments:', err);
@@ -53,7 +52,7 @@ const CommissionChairAssignment = () => {
         }
         
         try {
-            const response = await axios.get(`${API_URL}/department-chair/${departmentId}`);
+            const response = await api.get(`/department-chair/${departmentId}`);
             setCurrentChair(response.data);
             
             // Show warning if there's already a chair
@@ -95,7 +94,7 @@ const CommissionChairAssignment = () => {
         showConfirm('Bu komisyon başkanını kaldırmak istediğinizden emin misiniz?', async () => {
             setLoading(true);
             try {
-                await axios.delete(`${API_URL}/remove-commission-chair/${currentChair.id}`);
+                await api.delete(`/remove-commission-chair/${currentChair.id}`);
                 showToast('Komisyon başkanı başarıyla kaldırıldı.', 'success');
                 setCurrentChair(null);
                 setShowWarning(false);
@@ -132,7 +131,7 @@ const CommissionChairAssignment = () => {
     const performSubmit = async () => {
         setLoading(true);
         try {
-            await axios.post(`${API_URL}/create-commission-chair`, {
+            await api.post('/create-commission-chair', {
                 departmentId: parseInt(formData.departmentId),
                 firstName: formData.firstName,
                 lastName: formData.lastName,

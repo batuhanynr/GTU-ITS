@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
-import authService from '../services/authService';
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import api from '../services/api';
 
 export default function OriginalDocument({ internship }) {
     const [error, setError] = useState('');
@@ -11,8 +9,8 @@ export default function OriginalDocument({ internship }) {
         setError('');
         try {
             // Fetch privately stored PDFs with the same token used for internship access.
-            const response = await axios.get(`${API_URL}/internship/${internship.id}/document`, {
-                headers: { Authorization: `Bearer ${authService.getToken()}` }, responseType: 'blob'
+            const response = await api.get(`/internship/${internship.id}/document`, {
+                responseType: 'blob'
             });
             const url = URL.createObjectURL(response.data);
             const link = document.createElement('a');

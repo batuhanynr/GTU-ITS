@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import authService from '../../services/authService';
 import './AddCommissionMember.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const AddCommissionMember = () => {
     const [currentMembers, setCurrentMembers] = useState([]);
@@ -42,7 +41,7 @@ const AddCommissionMember = () => {
                 return;
             }
 
-            const response = await axios.get(`${API_URL}/department-members/${user.department.id}`);
+            const response = await api.get(`/department-members/${user.department.id}`);
             setCurrentMembers(response.data);
         } catch (error) {
             console.error('Error fetching members:', error);
@@ -66,7 +65,7 @@ const AddCommissionMember = () => {
             setSuccess('');
 
             try {
-                await axios.delete(`${API_URL}/remove-commission-member/${memberId}`);
+                await api.delete(`/remove-commission-member/${memberId}`);
                 showToast('Komisyon üyesi başarıyla kaldırıldı.', 'success');
                 fetchCurrentMembers(); // Refresh the list
             } catch (error) {
@@ -92,7 +91,7 @@ const AddCommissionMember = () => {
                 return;
             }
 
-            const response = await axios.post(`${API_URL}/create-commission-member`, {
+            const response = await api.post('/create-commission-member', {
                 departmentId: user.department.id,
                 firstName: formData.firstName,
                 lastName: formData.lastName,

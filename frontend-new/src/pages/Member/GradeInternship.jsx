@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import authService from '../../services/authService';
 import './GradeInternship.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const GradeInternship = () => {
     const [terms, setTerms] = useState([]);
@@ -34,7 +33,7 @@ const GradeInternship = () => {
     useEffect(() => {
         const fetchTerms = async () => {
             try {
-                const response = await axios.get(`${API_URL}/terms`);
+                const response = await api.get('/terms');
                 setTerms(response.data);
                 if (response.data.length > 0) {
                     setSelectedTermId(response.data[0].id);
@@ -70,8 +69,8 @@ const GradeInternship = () => {
                     queryParams.append('studentTypeFilter', studentTypeFilter);
                 }
 
-                const response = await axios.get(
-                    `${API_URL}/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
+                const response = await api.get(
+                    `/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
                 );
                 setStudents(response.data);
 
@@ -186,10 +185,9 @@ const GradeInternship = () => {
             console.log('Submitting grades:', gradesToSubmit);
 
             // Submit bulk grades
-            const response = await axios.post(
-                `${API_URL}/grade-internships-bulk`,
-                { grades: gradesToSubmit },
-                { headers: { Authorization: `Bearer ${authService.getToken()}` } }
+            const response = await api.post(
+                '/grade-internships-bulk',
+                { grades: gradesToSubmit }
             );
 
             console.log('Grade submission response:', response.data);
@@ -215,8 +213,8 @@ const GradeInternship = () => {
             if (studentTypeFilter !== 'all') {
                 queryParams.append('studentTypeFilter', studentTypeFilter);
             }
-            const refreshResponse = await axios.get(
-                `${API_URL}/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
+            const refreshResponse = await api.get(
+                `/students/${user.department.id}/${selectedTermId}?${queryParams.toString()}`
             );
             // Keep failed/conflicting rows visible even if the refreshed filter now excludes them.
             const failedIds = new Set((errors || []).map(e => e.internshipId));

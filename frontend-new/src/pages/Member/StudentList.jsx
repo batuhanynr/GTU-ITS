@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import authService from '../../services/authService';
 import './StudentList.css';
 import OriginalDocument from '../../components/OriginalDocument';
 import InternshipActions from '../../components/InternshipActions';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const StudentList = () => {
     const [terms, setTerms] = useState([]);
@@ -30,7 +29,7 @@ const StudentList = () => {
 
     const fetchTerms = async () => {
         try {
-            const response = await axios.get(`${API_URL}/terms`);
+            const response = await api.get('/terms');
             setTerms(response.data);
             if (response.data.length > 0) {
                 setSelectedTerm(response.data[0].id.toString());
@@ -57,8 +56,8 @@ const StudentList = () => {
             if (gradeFilter !== 'all') params.append('gradeFilter', gradeFilter);
             if (studentTypeFilter !== 'all') params.append('studentTypeFilter', studentTypeFilter);
 
-            const response = await axios.get(
-                `${API_URL}/students/${user.department.id}/${selectedTerm}?${params.toString()}`
+            const response = await api.get(
+                `/students/${user.department.id}/${selectedTerm}?${params.toString()}`
             );
             setStudents(response.data);
         } catch (error) {
@@ -114,9 +113,8 @@ const StudentList = () => {
             setLoading(true);
             setError('');
 
-            const token = localStorage.getItem('token');
-            const response = await axios.post(
-                `${API_URL}/internship/generate-report`,
+            const response = await api.post(
+                '/internship/generate-report',
                 {
                     termId: parseInt(selectedTerm),
                     departmentId: user.department.id,
@@ -126,9 +124,6 @@ const StudentList = () => {
                     includeReported
                 },
                 {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    },
                     responseType: 'blob'
                 }
             );

@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from '../../services/api';
+import api from '../../services/api';
 import authService from '../../services/authService';
 import './UploadInternshipPDF.css';
 import { validateUploadStudent } from '../../utils/validateUploadStudent';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const withDocument = (data, file) => {
     const form = new FormData();
@@ -48,7 +47,7 @@ const UploadInternshipPDF = () => {
 
     const fetchTerms = async () => {
         try {
-            const response = await axios.get(`${API_URL}/terms`);
+            const response = await api.get('/terms');
             setTerms(response.data);
             if (response.data.length > 0) {
                 setSelectedTermId(response.data[0].id);
@@ -74,7 +73,7 @@ const UploadInternshipPDF = () => {
                 const formData = new FormData();
                 formData.append('file', file);
 
-                const response = await axios.post(`${API_URL}/internship/parse-pdf`, formData, {
+                const response = await api.post('/internship/parse-pdf', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
                     }
@@ -164,10 +163,9 @@ const UploadInternshipPDF = () => {
 
             console.log('Creating internship:', internshipData);
 
-            const response = await axios.post(
-                `${API_URL}/internship/create`,
-                withDocument(internshipData, student.originalFile),
-                { headers: { Authorization: `Bearer ${authService.getToken()}` } }
+            const response = await api.post(
+                '/internship/create',
+                withDocument(internshipData, student.originalFile)
             );
 
             console.log('Internship created:', response.data);
@@ -228,10 +226,9 @@ const UploadInternshipPDF = () => {
                         isErasmus: student.studentInfo.isErasmus
                     };
 
-                    await axios.post(
-                        `${API_URL}/internship/create`,
-                        withDocument(internshipData, student.originalFile),
-                        { headers: { Authorization: `Bearer ${authService.getToken()}` } }
+                    await api.post(
+                        '/internship/create',
+                        withDocument(internshipData, student.originalFile)
                     );
 
                     successCount++;
@@ -326,8 +323,7 @@ const UploadInternshipPDF = () => {
         }
         setLoading(true);
         try {
-            const response = await axios.post(`${API_URL}/terms`, newTerm,
-                { headers: { Authorization: `Bearer ${authService.getToken()}` } });
+            const response = await api.post('/terms', newTerm);
             // Select the persisted term only after the server confirms creation.
             setTerms(previous => [response.data, ...previous]);
             setSelectedTermId(response.data.id);

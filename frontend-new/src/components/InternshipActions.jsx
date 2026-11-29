@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import authService from '../services/authService';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export default function InternshipActions({ internship, onSaved }) {
     const [editing, setEditing] = useState(false);
@@ -10,7 +9,6 @@ export default function InternshipActions({ internship, onSaved }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const canDelete = ['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name);
-    const config = { headers: { Authorization: `Bearer ${authService.getToken()}` } };
     const open = () => {
         setForm({ companyName: internship.company, startDate: internship.startDate.slice(0, 10),
             endDate: internship.endDate.slice(0, 10), durationDays: internship.durationDays });
@@ -22,7 +20,7 @@ export default function InternshipActions({ internship, onSaved }) {
         setBusy(true);
         setError('');
         try {
-            await axios.put(`${API_URL}/internship/${internship.id}`, { ...form, durationDays: Number(form.durationDays) }, config);
+            await api.put(`/internship/${internship.id}`, { ...form, durationDays: Number(form.durationDays) });
             setEditing(false);
             await onSaved();
         } catch (err) { setError(err.response?.data?.error || 'Kayıt güncellenemedi.'); }
@@ -34,7 +32,7 @@ export default function InternshipActions({ internship, onSaved }) {
         setBusy(true);
         setError('');
         try {
-            await axios.delete(`${API_URL}/internship/${internship.id}`, config);
+            await api.delete(`/internship/${internship.id}`);
             await onSaved();
         } catch (err) { setError(err.response?.data?.error || 'Kayıt silinemedi.'); }
         finally { setBusy(false); }
