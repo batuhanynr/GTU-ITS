@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { User } from '../../services/models';
 import { t } from '../../i18n';
 import { CurrentUser } from '../../services/currentUser';
 import { useContext, useState } from 'react';
@@ -5,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import authService from '../../services/authService';
 
-function AdminHome({ user }) {
+function AdminHome({ user }: { user: User }) {
     return (
         <div>
             <div className="info-bar">
@@ -25,7 +27,7 @@ function AdminHome({ user }) {
     );
 }
 
-function CommissionHome({ user, title }) {
+function CommissionHome({ user, title }: { user: User; title: string }) {
     return (
         <div>
             <div className="info-bar">
@@ -50,10 +52,15 @@ function CommissionHome({ user, title }) {
     );
 }
 
-export default function DashboardLayout({ title, pages, isAdmin = false }) {
+export default function DashboardLayout({ title, pages, isAdmin = false }: {
+    title: string;
+    pages: { id: string; label: string; icon: string; screen?: ReactNode }[];
+    isAdmin?: boolean;
+}) {
     const user = useContext(CurrentUser);
     const navigate = useNavigate();
     const [activePage, setActivePage] = useState('home');
+    if (!user) return null;
     const page = pages.find(item => item.id === activePage);
     const handleLogout = () => {
         authService.logout();
@@ -63,7 +70,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }) {
     return (
         <div className="dashboard-body">
             <Header />
-            
+
             <div className="dashboard-container">
                 {/* Sidebar */}
                 <aside className="sidebar">

@@ -1,8 +1,9 @@
+import type { Internship } from '../services/models';
 import { t } from '../i18n';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../services/api';
 
-export default function OriginalDocument({ internship }) {
+export default function OriginalDocument({ internship }: { internship: Internship }) {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const download = async () => {
@@ -10,7 +11,7 @@ export default function OriginalDocument({ internship }) {
         setError('');
         try {
             // Fetch privately stored PDFs with the same token used for internship access.
-            const response = await api.get(`/internship/${internship.id}/document`, {
+            const response = await api.get<Blob>(`/internship/${internship.id}/document`, {
                 responseType: 'blob'
             });
             const url = URL.createObjectURL(response.data);

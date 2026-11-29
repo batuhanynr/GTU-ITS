@@ -1,3 +1,6 @@
+import type { ChangeEvent } from 'react';
+import type { FieldPath } from 'react-hook-form';
+import type { Term } from '../../services/models';
 import { t } from '../../i18n';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -5,14 +8,67 @@ import { termSchema } from '../../forms/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useToast } from '../../hooks/useToast';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './UploadInternshipPDF.css';
 import { uploadStudentSchema } from '../../utils/validateUploadStudent';
 
 
-const withDocument = (data, file) => {
+interface ParsedInternship {
+    studentName: string;
+    studentId: string;
+    studentDepartment: string;
+    studentPhone?: string;
+    studentEmail?: string;
+    internshipType: string;
+    startDate: string;
+    endDate: string;
+    duration: number;
+    companyName: string;
+    contactName?: string;
+    contactPosition?: string;
+    companyPhone?: string;
+    companyEmail?: string;
+}
+
+interface ReviewRow {
+    fileName: string;
+    originalFile: File;
+    studentInfo: {
+        name: string;
+        studentNumber: string;
+        department: string;
+        phone: string;
+        email: string;
+        isErasmus: boolean;
+    };
+    internshipInfo: {
+        type: string;
+        startDate: string;
+        endDate: string;
+        duration: number | string;
+        companyName: string;
+        contactName?: string;
+        contactPosition?: string;
+        companyPhone: string;
+        companyEmail: string;
+    };
+    previousInternship: Pick<ReviewRow['internshipInfo'], 'type' | 'startDate' | 'endDate' | 'companyName'> | null;
+}
+
+function errorMessage(error: unknown, fallback: string) {
+    if (error && typeof error === 'object' && 'response' in error) {
+        const response = error.response;
+        if (response && typeof response === 'object' && 'data' in response) {
+            const data = response.data;
+            if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') return data.error;
+        }
+    }
+    return error instanceof Error ? error.message : fallback;
+}
+
+const withDocument = (data: object, file: File) => {
     const form = new FormData();
     form.append('data', JSON.stringify(data));
     if (file) form.append('file', file);
@@ -21,26 +77,26 @@ const withDocument = (data, file) => {
 
 const UploadInternshipPDF = () => {
     const { mutateAsync: createTerm } = useMutation({
-        mutationFn: data => api.post('/terms', data),
+        mutationFn: (data: Omit<Term, 'id'>) => api.post<Term>('/terms', data),
     });
     const { mutateAsync: createInternship } = useMutation({
-        mutationFn: data => api.post('/internship/create', data), onSuccess: () => client.invalidateQueries({ queryKey: ['students'] }),
+        mutationFn: (data: FormData) => api.post('/internship/create', data), onSuccess: () => client.invalidateQueries({ queryKey: ['students'] }),
     });
     const { mutateAsync: parsePdf } = useMutation({
-        mutationFn: data => api.post('/internship/parse-pdf', data),
+        mutationFn: (data: FormData) => api.post<{ success: boolean; data: ParsedInternship }>('/internship/parse-pdf', data),
     });
     const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
-    const [uploadedFiles, setUploadedFiles] = useState([]);
+    const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
     const [currentStudentIndex, setCurrentStudentIndex] = useState(0);
-    const review = useForm({ defaultValues: { students: [] } });
+    const review = useForm<{ students: ReviewRow[] }>({ defaultValues: { students: [] } });
     const studentsData = review.watch('students');
-    const setStudentsData = students => review.reset({ students });
+    const setStudentsData = (students: ReviewRow[]) => review.reset({ students });
     const [showValidation, setShowValidation] = useState(false);
     const [showAddTermModal, setShowAddTermModal] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [actionError, setError] = useState(null);
+    const [actionError, setError] = useState<string | null>(null);
     const { toast, showToast, dismissToast } = useToast();
-    const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
+    const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null as (() => void) | null });
     const termForm = useForm({
         defaultValues: { name: '', startDate: '', endDate: '' },
         resolver: zodResolver(termSchema),
@@ -48,17 +104,17 @@ const UploadInternshipPDF = () => {
 
     const error = actionError || termsError;
     const client = useQueryClient();
-    const showConfirm = (message, onConfirm) => {
+    const showConfirm = (message: string, onConfirm: () => void) => {
         setConfirmDialog({ show: true, message, onConfirm });
     };
 
-    const handleFileUpload = async (e) => {
-        const files = Array.from(e.target.files);
+    const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
         setLoading(true);
         setError(null);
-        const parsedStudents = [];
+        const parsedStudents: ReviewRow[] = [];
 
         try {
             for (const file of files) {
@@ -96,8 +152,7 @@ const UploadInternshipPDF = () => {
                             companyPhone: parsed.companyPhone || '',
                             companyEmail: parsed.companyEmail || ''
                         },
-                        previousInternship: null,
-                        rawParsedData: parsed
+                        previousInternship: null
                     });
                 }
             }
@@ -113,7 +168,7 @@ const UploadInternshipPDF = () => {
             }
         } catch (err) {
             console.error('Error parsing PDFs:', err);
-            setError(t('parseFailed') + (err.response?.data?.error || err.message));
+            setError(t('parseFailed') + (errorMessage(err, t('connectionFailed'))));
         } finally {
             setLoading(false);
         }
@@ -132,7 +187,7 @@ const UploadInternshipPDF = () => {
             let successCount = 0;
             let failCount = 0;
             const errors = [];
-            const failedStudents = [];
+            const failedStudents: ReviewRow[] = [];
 
             // Save all students
             for (let i = 0; i < studentsData.length; i++) {
@@ -165,7 +220,7 @@ const UploadInternshipPDF = () => {
                 } catch (err) {
                     failCount++;
                     failedStudents.push(student);
-                    const errorMsg = err.response?.data?.error || err.message;
+                    const errorMsg = errorMessage(err, t('connectionFailed'));
                     errors.push(`${student.studentInfo.name}: ${errorMsg}`);
                     console.error(`Error saving student ${student.studentInfo.name}:`, err);
                 }
@@ -177,7 +232,7 @@ const UploadInternshipPDF = () => {
                 failedStudents.forEach((row, index) => {
                     const result = uploadStudentSchema.safeParse(row);
                     for (const issue of result.error?.issues || []) {
-                        review.setError(`students.${index}.${issue.path.join('.')}`, { message: issue.message });
+                        review.setError(`students.${index}.${issue.path.join('.')}` as FieldPath<{ students: ReviewRow[] }>, { message: issue.message });
                     }
                 });
                 setUploadedFiles(failedStudents.map(student => student.fileName));
@@ -218,16 +273,6 @@ const UploadInternshipPDF = () => {
         });
     };
 
-    const handleSkipStudent = () => {
-        console.log('Öğrenci atlandı:', studentsData[currentStudentIndex]);
-        
-        if (currentStudentIndex < studentsData.length - 1) {
-            setCurrentStudentIndex(currentStudentIndex + 1);
-        } else {
-            alert(t('lastStudent'));
-        }
-    };
-
     const handlePreviousStudent = () => {
         if (currentStudentIndex > 0) {
             setCurrentStudentIndex(currentStudentIndex - 1);
@@ -248,23 +293,23 @@ const UploadInternshipPDF = () => {
         setError(null);
     };
 
-    const handleAddTerm = async newTerm => {
+    const handleAddTerm = async (newTerm: Omit<Term, 'id'>) => {
         setLoading(true);
         try {
             const response = await createTerm(newTerm);
             // Select the persisted term only after the server confirms creation.
             await client.cancelQueries({ queryKey: ['terms'] });
-            client.setQueryData(['terms'], (previous = []) => [response.data, ...previous]);
-            setSelectedTermId(response.data.id);
+            client.setQueryData<Term[]>(['terms'], (previous = []) => [response.data, ...previous]);
+            setSelectedTermId(String(response.data.id));
             setShowAddTermModal(false);
             termForm.reset();
             showToast(t('termAdded'), 'success');
         } catch (err) {
-            showToast(err.response?.data?.error || t('termSaveFailed'), 'error');
+            showToast(errorMessage(err, t('termSaveFailed')), 'error');
         } finally { setLoading(false); }
     };
 
-    const formatDateForInput = (dateStr) => {
+    const formatDateForInput = (dateStr: string) => {
         if (!dateStr) return '';
         // Convert DD.MM.YYYY to YYYY-MM-DD
         const parts = dateStr.split('.');
@@ -296,14 +341,14 @@ const UploadInternshipPDF = () => {
                                 <select 
                                     id="donem"
                                     value={selectedTermId}
-                                    onChange={(e) => setSelectedTermId(parseInt(e.target.value))}
+                                    onChange={(e) => setSelectedTermId(e.target.value)}
                                     disabled={loading}
                                 >
                                     {terms.map(term => (
                                         <option key={term.id} value={term.id}>{term.name}</option>
                                     ))}
                                 </select>
-                                {['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name) && <button className="btn-add-term" onClick={() => setShowAddTermModal(true)}>
+                                {['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name ?? '') && <button className="btn-add-term" onClick={() => setShowAddTermModal(true)}>
                                     <i className="fa-solid fa-plus"></i>{t('addTerm')}</button>}
                             </div>
                         </div>
@@ -638,7 +683,7 @@ const UploadInternshipPDF = () => {
                             <button 
                                 className="btn-modal-confirm btn-confirm-danger" 
                                 onClick={() => {
-                                    confirmDialog.onConfirm();
+                                    confirmDialog.onConfirm?.();
                                     setConfirmDialog({ show: false, message: '', onConfirm: null });
                                 }}
                             >

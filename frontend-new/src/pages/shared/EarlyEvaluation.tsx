@@ -1,25 +1,29 @@
+import type { ReportRequest } from '../../services/models';
+import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
 import { useMutation } from '@tanstack/react-query';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
 import './EarlyEvaluation.css';
 
 
+type Evaluation = Record<number, { grade: string; reason: string }>;
+
 const EarlyEvaluation = () => {
     const { mutateAsync: generateReport } = useMutation({
-        mutationFn: data => api.post('/internship/generate-report', data, { responseType: 'blob' }),
+        mutationFn: (data: ReportRequest) => api.post<Blob>('/internship/generate-report', data, { responseType: 'blob' }),
     });
     const saveGrades = useBulkGradeSave();
     const [gradeFilter, setGradeFilter] = useState('ungraded'); // Default: Puanlanmamış
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedStudents, setSelectedStudents] = useState([]);
+    const [selectedStudents, setSelectedStudents] = useState<number[]>([]);
     const [showEvaluationModal, setShowEvaluationModal] = useState(false);
-    const [evaluationData, setEvaluationData] = useState({});
+    const [evaluationData, setEvaluationData] = useState<Evaluation>({});
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [busy, setLoading] = useState(false);
     const [actionError, setError] = useState('');
@@ -42,7 +46,7 @@ const EarlyEvaluation = () => {
     };
 
     // Tarihin dönem dışında olup olmadığını kontrol et
-    const isOutOfTermRange = (startDate, endDate) => {
+    const isOutOfTermRange = (startDate: string, endDate: string) => {
         const termDates = getSelectedTermDates();
         if (!termDates.start || !termDates.end) return false;
         
@@ -65,7 +69,7 @@ const EarlyEvaluation = () => {
     });
 
     // Selection is keyed by internship id so two internships of one student stay independent.
-    const handleSelectStudent = (internshipId) => {
+    const handleSelectStudent = (internshipId: number) => {
         setSelectedStudents(prev => {
             if (prev.includes(internshipId)) {
                 return prev.filter(id => id !== internshipId);
@@ -90,7 +94,7 @@ const EarlyEvaluation = () => {
         }
         
         // Initialize evaluation data for selected students
-        const initialData = {};
+        const initialData: Evaluation = {};
         selectedStudents.forEach(id => {
             initialData[id] = {
                 grade: '',
@@ -101,7 +105,7 @@ const EarlyEvaluation = () => {
         setShowEvaluationModal(true);
     };
 
-    const handleEvaluationChange = (studentId, field, value) => {
+    const handleEvaluationChange = (studentId: number, field: 'grade' | 'reason', value: string) => {
         setEvaluationData(prev => ({
             ...prev,
             [studentId]: {
@@ -126,10 +130,12 @@ const EarlyEvaluation = () => {
             setLoading(true);
             setError('');
             const user = authService.getCurrentUser();
+            if (!user?.department) throw new Error(t('noDepartment'));
 
             // Prepare bulk grade data keyed by internship id (selectedStudents holds internship ids).
             const grades = selectedStudents.map(internshipId => {
                 const student = students.find(s => s.currentInternship.id === internshipId);
+                if (!student) throw new Error(t('selectStudent'));
                 return {
                     internshipId,
                     studentId: student.studentNumber,
@@ -194,21 +200,8 @@ const EarlyEvaluation = () => {
             }, 3000);
         } catch (error) {
             console.error('Error creating report:', error);
-            
-            // Handle blob error responses
-            if (error.response && error.response.data instanceof Blob) {
-                try {
-                    const text = await error.response.data.text();
-                    const errorData = JSON.parse(text);
-                    setError(errorData.error || t('evaluationFailed'));
-                } catch (parseError) {
-                    setError(t('evaluationFailed'));
-                }
-            } else if (error.response && error.response.data && error.response.data.error) {
-                setError(error.response.data.error);
-            } else {
-                setError(t('evaluationFailed'));
-            }
+
+            setError(await reportError(error, t('evaluationFailed')));
         } finally {
             setLoading(false);
         }
@@ -342,12 +335,12 @@ const EarlyEvaluation = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
                         ) : filteredStudents.length === 0 ? (
                             <tr>
-                                <td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
