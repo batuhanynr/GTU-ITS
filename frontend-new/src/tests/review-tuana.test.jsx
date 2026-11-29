@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import ChairGrade from '../pages/Chair/GradeInternship';
-import MemberGrade from '../pages/Member/GradeInternship';
-import ChairEarly from '../pages/Chair/EarlyEvaluation';
-import MemberEarly from '../pages/Member/EarlyEvaluation';
-import ChairList from '../pages/Chair/StudentList';
-import MemberList from '../pages/Member/StudentList';
+import ChairGrade from '../pages/shared/GradeInternship';
+import MemberGrade from '../pages/shared/GradeInternship';
+import ChairEarly from '../pages/shared/EarlyEvaluation';
+import MemberEarly from '../pages/shared/EarlyEvaluation';
+import ChairList from '../pages/shared/StudentList';
+import MemberList from '../pages/shared/StudentList';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { put: vi.fn(), delete: vi.fn(),  get: vi.fn(), post: vi.fn() } }));
 vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 }, role: { name: 'Commission Chair' } }), getToken: () => 'review-token' } }));

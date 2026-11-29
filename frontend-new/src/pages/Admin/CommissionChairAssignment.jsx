@@ -1,3 +1,4 @@
+import { useToast } from '../../hooks/useToast';
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import './CommissionChairAssignment.css';
@@ -18,14 +19,8 @@ const CommissionChairAssignment = () => {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [showWarning, setShowWarning] = useState(false);
-    const [toast, setToast] = useState({ show: false, message: '', type: '' });
+    const { toast, showToast, dismissToast } = useToast();
     const [confirmDialog, setConfirmDialog] = useState({ show: false, message: '', onConfirm: null });
-
-    // Toast notification helper
-    const showToast = (message, type = 'info') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 4000);
-    };
 
     const showConfirm = (message, onConfirm) => {
         setConfirmDialog({ show: true, message, onConfirm });
@@ -316,7 +311,7 @@ const CommissionChairAssignment = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={() => setToast({ show: false, message: '', type: '' })}>
+                    <button className="toast-close" onClick={dismissToast}>
                         <i className="fa-solid fa-times"></i>
                     </button>
                 </div>

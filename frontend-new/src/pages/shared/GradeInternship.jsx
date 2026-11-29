@@ -1,3 +1,5 @@
+import { gradeBaseline, saveGrades } from '../../hooks/useBulkGradeSave';
+import { useToast } from '../../hooks/useToast';
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import authService from '../../services/authService';
@@ -15,19 +17,13 @@ const GradeInternship = () => {
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [toast, setToast] = useState({ show: false, message: '', type: '' });
+    const { toast, showToast, dismissToast } = useToast();
     // Tracks unsaved grade/note edits so we can warn before they are discarded.
     const [isDirty, setIsDirty] = useState(false);
     // Internship ids the user actually edited, so only those are submitted (not unchanged rows).
     const [editedIds, setEditedIds] = useState(() => new Set());
     // True while a save is in flight, to block double submits and term/filter changes.
     const [saving, setSaving] = useState(false);
-
-    // Toast notification helper
-    const showToast = (message, type = 'info') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 4000);
-    };
 
     // Fetch terms from backend
     useEffect(() => {
@@ -162,8 +158,7 @@ const GradeInternship = () => {
                         internshipOrder: student.currentInternship.internshipOrder,
                         grade,
                         // Optimistic lock: the grade and comment the user started from; reject if changed since.
-                        expectedGrade: student.currentInternship.grade ?? null,
-                        expectedGradeComment: student.currentInternship.gradeComment ?? null
+                        ...gradeBaseline(student.currentInternship)
                     };
 
                     // Only add gradeComment if it has content
@@ -185,10 +180,7 @@ const GradeInternship = () => {
             console.log('Submitting grades:', gradesToSubmit);
 
             // Submit bulk grades
-            const response = await api.post(
-                '/grade-internships-bulk',
-                { grades: gradesToSubmit }
-            );
+            const response = await saveGrades(gradesToSubmit);
 
             console.log('Grade submission response:', response.data);
 
@@ -488,7 +480,7 @@ const GradeInternship = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={() => setToast({ show: false, message: '', type: '' })}>
+                    <button className="toast-close" onClick={dismissToast}>
                         <i className="fa-solid fa-times"></i>
                     </button>
                 </div>

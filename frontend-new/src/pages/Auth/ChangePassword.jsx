@@ -1,3 +1,4 @@
+import { useToast } from '../../hooks/useToast';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -15,13 +16,7 @@ const ChangePassword = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const userEmail = authService.getCurrentUser().email;
-    const [toast, setToast] = useState({ show: false, message: '', type: '' });
-
-    // Toast notification helper
-    const showToast = (message, type = 'info') => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast({ show: false, message: '', type: '' }), 4000);
-    };
+    const { toast, showToast, dismissToast } = useToast();
 
     const handleChange = (e) => {
         setFormData({
@@ -156,7 +151,7 @@ const ChangePassword = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={() => setToast({ show: false, message: '', type: '' })}>
+                    <button className="toast-close" onClick={dismissToast}>
                         <i className="fa-solid fa-times"></i>
                     </button>
                 </div>
