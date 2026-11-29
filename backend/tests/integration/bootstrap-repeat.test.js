@@ -13,7 +13,7 @@ test('repeating production bootstrap preserves an existing administrator and pas
         await prisma.user.deleteMany({ where: { email } });
         if (!existed) await prisma.department.delete({ where: { name: departmentName } });
     });
-    const run = password => spawnSync(process.execPath, ['scripts/bootstrap-production.js'], {
+    const run = password => spawnSync(process.execPath, ['--import', 'tsx', 'scripts/bootstrap-production.js'], {
         cwd: new URL('../../', import.meta.url), encoding: 'utf8',
         env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL, BOOTSTRAP_ADMIN_EMAIL: email, BOOTSTRAP_ADMIN_PASSWORD: password }
     });
