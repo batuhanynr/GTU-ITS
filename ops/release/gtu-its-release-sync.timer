@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for an approved GTU ITS release at 02:00 Istanbul time
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Europe/Istanbul
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

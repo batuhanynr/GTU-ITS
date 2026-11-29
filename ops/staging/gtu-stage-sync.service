@@ -1,5 +1,5 @@
 [Unit]
-Description=Deploy a passing GTU ITS main commit to staging
+Description=Deploy a passing GTU ITS release candidate
 Requires=docker.service
 After=docker.service
 
