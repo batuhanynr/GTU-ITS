@@ -1,4 +1,5 @@
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import {
   parsePdf,
@@ -32,7 +33,7 @@ const upload = multer({
 // Authenticate before accepting document uploads.
 router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(parsePdf));
 
-function readUploadData(req, res, next) {
+function readUploadData(req: Request, res: Response, next: NextFunction) {
   if (req.body.data !== undefined) {
     try { req.body = JSON.parse(req.body.data); }
     catch { return res.status(400).json({ error: 'Geçersiz kayıt bilgisi.' }); }
