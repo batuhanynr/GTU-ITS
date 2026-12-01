@@ -12,6 +12,7 @@ import {
 } from '../controllers/internshipController.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
 import { asyncHandler } from '../shared/asyncHandler.js';
+import { previewTranscriptEligibility } from '../controllers/transcriptController.js';
 
 const router = express.Router();
 
@@ -33,10 +34,21 @@ const upload = multer({
 // Authenticate before accepting document uploads.
 router.post('/internship/parse-pdf', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(parsePdf));
 
+router.post('/internship/transcript/eligibility', authenticateToken, requireRole(['General Admin', 'Commission Chair', 'Commission Member']), upload.single('file'), asyncHandler(previewTranscriptEligibility));
+
 function readUploadData(req: Request, res: Response, next: NextFunction) {
-  if (req.body.data !== undefined) {
+  if (req.body?.data !== undefined) {
     try { req.body = JSON.parse(req.body.data); }
     catch { return res.status(400).json({ error: 'Geçersiz kayıt bilgisi.' }); }
+  }
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    return res.status(400).json({ error: 'Geçersiz kayıt bilgisi.' });
+  }
+
+  const files = Array.isArray(req.files) ? undefined : req.files;
+  req.file = files?.file?.[0];
+  if (req.file && !files?.transcript?.length) {
+    return res.status(400).json({ error: 'Staj fişiyle birlikte transkript PDF’sini yükleyin.' });
   }
   next();
 }
@@ -44,7 +56,7 @@ function readUploadData(req: Request, res: Response, next: NextFunction) {
 router.get('/internship/:id/document', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(getOriginalDocument));
 
 // Create internship from parsed data (requires authentication)
-router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.single('file'), readUploadData, asyncHandler(createInternship));
+router.post('/internship/create', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), upload.fields([{ name: 'file', maxCount: 1 }, { name: 'transcript', maxCount: 1 }]), readUploadData, asyncHandler(createInternship));
 
 // Get internships with filters
 router.get('/internships', authenticateToken, asyncHandler(getInternships));

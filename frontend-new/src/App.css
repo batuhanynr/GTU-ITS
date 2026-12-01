@@ -67,3 +67,44 @@ body {
         padding: 8px 15px;
     }
 }
+
+/* Give dashboard content the full width on narrow screens. */
+@media (max-width: 42rem) {
+    .dashboard-body {
+        height: 100dvh;
+    }
+
+    .dashboard-body .dashboard-container {
+        flex-direction: column;
+    }
+
+    .dashboard-container > .sidebar {
+        flex: 0 0 auto;
+        overflow-x: auto;
+    }
+
+    .dashboard-container .sidebar-header {
+        display: none;
+    }
+
+    .dashboard-container .sidebar-nav ul {
+        display: flex;
+        padding: 0;
+    }
+
+    .dashboard-container .sidebar-nav li {
+        flex: 0 0 auto;
+    }
+
+    .dashboard-container .sidebar-nav a {
+        white-space: nowrap;
+    }
+
+    .dashboard-container > .main-content {
+        min-height: 0;
+    }
+
+    .dashboard-container .content-area {
+        padding: 12px;
+    }
+}

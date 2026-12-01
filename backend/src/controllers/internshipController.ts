@@ -4,6 +4,8 @@ import { createRequire } from 'module';
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageOrientation, TableLayoutType } from 'docx';
 import { calendarDate } from '../utils/calendarDate.js';
 import { departmentAccess } from '../utils/departmentAccess.js';
+import { checkInternshipEligibility } from '../utils/eligibility.js';
+import { parseTranscriptPdf } from '../utils/transcript.js';
 import prisma from '../config/prisma.js';
 import { isValidInternshipOrder } from '../shared/constants.js';
 import { BadRequestError, NotFoundError, ConflictError } from '../shared/errors.js';
@@ -56,6 +58,26 @@ export async function createInternship(req: Request, res: Response) {
 
   if (!isValidInternshipOrder(internshipType)) {
     throw new BadRequestError('internshipType must be STAJ1 or STAJ2');
+  }
+
+  const transcriptFile = Array.isArray(req.files) ? undefined : req.files?.transcript?.[0];
+  if (transcriptFile) {
+    let transcript;
+    try {
+      transcript = await parseTranscriptPdf(transcriptFile.buffer);
+    } catch {
+      return res.status(422).json({ error: 'Transkript okunamadı. GTÜ OBS üzerinden indirilen PDF’yi yükleyin.' });
+    }
+    if (!transcript.studentId || transcript.studentId !== studentId) {
+      return res.status(422).json({ error: 'Transkript, staj kaydındaki öğrenci numarasıyla eşleşmiyor.' });
+    }
+    const eligibility = checkInternshipEligibility(transcript, internshipType);
+    if (eligibility.status === 'NOT_ELIGIBLE') {
+      return res.status(422).json({ error: 'Öğrenci, transkriptteki AKTS veya İSG koşulunu karşılamıyor.' });
+    }
+    if (eligibility.status === 'MANUAL_REVIEW' && req.body.transcriptReviewed !== true) {
+      return res.status(422).json({ error: 'Transkriptteki AKTS ve İSG bilgilerini manuel olarak doğrulayın.' });
+    }
   }
 
   // If STAJ2, require any passed STAJ1 (findFirst, since a student may have retaken STAJ1).
