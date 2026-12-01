@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 import prisma from './config/prisma.js';
 
@@ -19,8 +20,20 @@ dotenv.config();
 // Create express app
 const app = express();
 
-// Middleware
-app.use(cors()); 
+// Security headers. CSP is left off because this process serves a JSON API, not the
+// SPA (Nginx serves and sets a page CSP for the built app); CORP is cross-origin so the
+// separately-hosted frontend can read API responses.
+app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
+
+// Restrict browser origins to the configured client(s). With no CLIENT_URL set
+// (local dev, tests, e2e) CORS stays permissive so nothing is blocked.
+const allowedOrigins = (process.env.CLIENT_URL || '')
+    .split(',').map(origin => origin.trim()).filter(Boolean);
+app.use(cors(allowedOrigins.length ? { origin: allowedOrigins, credentials: true } : {}));
+
 app.use(express.json());
 
 // Make prisma available to all routes via req.app.locals
