@@ -1,5 +1,5 @@
 /* Form Container Card */
-.form-container-card {
+.internship-upload .form-container-card {
     background-color: #fff;
     padding: 18px;
     border-radius: 6px;
@@ -7,7 +7,7 @@
     margin-bottom: 15px;
 }
 
-.form-container-card h3 {
+.internship-upload .form-container-card h3 {
     margin-top: 0;
     margin-bottom: 15px;
     border-bottom: 2px solid #f0f0f0;
@@ -16,13 +16,45 @@
     color: #333;
 }
 
+.internship-upload .upload-error,
+.internship-upload .upload-note,
+.internship-upload .upload-progress {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.internship-upload .upload-error {
+    border: 1px solid #f0c0bd;
+    background: #fff1f0;
+    color: #912c25;
+    white-space: pre-line;
+}
+
+.internship-upload .upload-note {
+    border: 1px solid #cde1f7;
+    background: #eaf4ff;
+    color: #235179;
+}
+
+.internship-upload .upload-progress {
+    background: #f0f5fa;
+    text-align: center;
+}
+
+.internship-upload .upload-file-field {
+    flex: 0 1 72%;
+    min-width: 0;
+}
+
 /* Formatted Form Styles */
-.formatted-form {
+.internship-upload .formatted-form {
     display: flex;
     flex-direction: column;
 }
 
-.formatted-form .form-group {
+.internship-upload .formatted-form .form-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -30,7 +62,7 @@
     margin-bottom: 15px;
 }
 
-.formatted-form .form-group label {
+.internship-upload .formatted-form .form-group label {
     flex-basis: 25%;
     font-size: 0.88em;
     font-weight: 600;
@@ -38,12 +70,12 @@
     margin: 0;
 }
 
-.formatted-form .form-group select,
-.formatted-form .form-group input[type="file"] {
+.internship-upload .formatted-form .form-group select,
+.internship-upload .formatted-form .form-group input[type="file"] {
     flex-basis: 72%;
 }
 
-.formatted-form .form-group select {
+.internship-upload .formatted-form .form-group select {
     padding: 8px 10px;
     font-size: 0.88em;
     border: 1px solid #ced4da;
@@ -53,25 +85,25 @@
     color: #495057;
 }
 
-.formatted-form .form-group select:focus {
+.internship-upload .formatted-form .form-group select:focus {
     border-color: #007bff;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
 /* Input Group with Button */
-.input-group-with-button {
+.internship-upload .input-group-with-button {
     flex-basis: 72%;
     display: flex;
     gap: 10px;
 }
 
-.input-group-with-button select {
+.internship-upload .input-group-with-button select {
     flex-grow: 1;
 }
 
 /* Dönem Ekle Butonu */
-.btn-add-term {
+.internship-upload .btn-add-term {
     font-family: 'Poppins', sans-serif;
     background-color: #28a745;
     color: white;
@@ -85,12 +117,12 @@
     white-space: nowrap;
 }
 
-.btn-add-term:hover {
+.internship-upload .btn-add-term:hover {
     background-color: #218838;
 }
 
 /* Custom File Input */
-.custom-file-input {
+.internship-upload .custom-file-input {
     font-family: 'Poppins', sans-serif;
     font-size: 0.85em;
     color: #495057;
@@ -101,7 +133,7 @@
     box-sizing: border-box;
 }
 
-.custom-file-input::file-selector-button {
+.internship-upload .custom-file-input::file-selector-button {
     font-family: 'Poppins', sans-serif;
     background-color: #007bff;
     color: white;
@@ -114,12 +146,12 @@
     font-size: 0.8em;
 }
 
-.custom-file-input::file-selector-button:hover {
+.internship-upload .custom-file-input::file-selector-button:hover {
     background-color: #0056b3;
 }
 
 /* Uploaded Files List */
-.uploaded-files-list {
+.internship-upload .uploaded-files-list {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -130,7 +162,7 @@
     border: 1px solid #e9ecef;
 }
 
-.file-badge {
+.internship-upload .file-badge {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -142,12 +174,12 @@
     font-weight: 500;
 }
 
-.file-badge i {
+.internship-upload .file-badge i {
     font-size: 0.9em;
 }
 
 /* Submit Button */
-.btn-submit {
+.internship-upload .btn-submit {
     margin-top: 12px;
     width: 100%;
     padding: 10px;
@@ -161,56 +193,58 @@
     transition: background-color 0.3s;
 }
 
-.btn-submit:hover:not(:disabled) {
+.internship-upload .btn-submit:hover:not(:disabled) {
     background-color: #0056b3;
 }
 
-.btn-submit:disabled {
+.internship-upload .btn-submit:disabled {
     background-color: #ccc;
     cursor: not-allowed;
 }
 
-.btn-submit i {
+.internship-upload .btn-submit i {
     margin-right: 8px;
 }
 
 /* Validation Container */
-.validation-container {
+.internship-upload .validation-container {
     background-color: #fff;
     padding: 18px;
     border-radius: 6px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
 
-.validation-header {
+.internship-upload .validation-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 12px;
     border-bottom: 2px solid #f0f0f0;
     padding-bottom: 10px;
     margin-bottom: 8px;
 }
 
-.validation-header h3 {
+.internship-upload .validation-header h3 {
     margin: 0;
     font-size: 1.15em;
     color: #333;
 }
 
-.validation-subtitle {
-    margin: 4px 0 12px 0;
+.internship-upload .validation-subtitle {
+    margin: 4px 0 12px;
+    overflow-wrap: anywhere;
     font-size: 0.85em;
     color: #666;
 }
 
-.header-right {
+.internship-upload .header-right {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 10px;
 }
 
-.student-counter {
+.internship-upload .student-counter {
     background-color: #007bff;
     color: white;
     padding: 6px 12px;
@@ -220,49 +254,158 @@
     display: inline-block;
 }
 
-.close-validation-btn {
+.internship-upload .close-validation-btn {
     background: none;
     border: none;
     color: #666;
     cursor: pointer;
     font-size: 1.3em;
     padding: 0;
-    width: 26px;
-    height: 26px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.close-validation-btn:hover {
+.internship-upload .close-validation-btn:hover {
     color: #dc3545;
     transform: scale(1.2);
 }
 
-/* Three Column Layout */
-.three-column-layout {
+.internship-upload .review-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: 14px;
+    margin: 14px 0 18px;
 }
 
-@media (max-width: 1200px) {
-    .three-column-layout {
-        grid-template-columns: 1fr;
+.internship-upload .review-grid > * {
+    min-width: 0;
+}
+
+.internship-upload .transcript-card {
+    border-color: #cde1f7;
+    background: #f5f9ff;
+}
+
+.internship-upload .transcript-filename {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.internship-upload .transcript-mismatch {
+    color: #912c25;
+    font-size: 0.85rem;
+}
+
+.internship-upload .transcript-checks {
+    display: grid;
+    gap: 0;
+    margin: 12px 0;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.internship-upload .transcript-checks > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid #dce8f5;
+}
+
+.internship-upload .transcript-checks dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.internship-upload .check-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #fff0c7;
+    color: #614500;
+    font-weight: 600;
+}
+
+.internship-upload .check-badge[data-status="PASS"] {
+    background: #dcf2e3;
+    color: #1a5832;
+}
+
+.internship-upload .check-badge[data-status="FAIL"] {
+    background: #fde2df;
+    color: #8a2520;
+}
+
+.internship-upload .upload-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.internship-upload .formatted-form .input-group-with-button,
+.internship-upload .formatted-form .input-group-with-button select {
+    min-width: 0;
+}
+
+.internship-upload .file-badge {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.internship-upload .checkbox-group input[type="checkbox"] {
+    flex-shrink: 0;
+}
+
+@media (max-width: 42rem) {
+    .internship-upload .formatted-form .form-group {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .internship-upload .input-group-with-button {
+        flex-wrap: wrap;
+    }
+
+    .internship-upload .form-buttons .upload-button-group {
+        width: 100%;
+    }
+
+    .internship-upload .form-buttons .upload-button-group button {
+        flex: 1 1 auto;
+    }
+
+    .internship-upload .validation-container,
+    .internship-upload .form-container-card {
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .internship-upload .toast-notification,
+    .internship-upload .confirm-dialog {
+        animation: none;
     }
 }
 
 /* Info Card */
-.info-card {
+.internship-upload .info-card {
     background-color: #f8f9fa;
     padding: 15px;
     border-radius: 6px;
     border: 1px solid #e9ecef;
 }
 
-.card-title {
+.internship-upload .card-title {
     margin-top: 0;
     margin-bottom: 12px;
     font-size: 1em;
@@ -272,11 +415,11 @@
 }
 
 /* Compact Form Group */
-.compact-form-group {
+.internship-upload .compact-form-group {
     margin-bottom: 12px;
 }
 
-.compact-form-group label {
+.internship-upload .compact-form-group label {
     display: block;
     font-size: 0.8em;
     font-weight: 600;
@@ -284,8 +427,8 @@
     margin-bottom: 4px;
 }
 
-.compact-form-group input,
-.compact-form-group select {
+.internship-upload .compact-form-group input,
+.internship-upload .compact-form-group select {
     width: 100%;
     padding: 7px 9px;
     font-size: 0.85em;
@@ -296,28 +439,21 @@
     color: #495057;
 }
 
-.compact-form-group input:focus,
-.compact-form-group select:focus {
+.internship-upload .compact-form-group input:focus,
+.internship-upload .compact-form-group select:focus {
     border-color: #007bff;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
-/* Disabled Input (Gri Arkaplan) */
-.disabled-input {
-    background-color: #e9ecef !important;
-    color: #6c757d !important;
-    cursor: not-allowed;
-}
-
 /* Checkbox Group */
-.checkbox-group {
+.internship-upload .checkbox-group {
     display: flex;
     align-items: center;
     margin-top: 8px;
 }
 
-.checkbox-group input[type="checkbox"] {
+.internship-upload .checkbox-group input[type="checkbox"] {
     width: 16px;
     height: 16px;
     margin: 0;
@@ -325,7 +461,7 @@
     cursor: pointer;
 }
 
-.checkbox-group label {
+.internship-upload .checkbox-group label {
     font-size: 0.85em;
     font-weight: 600;
     color: #444;
@@ -333,106 +469,66 @@
     cursor: pointer;
 }
 
-/* Grade Badge */
-.grade-badge {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 5px;
-    font-weight: 700;
-    font-size: 0.95em;
-    color: white;
-}
-
-.grade-s {
-    background-color: #28a745;
-}
-
-.grade-u {
-    background-color: #dc3545;
-}
-
-/* No Previous Internship Message */
-.no-previous-internship {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 30px 20px;
-    text-align: center;
-    color: #6c757d;
-}
-
-.no-previous-internship i {
-    font-size: 2.5em;
-    margin-bottom: 15px;
-    color: #adb5bd;
-}
-
-.no-previous-internship p {
-    margin: 0;
-    font-size: 0.95em;
-    font-style: italic;
-}
-
 /* Form Buttons */
-.form-buttons {
+.internship-upload .form-buttons {
     display: flex;
     gap: 10px;
-    justify-content: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
     padding-top: 15px;
     border-top: 1px solid #e9ecef;
 }
 
-.form-buttons .btn-submit {
+.internship-upload .form-buttons .btn-submit {
     width: auto;
     margin-top: 0;
     padding: 10px 16px;
 }
 
 /* Button Variants */
-.btn-primary {
+.internship-upload .btn-primary {
     background-color: #007bff;
 }
 
-.btn-primary:hover {
+.internship-upload .btn-primary:hover {
     background-color: #0056b3;
 }
 
-.btn-success {
+.internship-upload .btn-success {
     background-color: #28a745;
 }
 
-.btn-success:hover {
+.internship-upload .btn-success:hover {
     background-color: #218838;
 }
 
-.btn-secondary {
+.internship-upload .btn-secondary {
     background-color: #6c757d;
 }
 
-.btn-secondary:hover {
+.internship-upload .btn-secondary:hover {
     background-color: #5a6268;
 }
 
-.btn-warning {
+.internship-upload .btn-warning {
     background-color: #ffc107;
     color: #212529;
 }
 
-.btn-warning:hover {
+.internship-upload .btn-warning:hover {
     background-color: #e0a800;
 }
 
-.btn-danger {
+.internship-upload .btn-danger {
     background-color: #dc3545;
 }
 
-.btn-danger:hover {
+.internship-upload .btn-danger:hover {
     background-color: #c82333;
 }
 
 /* Modal Overlay */
-.modal-overlay {
+.internship-upload .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -446,7 +542,7 @@
 }
 
 /* Modal Content */
-.modal-content {
+.internship-upload .modal-content {
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -454,10 +550,11 @@
     max-width: 500px;
     max-height: 90vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 /* Modal Header */
-.modal-header {
+.internship-upload .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -465,13 +562,13 @@
     border-bottom: 1px solid #e9ecef;
 }
 
-.modal-header h3 {
+.internship-upload .modal-header h3 {
     margin: 0;
     font-size: 1.15em;
     color: #333;
 }
 
-.modal-close {
+.internship-upload .modal-close {
     background: none;
     border: none;
     font-size: 1.5em;
@@ -484,24 +581,24 @@
     align-items: center;
     justify-content: center;
     border-radius: 4px;
-    transition: all 0.2s;
+    transition: color 0.2s, background-color 0.2s;
 }
 
-.modal-close:hover {
+.internship-upload .modal-close:hover {
     background-color: #f8f9fa;
     color: #dc3545;
 }
 
 /* Modal Body */
-.modal-body {
+.internship-upload .modal-body {
     padding: 18px;
 }
 
-.modal-form-group {
+.internship-upload .modal-form-group {
     margin-bottom: 15px;
 }
 
-.modal-form-group label {
+.internship-upload .modal-form-group label {
     display: block;
     font-size: 0.88em;
     font-weight: 600;
@@ -509,7 +606,7 @@
     margin-bottom: 6px;
 }
 
-.modal-form-group input {
+.internship-upload .modal-form-group input {
     width: 100%;
     padding: 8px 10px;
     font-size: 0.88em;
@@ -520,14 +617,14 @@
     color: #495057;
 }
 
-.modal-form-group input:focus {
+.internship-upload .modal-form-group input:focus {
     border-color: #007bff;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
 /* Modal Footer */
-.modal-footer {
+.internship-upload .modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -535,47 +632,47 @@
     border-top: 1px solid #e9ecef;
 }
 
-.btn-modal-cancel,
-.btn-modal-confirm {
+.internship-upload .btn-modal-cancel,
+.internship-upload .btn-modal-confirm {
     padding: 8px 16px;
     font-size: 0.88em;
     font-weight: 600;
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color 0.3s;
     font-family: 'Poppins', sans-serif;
 }
 
-.btn-modal-cancel {
+.internship-upload .btn-modal-cancel {
     background-color: #6c757d;
     color: white;
 }
 
-.btn-modal-cancel:hover {
+.internship-upload .btn-modal-cancel:hover {
     background-color: #5a6268;
 }
 
-.btn-modal-confirm {
+.internship-upload .btn-modal-confirm {
     background-color: #28a745;
     color: white;
 }
 
-.btn-modal-confirm:hover {
+.internship-upload .btn-modal-confirm:hover {
     background-color: #218838;
 }
 
-.btn-modal-confirm i {
+.internship-upload .btn-modal-confirm i {
     margin-right: 6px;
 }
 
 /* Toast Notifications */
-.toast-notification {
+.internship-upload .toast-notification {
     position: fixed;
     top: 20px;
     right: 20px;
-    min-width: 300px;
-    max-width: 500px;
+    width: min(500px, calc(100vw - 40px));
+    box-sizing: border-box;
     background-color: white;
     border-radius: 6px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -584,10 +681,10 @@
     justify-content: space-between;
     padding: 12px 16px;
     z-index: 10000;
-    animation: slideInRight 0.3s ease-out;
+    animation: internship-upload-slide-in 0.3s ease-out;
 }
 
-@keyframes slideInRight {
+@keyframes internship-upload-slide-in {
     from {
         transform: translateX(400px);
         opacity: 0;
@@ -598,55 +695,55 @@
     }
 }
 
-.toast-content {
+.internship-upload .toast-content {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.toast-content i {
+.internship-upload .toast-content i {
     font-size: 1.2em;
 }
 
-.toast-success {
+.internship-upload .toast-success {
     border-left: 4px solid #28a745;
 }
 
-.toast-success .toast-content i {
+.internship-upload .toast-success .toast-content i {
     color: #28a745;
 }
 
-.toast-error {
+.internship-upload .toast-error {
     border-left: 4px solid #dc3545;
 }
 
-.toast-error .toast-content i {
+.internship-upload .toast-error .toast-content i {
     color: #dc3545;
 }
 
-.toast-warning {
+.internship-upload .toast-warning {
     border-left: 4px solid #ffc107;
 }
 
-.toast-warning .toast-content i {
+.internship-upload .toast-warning .toast-content i {
     color: #ffc107;
 }
 
-.toast-info {
+.internship-upload .toast-info {
     border-left: 4px solid #007bff;
 }
 
-.toast-info .toast-content i {
+.internship-upload .toast-info .toast-content i {
     color: #007bff;
 }
 
-.toast-content span {
+.internship-upload .toast-content span {
     font-size: 0.9em;
     color: #333;
     font-weight: 500;
 }
 
-.toast-close {
+.internship-upload .toast-close {
     background: none;
     border: none;
     color: #999;
@@ -658,21 +755,21 @@
     transition: color 0.2s;
 }
 
-.toast-close:hover {
+.internship-upload .toast-close:hover {
     color: #333;
 }
 
 /* Confirm Dialog */
-.confirm-dialog {
+.internship-upload .confirm-dialog {
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     width: 90%;
     max-width: 450px;
-    animation: scaleIn 0.2s ease-out;
+    animation: internship-upload-scale-in 0.2s ease-out;
 }
 
-@keyframes scaleIn {
+@keyframes internship-upload-scale-in {
     from {
         transform: scale(0.9);
         opacity: 0;
@@ -683,7 +780,7 @@
     }
 }
 
-.confirm-header {
+.internship-upload .confirm-header {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -691,29 +788,29 @@
     border-bottom: 1px solid #e9ecef;
 }
 
-.confirm-header i {
+.internship-upload .confirm-header i {
     font-size: 1.5em;
     color: #ffc107;
 }
 
-.confirm-header h3 {
+.internship-upload .confirm-header h3 {
     margin: 0;
     font-size: 1.15em;
     color: #333;
 }
 
-.confirm-body {
+.internship-upload .confirm-body {
     padding: 20px;
 }
 
-.confirm-body p {
+.internship-upload .confirm-body p {
     margin: 0;
     font-size: 0.95em;
     color: #555;
     line-height: 1.5;
 }
 
-.confirm-footer {
+.internship-upload .confirm-footer {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
@@ -723,10 +820,22 @@
     border-radius: 0 0 8px 8px;
 }
 
-.btn-confirm-danger {
+.internship-upload .btn-confirm-danger {
     background-color: #dc3545;
 }
 
-.btn-confirm-danger:hover {
+.internship-upload .btn-confirm-danger:hover {
     background-color: #c82333;
+}
+
+.internship-upload :is(button, input, select):focus-visible {
+    outline: 2px solid #1b5fc5;
+    outline-offset: 2px;
+}
+
+.internship-upload .compact-form-group [role="alert"] {
+    display: block;
+    margin-top: 4px;
+    color: #912c25;
+    font-size: 0.85rem;
 }

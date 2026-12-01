@@ -4,6 +4,10 @@ import MemberUpload from '../pages/shared/UploadInternshipPDF';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 } }), getToken: () => 'test-token' } }));
+const eligible = {
+    status: 'ELIGIBLE', threshold: 70,
+    checks: { ects: { completed: 90, status: 'PASS' }, ohs: [{ level: 'I', grade: 'BB', status: 'PASS' }] }
+};
 const saved = () => api.post.mock.calls.filter(([url]) => url.endsWith('/create')).map(([, form]) => JSON.parse(form.get('data')).studentId);
 async function upload(Component, failSecond = false) {
     let parsed = 0;
@@ -15,6 +19,10 @@ async function upload(Component, failSecond = false) {
                 internshipType: 'STAJ1', startDate: '01.07.2026', endDate: '01.08.2026', duration: 20,
                 companyName: 'Company', contactName: '', contactPosition: '' } } };
         }
+        if (url.endsWith('/transcript/eligibility')) {
+            const studentId = form.get('file').name.split('.')[0];
+            return { data: { studentId, eligibility: { STAJ1: eligible } } };
+        }
         if (failSecond && JSON.parse(form.get('data')).studentId === '2') throw new Error('Save failed');
         return { data: { success: true } };
     });
@@ -24,6 +32,14 @@ async function upload(Component, failSecond = false) {
         new File(['%PDF'], 'one.pdf', { type: 'application/pdf' }), new File(['%PDF'], 'two.pdf', { type: 'application/pdf' })
     ] } });
     await screen.findByDisplayValue('Student 1');
+    for (const id of ['1', '2']) {
+        fireEvent.change(screen.getByLabelText('Öğrencinin transkript PDF’si'), {
+            target: { files: [new File(['%PDF'], `${id}.pdf`, { type: 'application/pdf' })] }
+        });
+        await screen.findByText(`${id}.pdf`);
+        if (id === '1') fireEvent.click(screen.getByText('İleri'));
+    }
+    fireEvent.click(screen.getByText('Geri'));
 }
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe.each([['chair', ChairUpload], ['member', MemberUpload]])('%s upload', (_, Component) => {
@@ -59,6 +75,6 @@ test('keeps each student’s edits and PDF when switching records', async () => 
     await screen.findByText('Adım 1: Staj Belgelerini Yükle');
     const records = api.post.mock.calls.filter(([url]) => url.endsWith('/create'));
     expect(records.map(([, form]) => [
-        JSON.parse(form.get('data')).companyName, form.get('file').name
-    ])).toEqual([['First company', 'one.pdf'], ['Second company', 'two.pdf']]);
+        JSON.parse(form.get('data')).companyName, form.get('file').name, form.get('transcript').name
+    ])).toEqual([['First company', 'one.pdf', '1.pdf'], ['Second company', 'two.pdf', '2.pdf']]);
 });

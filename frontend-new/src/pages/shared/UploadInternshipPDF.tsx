@@ -32,9 +32,27 @@ interface ParsedInternship {
     companyEmail?: string;
 }
 
+type CheckStatus = 'PASS' | 'FAIL' | 'REVIEW';
+
+interface TranscriptResult {
+    status: 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'MANUAL_REVIEW';
+    threshold: number;
+    checks: {
+        ects: { completed: number | null; status: CheckStatus };
+        ohs: { level: string; grade: string | null; status: CheckStatus }[];
+    };
+}
+
+interface TranscriptPreview {
+    studentId: string;
+    eligibility: Record<string, TranscriptResult>;
+}
+
 interface ReviewRow {
     fileName: string;
     originalFile: File;
+    transcript?: (TranscriptPreview & { file: File }) | null;
+    transcriptReviewed?: boolean;
     studentInfo: {
         name: string;
         studentNumber: string;
@@ -54,7 +72,6 @@ interface ReviewRow {
         companyPhone: string;
         companyEmail: string;
     };
-    previousInternship: Pick<ReviewRow['internshipInfo'], 'type' | 'startDate' | 'endDate' | 'companyName'> | null;
 }
 
 function errorMessage(error: unknown, fallback: string) {
@@ -68,12 +85,15 @@ function errorMessage(error: unknown, fallback: string) {
     return error instanceof Error ? error.message : fallback;
 }
 
-const withDocument = (data: object, file: File) => {
+const withDocuments = (data: object, student: ReviewRow, transcript: File) => {
     const form = new FormData();
-    form.append('data', JSON.stringify(data));
-    if (file) form.append('file', file);
+    form.append('data', JSON.stringify({ ...data, transcriptReviewed: student.transcriptReviewed === true }));
+    form.append('file', student.originalFile);
+    form.append('transcript', transcript);
     return form;
 };
+
+const checkLabels = { PASS: 'transcriptPass', FAIL: 'transcriptFail', REVIEW: 'transcriptReview' } as const;
 
 const UploadInternshipPDF = () => {
     const { mutateAsync: createTerm } = useMutation({
@@ -84,6 +104,9 @@ const UploadInternshipPDF = () => {
     });
     const { mutateAsync: parsePdf } = useMutation({
         mutationFn: (data: FormData) => api.post<{ success: boolean; data: ParsedInternship }>('/internship/parse-pdf', data),
+    });
+    const { mutateAsync: previewTranscript } = useMutation({
+        mutationFn: (data: FormData) => api.post<TranscriptPreview>('/internship/transcript/eligibility', data),
     });
     const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
     const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
@@ -112,14 +135,13 @@ const UploadInternshipPDF = () => {
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
+        e.target.value = '';
         setLoading(true);
         setError(null);
         const parsedStudents: ReviewRow[] = [];
 
         try {
             for (const file of files) {
-                console.log(`Parsing file: ${file.name}`);
-                
                 const formData = new FormData();
                 formData.append('file', file);
 
@@ -127,8 +149,6 @@ const UploadInternshipPDF = () => {
 
                 if (response.data.success) {
                     const parsed = response.data.data;
-                    console.log('Parsed data:', parsed);
-
                     // Convert parsed data to student format
                     parsedStudents.push({
                         fileName: file.name,
@@ -151,8 +171,7 @@ const UploadInternshipPDF = () => {
                             contactPosition: parsed.contactPosition,
                             companyPhone: parsed.companyPhone || '',
                             companyEmail: parsed.companyEmail || ''
-                        },
-                        previousInternship: null
+                        }
                     });
                 }
             }
@@ -169,6 +188,27 @@ const UploadInternshipPDF = () => {
         } catch (err) {
             console.error('Error parsing PDFs:', err);
             setError(t('parseFailed') + (errorMessage(err, t('connectionFailed'))));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleTranscriptUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        event.target.value = '';
+        const student = `students.${currentStudentIndex}` as const;
+        review.setValue(`${student}.transcript`, null);
+        review.setValue(`${student}.transcriptReviewed`, false);
+        setLoading(true);
+        setError(null);
+        try {
+            const form = new FormData();
+            form.append('file', file);
+            const { data } = await previewTranscript(form);
+            review.setValue(`${student}.transcript`, { ...data, file });
+        } catch (err) {
+            setError(errorMessage(err, t('transcriptUploadFailed')));
         } finally {
             setLoading(false);
         }
@@ -196,6 +236,14 @@ const UploadInternshipPDF = () => {
                 try {
                     const result = uploadStudentSchema.safeParse(student);
                     if (!result.success) throw new Error(result.error.issues[0].message);
+                    const transcript = student.transcript;
+                    if (!transcript) throw new Error(t('transcriptRequired'));
+                    if (transcript.studentId !== student.studentInfo.studentNumber) throw new Error(t('transcriptMismatch'));
+                    const eligibility = transcript.eligibility[student.internshipInfo.type];
+                    if (!eligibility || eligibility.status === 'NOT_ELIGIBLE') throw new Error(t('transcriptIneligible'));
+                    if (eligibility.status === 'MANUAL_REVIEW' && !student.transcriptReviewed) {
+                        throw new Error(t('transcriptVerify'));
+                    }
                     const internshipData = {
                         studentId: student.studentInfo.studentNumber,
                         studentName: student.studentInfo.name,
@@ -213,8 +261,7 @@ const UploadInternshipPDF = () => {
                         isErasmus: student.studentInfo.isErasmus
                     };
 
-                    await createInternship(withDocument(internshipData, student.originalFile)
-                    );
+                    await createInternship(withDocuments(internshipData, student, transcript.file));
 
                     successCount++;
                 } catch (err) {
@@ -320,14 +367,18 @@ const UploadInternshipPDF = () => {
     };
 
     const currentStudent = studentsData[currentStudentIndex];
+    const transcript = currentStudent?.transcript;
+    const transcriptMatches = transcript && transcript.studentId === currentStudent.studentInfo.studentNumber;
+    const eligibility = transcriptMatches ? transcript.eligibility[currentStudent.internshipInfo.type] : undefined;
+    const resetTranscriptReview = () => review.setValue(`students.${currentStudentIndex}.transcriptReviewed`, false);
 
     return (
-        <div>
-            <h2>{t('uploadPdf')}</h2>
+        <section className="internship-upload" aria-labelledby="internship-upload-heading" aria-busy={loading}>
+            <h2 id="internship-upload-heading">{t('uploadPdf')}</h2>
             <p>{t('uploadIntro')}</p>
 
-            {error && <div className="error-message" style={{ marginBottom: '20px', padding: '15px', background: '#fee', border: '1px solid #fcc', borderRadius: '5px', color: '#c00' }}>{error}</div>}
-            {loading && <div style={{ textAlign: 'center', padding: '20px' }}>{t('loading')}</div>}
+            {error && <p className="upload-error" role="alert">{error}</p>}
+            {loading && <p className="upload-progress" role="status">{t('loading')}</p>}
 
             {/* ADIM 1: Dosya Yükleme */}
             {!showValidation && (
@@ -349,13 +400,13 @@ const UploadInternshipPDF = () => {
                                     ))}
                                 </select>
                                 {['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name ?? '') && <button className="btn-add-term" onClick={() => setShowAddTermModal(true)}>
-                                    <i className="fa-solid fa-plus"></i>{t('addTerm')}</button>}
+                                    <i className="fa-solid fa-plus" aria-hidden="true"></i>{t('addTerm')}</button>}
                             </div>
                         </div>
                         
                         <div className="form-group">
                             <label htmlFor="staj-fisi">{t('uploadForms')}</label>
-                            <div style={{ flexBasis: '72%' }}>
+                            <div className="upload-file-field">
                                 <input 
                                     type="file" 
                                     id="staj-fisi" 
@@ -369,7 +420,7 @@ const UploadInternshipPDF = () => {
                                     <div className="uploaded-files-list">
                                         {uploadedFiles.map((fileName, index) => (
                                             <span key={index} className="file-badge">
-                                                <i className="fa-solid fa-file-pdf"></i> {fileName}
+                                                <i className="fa-solid fa-file-pdf" aria-hidden="true"></i> {fileName}
                                             </span>
                                         ))}
                                     </div>
@@ -377,8 +428,7 @@ const UploadInternshipPDF = () => {
                             </div>
                         </div>
 
-                        <div className="info-note" style={{ marginTop: '15px', padding: '12px', background: '#e8f4fd', border: '1px solid #bee5eb', borderRadius: '5px' }}>
-                            <i className="fa-solid fa-info-circle"></i>{t('pdfHint')}</div>
+                        <p className="upload-note">{t('pdfHint')}</p>
                     </div>
                 </div>
             )}
@@ -399,9 +449,10 @@ const UploadInternshipPDF = () => {
                                         resetForm();
                                     });
                                 }}
-                                title={t('cancelAction')}
+                                aria-label={t('cancelAction')}
+                                disabled={loading}
                             >
-                                <i className="fa-solid fa-times"></i>
+                                <i className="fa-solid fa-times" aria-hidden="true"></i>
                             </button>
                             <div className="student-counter">{t('student')}{currentStudentIndex + 1} / {studentsData.length}
                             </div>
@@ -409,37 +460,37 @@ const UploadInternshipPDF = () => {
                     </div>
 
                     {/* Remount the fields when the review moves to a different student. */}
-                    <div className="three-column-layout" key={currentStudentIndex}>
+                    <div className="review-grid" key={currentStudentIndex}>
                         {/* Öğrenci Bilgileri */}
                         <div className="info-card">
                             <h4 className="card-title">{t('studentInfo')}</h4>
                             <div className="compact-form-group">
-                                <label>{t('studentName')}</label>
-                                <input 
+                                <label htmlFor="student-name">{t('studentName')}</label>
+                                <input id="student-name"
                                     type="text" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.name`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.name.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('studentNumber')}</label>
-                                <input 
+                                <label htmlFor="student-number">{t('studentNumber')}</label>
+                                <input id="student-number" inputMode="numeric" autoComplete="off"
                                     type="text" 
-                                    {...review.register(`students.${currentStudentIndex}.studentInfo.studentNumber`)}
+                                    {...review.register(`students.${currentStudentIndex}.studentInfo.studentNumber`, { onChange: resetTranscriptReview })}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.studentNumber.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('phone')}</label>
-                                <input 
+                                <label htmlFor="student-phone">{t('phone')}</label>
+                                <input id="student-phone"
                                     type="tel" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.phone`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.studentInfo?.phone.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('email')}</label>
-                                <input 
+                                <label htmlFor="student-email">{t('email')}</label>
+                                <input id="student-email" spellCheck={false}
                                     type="email" 
                                     {...review.register(`students.${currentStudentIndex}.studentInfo.email`)}
                                 />
@@ -460,25 +511,25 @@ const UploadInternshipPDF = () => {
                         <div className="info-card">
                             <h4 className="card-title">{t('currentInternship')}</h4>
                             <div className="compact-form-group">
-                                <label>{t('internshipType')}</label>
-                                <select 
-                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.type`)}
+                                <label htmlFor="internship-type">{t('internshipType')}</label>
+                                <select id="internship-type"
+                                    {...review.register(`students.${currentStudentIndex}.internshipInfo.type`, { onChange: resetTranscriptReview })}
                                 >
                                     <option value="STAJ1">{t('internshipOne')}</option>
                                     <option value="STAJ2">{t('internshipTwo')}</option>
                                 </select>
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('start')}</label>
-                                <input 
+                                <label htmlFor="internship-start">{t('start')}</label>
+                                <input id="internship-start"
                                     type="date" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.startDate`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('end')}</label>
-                                <input 
+                                <label htmlFor="internship-end">{t('end')}</label>
+                                <input id="internship-end"
                                     type="date" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.endDate`)}
                                 />
@@ -490,24 +541,24 @@ const UploadInternshipPDF = () => {
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.duration.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('companyName')}</label>
-                                <input 
+                                <label htmlFor="company-name">{t('companyName')}</label>
+                                <input id="company-name"
                                     type="text" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyName`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyName.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('companyPhone')}</label>
-                                <input 
+                                <label htmlFor="company-phone">{t('companyPhone')}</label>
+                                <input id="company-phone"
                                     type="tel" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyPhone`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.companyPhone.message}</span>}
                             </div>
                             <div className="compact-form-group">
-                                <label>{t('companyEmail')}</label>
-                                <input 
+                                <label htmlFor="company-email">{t('companyEmail')}</label>
+                                <input id="company-email" spellCheck={false}
                                     type="email" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.companyEmail`)}
                                 />
@@ -515,79 +566,69 @@ const UploadInternshipPDF = () => {
                             </div>
                         </div>
 
-                        {/* Önceki Staj Bilgileri */}
-                        <div className="info-card">
-                            <h4 className="card-title">{t('previousInternship')}</h4>
-                            {currentStudent.previousInternship ? (
-                                <>
-                                    <div className="compact-form-group">
-                                        <label>{t('internshipType')}</label>
-                                        <input 
-                                            type="text" 
-                                            value={currentStudent.previousInternship.type}
-                                            disabled
-                                            className="disabled-input"
-                                        />
-                                    </div>
-                                    <div className="compact-form-group">
-                                        <label>{t('start')}</label>
-                                        <input 
-                                            type="date" 
-                                            value={currentStudent.previousInternship.startDate}
-                                            disabled
-                                            className="disabled-input"
-                                        />
-                                    </div>
-                                    <div className="compact-form-group">
-                                        <label>{t('end')}</label>
-                                        <input 
-                                            type="date" 
-                                            value={currentStudent.previousInternship.endDate}
-                                            disabled
-                                            className="disabled-input"
-                                        />
-                                    </div>
-                                    <div className="compact-form-group">
-                                        <label>{t('companyName')}</label>
-                                        <input 
-                                            type="text" 
-                                            value={currentStudent.previousInternship.companyName}
-                                            disabled
-                                            className="disabled-input"
-                                        />
-                                    </div>
-                                </>
-                            ) : (
-                                <div className="no-previous-internship">
-                                    <i className="fa-solid fa-circle-info"></i>
-                                    <p>{t('firstInternship')}</p>
+                        <section className="info-card transcript-card" aria-labelledby="transcript-heading">
+                            <h4 className="card-title" id="transcript-heading">{t('transcriptHeading')}</h4>
+                            <div className="compact-form-group">
+                                <label htmlFor="transcript-upload">{t('transcriptFile')}</label>
+                                <input id="transcript-upload" className="custom-file-input" type="file"
+                                    accept="application/pdf,.pdf" onChange={handleTranscriptUpload} disabled={loading} />
+                            </div>
+                            <div aria-live="polite">
+                                {transcript && <p className="transcript-filename">{transcript.file.name}</p>}
+                                {transcript && !transcriptMatches && <p className="transcript-mismatch" role="alert">{t('transcriptMismatch')}</p>}
+                                {eligibility && (
+                                    <dl className="transcript-checks">
+                                        <div>
+                                            <dt>{t('transcriptEcts')}</dt>
+                                            <dd>
+                                                <span>{eligibility.checks.ects.completed ?? t('transcriptUnreadable')} / {eligibility.threshold}</span>
+                                                <span className="check-badge" data-status={eligibility.checks.ects.status}>{t(checkLabels[eligibility.checks.ects.status])}</span>
+                                            </dd>
+                                        </div>
+                                        {eligibility.checks.ohs.map(course => (
+                                            <div key={course.level}>
+                                                <dt>{t('transcriptOhs', { level: course.level })}</dt>
+                                                <dd>
+                                                    <span>{course.grade ?? t('transcriptUnreadable')}</span>
+                                                    <span className="check-badge" data-status={course.status}>{t(checkLabels[course.status])}</span>
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                )}
+                            </div>
+                            {eligibility?.status === 'MANUAL_REVIEW' && (
+                                <div className="checkbox-group">
+                                    <input id="transcript-reviewed" type="checkbox" disabled={loading}
+                                        {...review.register(`students.${currentStudentIndex}.transcriptReviewed`)} />
+                                    <label htmlFor="transcript-reviewed">{t('transcriptConfirmed')}</label>
                                 </div>
                             )}
-                        </div>
+                        </section>
                     </div>
 
                     {/* Aksiyon Butonları */}
                     <div className="form-buttons">
-                        <div style={{ display: 'flex', gap: '10px' }}>
+                        <div className="upload-button-group">
                             <button 
                                 className="btn-submit btn-secondary" 
                                 onClick={handlePreviousStudent}
                                 disabled={currentStudentIndex === 0 || loading}
                             >
-                                <i className="fa-solid fa-chevron-left"></i>{t('previous')}</button>
+                                <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>{t('previous')}</button>
                             <button 
                                 className="btn-submit btn-secondary" 
                                 onClick={handleNextStudent}
                                 disabled={currentStudentIndex === studentsData.length - 1 || loading}
-                            >{t('next')}<i className="fa-solid fa-chevron-right"></i>
+                            >{t('next')}<i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
                             </button>
                         </div>
-                        <div style={{ display: 'flex', gap: '10px' }}>
+                        <div className="upload-button-group">
                             <button className="btn-submit btn-success" onClick={handleSaveAll} disabled={loading}>
-                                <i className="fa-solid fa-check"></i> {loading ? t('saving') : t('confirmAll')}
+                                <i className="fa-solid fa-check" aria-hidden="true"></i> {loading ? t('saving') : t('confirmAll')}
                             </button>
                             <button className="btn-submit btn-danger" onClick={handleRejectStudent} disabled={loading}>
-                                <i className="fa-solid fa-ban"></i>{t('reject')}</button>
+                                <i className="fa-solid fa-ban" aria-hidden="true"></i>{t('reject')}</button>
                         </div>
                     </div>
                 </div>
@@ -596,11 +637,11 @@ const UploadInternshipPDF = () => {
             {/* Dönem Ekleme Modal */}
             {showAddTermModal && (
                 <div className="modal-overlay" onClick={() => setShowAddTermModal(false)}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                    <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="new-term-heading" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h3>{t('newTerm')}</h3>
-                            <button className="modal-close" onClick={() => setShowAddTermModal(false)}>
-                                <i className="fa-solid fa-times"></i>
+                            <h3 id="new-term-heading">{t('newTerm')}</h3>
+                            <button className="modal-close" aria-label={t('cancel')} onClick={() => setShowAddTermModal(false)}>
+                                <i className="fa-solid fa-times" aria-hidden="true"></i>
                             </button>
                         </div>
                         
@@ -640,7 +681,7 @@ const UploadInternshipPDF = () => {
                         <div className="modal-footer">
                             <button className="btn-modal-cancel" onClick={() => setShowAddTermModal(false)}>{t('cancel')}</button>
                             <button className="btn-modal-confirm" disabled={loading} onClick={termForm.handleSubmit(handleAddTerm)}>
-                                <i className="fa-solid fa-plus"></i>{t('addTerm')}</button>
+                                <i className="fa-solid fa-plus" aria-hidden="true"></i>{t('addTerm')}</button>
                         </div>
                     </div>
                 </div>
@@ -648,7 +689,7 @@ const UploadInternshipPDF = () => {
 
             {/* Toast Notification */}
             {toast.show && (
-                <div className={`toast-notification toast-${toast.type}`}>
+                <div className={`toast-notification toast-${toast.type}`} role="status">
                     <div className="toast-content">
                         <i className={`fa-solid fa-${
                             toast.type === 'success' ? 'check-circle' :
@@ -658,8 +699,8 @@ const UploadInternshipPDF = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={dismissToast}>
-                        <i className="fa-solid fa-times"></i>
+                    <button className="toast-close" aria-label={t('cancel')} onClick={dismissToast}>
+                        <i className="fa-solid fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
             )}
@@ -667,10 +708,10 @@ const UploadInternshipPDF = () => {
             {/* Confirm Dialog */}
             {confirmDialog.show && (
                 <div className="modal-overlay" onClick={() => setConfirmDialog({ show: false, message: '', onConfirm: null })}>
-                    <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+                    <div className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="upload-confirm-heading" onClick={(e) => e.stopPropagation()}>
                         <div className="confirm-header">
-                            <i className="fa-solid fa-question-circle"></i>
-                            <h3>{t('confirmation')}</h3>
+                            <i className="fa-solid fa-question-circle" aria-hidden="true"></i>
+                            <h3 id="upload-confirm-heading">{t('confirmation')}</h3>
                         </div>
                         <div className="confirm-body">
                             <p>{confirmDialog.message}</p>
@@ -687,12 +728,12 @@ const UploadInternshipPDF = () => {
                                     setConfirmDialog({ show: false, message: '', onConfirm: null });
                                 }}
                             >
-                                <i className="fa-solid fa-check"></i>{t('confirmAction')}</button>
+                                <i className="fa-solid fa-check" aria-hidden="true"></i>{t('confirmAction')}</button>
                         </div>
                     </div>
                 </div>
             )}
-        </div>
+        </section>
     );
 };
 
