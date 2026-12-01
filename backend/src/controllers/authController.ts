@@ -69,7 +69,8 @@ export async function forgotPassword(req: Request, res: Response) {
       subject: 'ITS Şifre Sıfırlama Kodu',
       text: `Şifre sıfırlama kodunuz: ${code}\n\nBu kod 15 dakika süreyle geçerlidir.`,
     });
-    const delivered = result.accepted?.some(r => (typeof r === 'string' ? r : r.address) === email);
+    // nodemailer 10 types `accepted` as a plain list of recipient addresses.
+    const delivered = result.accepted?.some(r => r === email);
     if (!delivered) throw new Error('Recipient not accepted');
   } catch {
     // Remove only the failed request's code, leaving concurrent requests untouched.
