@@ -70,6 +70,10 @@ body {
 
 /* Give dashboard content the full width on narrow screens. */
 @media (max-width: 42rem) {
+    .dashboard-body {
+        height: 100dvh;
+    }
+
     .dashboard-body .dashboard-container {
         flex-direction: column;
     }

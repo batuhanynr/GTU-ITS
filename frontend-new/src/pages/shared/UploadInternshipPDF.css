@@ -286,7 +286,7 @@
     min-width: 0;
 }
 
-.internship-upload .transcript-card {
+.internship-upload .info-card.transcript-card {
     border-color: #cde1f7;
     background: #f5f9ff;
 }
