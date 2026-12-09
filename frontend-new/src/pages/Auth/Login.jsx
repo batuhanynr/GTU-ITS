@@ -19,6 +19,7 @@ const Login = () => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleSubmit = async (formData) => {
         setError('');
@@ -79,26 +80,39 @@ const Login = () => {
                         </div>
                         <div className="input-group">
                             <label htmlFor="password">{t('password')}</label>
-                            <input
-                                type="password"
-                                id="password"
-                                placeholder={t('passwordHint')}
-                                {...register('password')}
-                                aria-invalid={Boolean(errors.password)}
-                                required
-                                disabled={loading}
-                            />
-                                {errors.password && <span role="alert">{errors.password.message}</span>}
+                            <div className="password-field">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    id="password"
+                                    placeholder={t('passwordHint')}
+                                    {...register('password')}
+                                    aria-invalid={Boolean(errors.password)}
+                                    required
+                                    disabled={loading}
+                                />
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    onClick={() => setShowPassword(value => !value)}
+                                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                                    tabIndex={-1}
+                                >
+                                    <i className={showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
+                                </button>
+                            </div>
+                            {errors.password && <span role="alert">{errors.password.message}</span>}
                         </div>
                         <div className="forgot-password">
                             <a href="#!" onClick={handleForgotPassword}>{t('forgotPassword')}</a>
                         </div>
-                        <button 
-                            type="submit" 
+                        <button
+                            type="submit"
                             className="login-button"
                             disabled={loading}
                         >
-                            {loading ? t('signingIn') : t('login')}
+                            {loading
+                                ? <><i className="fa-solid fa-spinner fa-spin"></i> {t('signingIn')}</>
+                                : t('login')}
                         </button>
                     </form>
                 </div>

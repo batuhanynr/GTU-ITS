@@ -426,3 +426,16 @@
 .btn-confirm-danger:hover {
     background: #c82333 !important;
 }
+
+/* Mobile: stack the form and table cards so their wide min-widths do not overflow. */
+@media (max-width: 42rem) {
+    .content-layout {
+        flex-direction: column;
+    }
+    .content-layout .form-container-card,
+    .content-layout .table-container-card {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+}

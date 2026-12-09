@@ -110,6 +110,8 @@
   "emailHint": "E-posta adresinizi giriniz",
   "password": "Şifre",
   "passwordHint": "Şifrenizi giriniz",
+  "showPassword": "Şifreyi göster",
+  "hidePassword": "Şifreyi gizle",
   "forgotPassword": "Şifremi unuttum",
   "signingIn": "Giriş yapılıyor...",
   "login": "Giriş",

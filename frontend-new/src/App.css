@@ -23,26 +23,31 @@ body {
 }
 
 .gtu-header .container {
-    padding: 10px 20px;
+    padding: 2px 28px;
     text-align: left;
 }
 
 .gtu-logo {
-    height: 50px;
-    max-width: 140px;
+    display: block;
+    height: 88px;
+    max-width: 260px;
     object-fit: contain;
 }
 
-/* GTU Strip Container */
+/* GTU Strip Container — spacing matches the official gtu.edu.tr header. */
 .gtu-strip-container {
     width: 100%;
-    margin-top: 0;
+    padding: 8px 0 4px;
 }
 
 .strip {
     height: 3px;
     width: 100%;
-    margin-bottom: 1px;
+    margin-bottom: 4px;
+}
+
+.strip:last-child {
+    margin-bottom: 0;
 }
 
 .strip-orange { 
