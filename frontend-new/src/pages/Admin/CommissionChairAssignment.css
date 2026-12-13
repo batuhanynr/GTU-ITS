@@ -94,7 +94,7 @@
 
 .formatted-form .form-group select:focus,
 .formatted-form .form-group input:focus {
-    border-color: #007bff;
+    border-color: #004A99;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
@@ -144,7 +144,7 @@
 }
 
 .styled-table tbody tr:last-of-type td {
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid #004A99;
 }
 
 .styled-table tbody tr:hover {
@@ -154,8 +154,8 @@
 /* Action Buttons */
 .btn-sil {
     background-color: transparent;
-    border: 1px solid #dc3545;
-    color: #dc3545;
+    border: 1px solid #E30613;
+    color: #E30613;
     padding: 6px 10px;
     border-radius: 4px;
     cursor: pointer;
@@ -168,7 +168,7 @@
 }
 
 .btn-sil:hover {
-    background-color: #dc3545;
+    background-color: #E30613;
     color: white;
 }
 
@@ -176,7 +176,7 @@
 .info-bar {
     background-color: #e6f7ff;
     border: 1px solid #b3e0ff;
-    color: #0056b3;
+    color: #003875;
     padding: 10px 15px;
     border-radius: 5px;
     margin-bottom: 20px;
@@ -285,11 +285,11 @@
 }
 
 .toast-error {
-    border-left: 4px solid #dc3545;
+    border-left: 4px solid #E30613;
 }
 
 .toast-error .toast-content i {
-    color: #dc3545;
+    color: #E30613;
 }
 
 .toast-warning {
@@ -411,20 +411,20 @@
 }
 
 .btn-modal-confirm {
-    background: #007bff;
+    background: #004A99;
     color: white;
 }
 
 .btn-modal-confirm:hover {
-    background: #0056b3;
+    background: #003875;
 }
 
 .btn-confirm-danger {
-    background: #dc3545 !important;
+    background: #E30613 !important;
 }
 
 .btn-confirm-danger:hover {
-    background: #c82333 !important;
+    background: #c40410 !important;
 }
 
 /* Mobile: stack the form and table cards so their wide min-widths do not overflow. */
