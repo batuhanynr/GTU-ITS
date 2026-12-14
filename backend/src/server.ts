@@ -20,6 +20,9 @@ dotenv.config();
 // Create express app
 const app = express();
 
+// Trust the single Nginx hop so rate limiting keys on the real client IP.
+app.set('trust proxy', 1);
+
 // Security headers. CSP is left off because this process serves a JSON API, not the
 // SPA (Nginx serves and sets a page CSP for the built app); CORP is cross-origin so the
 // separately-hosted frontend can read API responses.

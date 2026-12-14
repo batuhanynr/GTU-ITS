@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 import prisma from '../config/prisma.js';
+import { hashPassword } from '../shared/password.js';
 import { AppError, BadRequestError, UnauthorizedError, NotFoundError } from '../shared/errors.js';
 
 export async function login(req: Request, res: Response) {
@@ -124,7 +125,7 @@ export async function resetPasswordWithCode(req: Request, res: Response) {
   }
 
   const record = await checkResetCode(email, code);
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  const hashedPassword = await hashPassword(newPassword);
 
   // Claim the code and update the password together so concurrent resets have one winner.
   const changed = await prisma.$transaction(async tx => {
@@ -157,7 +158,7 @@ export async function changePassword(req: Request, res: Response) {
   const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
   if (!isPasswordValid) throw new UnauthorizedError('Mevcut şifre yanlış.');
 
-  const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+  const hashedNewPassword = await hashPassword(newPassword);
   await prisma.user.update({
     where: { id: user.id },
     data: { password: hashedNewPassword, requiresPasswordChange: false },

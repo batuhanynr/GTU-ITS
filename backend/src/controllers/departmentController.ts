@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma.js';
+import { hashPassword } from '../shared/password.js';
 import { BadRequestError, NotFoundError, ConflictError } from '../shared/errors.js';
 
 export async function getAllDepartments(_req: Request, res: Response) {
@@ -33,7 +33,7 @@ export async function createCommissionChair(req: Request, res: Response) {
 
   const username = `${firstName.toLowerCase()}.${lastName.toLowerCase()}`;
   const fullName = `${firstName} ${lastName}`;
-  const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
+  const hashedPassword = await hashPassword(temporaryPassword);
 
   try {
     // Roll back the deletion if creating the replacement fails.
@@ -167,7 +167,7 @@ export async function createCommissionMember(req: Request, res: Response) {
 
   const username = `${firstName.toLowerCase()}.${lastName.toLowerCase()}`;
   const fullName = `${firstName} ${lastName}`;
-  const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
+  const hashedPassword = await hashPassword(temporaryPassword);
 
   let newMember;
   try {
