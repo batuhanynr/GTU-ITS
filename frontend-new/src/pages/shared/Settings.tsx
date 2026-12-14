@@ -1,0 +1,35 @@
+import type { User } from '../../services/models';
+import { t } from '../../i18n';
+import { useNavigate } from 'react-router-dom';
+
+export default function Settings({ user }: { user: User }) {
+    const navigate = useNavigate();
+    return (
+        <div>
+            <h2>{t('settings')}</h2>
+            <div className="card-container">
+                <div className="card">
+                    <h3>{t('accountSettings')}</h3>
+                    <p><strong>{t('firstName')}</strong> {user.name || user.username}</p>
+                    <p><strong>{t('emailLabel')}</strong> {user.email}</p>
+                    <p><strong>{t('roleLabel')}</strong> {user.role?.name}</p>
+                    {user.department && <p><strong>{t('departmentLabel')}</strong> {user.department.name}</p>}
+                </div>
+                <div className="card">
+                    <h3>{t('security')}</h3>
+                    <p>{t('changePasswordHint')}</p>
+                    <button type="button" className="btn-settings" onClick={() => navigate('/change-password')}>
+                        <i className="fa-solid fa-key"></i> {t('changePasswordAction')}
+                    </button>
+                </div>
+                <div className="card">
+                    <h3>{t('language')}</h3>
+                    <select className="settings-select" defaultValue="tr">
+                        <option value="tr">{t('turkish')}</option>
+                        <option value="en" disabled>{t('englishSoon')}</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    );
+}
