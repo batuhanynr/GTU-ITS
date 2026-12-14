@@ -63,7 +63,7 @@
 }
 
 .styled-table tbody tr:last-of-type td {
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid #004A99;
 }
 
 .styled-table tbody tr:hover {
@@ -74,7 +74,7 @@
 .info-bar {
     background-color: #e6f7ff;
     border: 1px solid #b3e0ff;
-    color: #0056b3;
+    color: #003875;
     padding: 10px 15px;
     border-radius: 5px;
     margin-bottom: 20px;

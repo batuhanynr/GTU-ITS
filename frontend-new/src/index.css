@@ -1,3 +1,17 @@
+/* Include padding and borders in element widths so full-width boxes never
+   overflow their container (fixes right-edge cut-off on mobile). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Base type scale. Most of the UI uses em/rem units, so lowering the root size
+   shrinks the whole interface proportionally (was the browser default 16px). */
+html {
+  font-size: 15px;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',

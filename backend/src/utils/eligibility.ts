@@ -1,9 +1,4 @@
-// Internship eligibility rules.
-//
-// NOTE: these thresholds are the values PROPOSED in the first presentation and are
-// PENDING ADVISOR CONFIRMATION. They are kept here as a single config so they can be
-// changed in one place once confirmed.
-
+// GTÜ Mühendislik Fakültesi Staj Yönergesi (YÖ-0019 R4), Madde 8(15) ve 9(2).
 export interface CurriculumCourse {
   code: string;
   name?: string | null;
@@ -16,6 +11,7 @@ export interface Curriculum {
   studentId?: string | null;
   name?: string | null;
   completedEcts: number | null;
+  gpa?: number | null;
   courses: CurriculumCourse[];
   needsReview?: string[];
   complete?: boolean;
@@ -34,66 +30,79 @@ export interface EligibilityConfig {
 
 export type EligibilityStatus = 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'MANUAL_REVIEW';
 
+type CheckStatus = 'PASS' | 'FAIL' | 'REVIEW';
+
 export interface EligibilityResult {
   eligible: boolean | null;
   status: EligibilityStatus;
   reasons: string[];
   threshold: number | null;
+  checks?: {
+    ects: { completed: number | null; threshold: number; status: CheckStatus };
+    ohs: { level: string; grade: string | null; status: CheckStatus }[];
+  };
 }
 
 export const ELIGIBILITY_CONFIG: EligibilityConfig = {
-  // Minimum completed ECTS required per internship type.
   ectsThreshold: { STAJ1: 70, STAJ2: 120 },
-  // Occupational Health and Safety I & II must be passed. Courses are matched by code
-  // first, then by a name pattern as a fallback (codes also pending confirmation).
   ohsCourses: [
-    { level: 'I', codes: ['ISG101'], namePattern: /(sa[gğ]l[ıi][gğ].*g[üu]venli|occupational health.*safety)\s*i\b/i },
-    { level: 'II', codes: ['ISG102'], namePattern: /(sa[gğ]l[ıi][gğ].*g[üu]venli|occupational health.*safety)\s*ii\b/i },
-  ],
+    { level: 'I', codes: ['ENG401', 'MÜH401', 'MUH401', 'ISG101'], namePattern: /(?:sa[gğ]l[ıi][gğ].*g[üu]venl[ıiİ]|occupational health.*safety).*?\s+[Iİ1]$/iu },
+    { level: 'II', codes: ['ENG402', 'MÜH402', 'MUH402', 'ISG102'], namePattern: /(?:sa[gğ]l[ıi][gğ].*g[üu]venl[ıiİ]|occupational health.*safety).*?\s+(?:[Iİ]{2}|2)$/iu }
+  ]
 };
 
-// Grades that count as passed. Anything else (FF, FD, VF, NA, U, K, YZ, ...) is a fail.
-const PASSING_GRADES = new Set(['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'S', 'G', 'YT', 'M']);
+const PASSING_GRADES = new Set(['AA', 'BA', 'BB', 'CB', 'CC', 'S', 'G', 'YT', 'M']);
+const FAILING_GRADES = new Set(['FF', 'FD', 'VF', 'NA', 'U', 'K', 'YZ']);
+const CONDITIONAL_GRADES = new Set(['DC', 'DD']);
 
-/**
- * Decide whether a student is eligible for an internship from parsed curriculum data.
- * Returns ELIGIBLE / NOT_ELIGIBLE, or MANUAL_REVIEW when required evidence is missing
- * or unreadable (so it can be checked by a human instead of wrongly rejected).
- */
 export function checkInternshipEligibility(
-  curriculum: Curriculum,
+  academicRecord: Curriculum,
   internshipType: string,
-  config: EligibilityConfig = ELIGIBILITY_CONFIG,
+  config = ELIGIBILITY_CONFIG,
 ): EligibilityResult {
-  const threshold: number | undefined = config.ectsThreshold[internshipType];
+  const threshold = config.ectsThreshold[internshipType];
   if (threshold === undefined) {
     return { eligible: false, status: 'NOT_ELIGIBLE', reasons: ['Unknown internship type'], threshold: null };
   }
 
-  const courses = (curriculum && curriculum.courses) || [];
+  const { completedEcts = null, gpa, courses = [] } = academicRecord ?? {};
   const reasons: string[] = [];
-  let manualReview = false;
-
-  // Completed ECTS must be readable and meet the threshold.
-  const ects = curriculum ? curriculum.completedEcts : null;
-  if (ects === null || ects === undefined) {
-    reasons.push('completedEcts unreadable'); manualReview = true;
-  } else if (ects < threshold) {
-    reasons.push(`completedEcts ${ects} below ${threshold}`);
+  const latestCoursesFirst = [...courses].reverse();
+  const ects = { completed: completedEcts, threshold, status: 'PASS' as CheckStatus };
+  if (completedEcts === null) {
+    ects.status = 'REVIEW';
+    reasons.push('completedEcts unreadable');
+  } else if (completedEcts < threshold) {
+    ects.status = 'FAIL';
+    reasons.push(`completedEcts ${completedEcts} below ${threshold}`);
   }
 
-  // Occupational Health and Safety I & II must both be present, readable and passed.
-  for (const ohs of config.ohsCourses) {
-    const match = courses.find(c => ohs.codes.includes(c.code) || (c.name != null && ohs.namePattern.test(c.name)));
-    if (!match) { reasons.push(`OHS ${ohs.level} not found`); manualReview = true; continue; }
-    if (!match.readable || match.grade === null) { reasons.push(`OHS ${ohs.level} grade unreadable`); manualReview = true; continue; }
-    if (!PASSING_GRADES.has(match.grade)) { reasons.push(`OHS ${ohs.level} not passed (${match.grade})`); }
-  }
+  const ohs = config.ohsCourses.map(({ level, codes, namePattern }) => {
+    const course = latestCoursesFirst.find(item => codes.includes(item.code) || (item.name && namePattern.test(item.name)));
+    const grade = course?.grade ?? null;
+    const result = { level, grade, status: 'REVIEW' as CheckStatus };
+    if (!course) {
+      reasons.push(`OHS ${level} not found`);
+    } else if (!course.readable || !grade) {
+      reasons.push(`OHS ${level} grade unreadable`);
+    } else if (PASSING_GRADES.has(grade) || (CONDITIONAL_GRADES.has(grade) && (gpa === undefined || (gpa !== null && gpa >= 2)))) {
+      result.status = 'PASS';
+    } else if (FAILING_GRADES.has(grade) || (CONDITIONAL_GRADES.has(grade) && gpa !== null)) {
+      result.status = 'FAIL';
+      reasons.push(`OHS ${level} not passed (${grade})`);
+    } else {
+      reasons.push(`OHS ${level} grade needs review (${grade})`);
+    }
+    return result;
+  });
 
-  // Missing or unreadable evidence goes to manual review rather than an automatic reject.
-  if (manualReview) {
-    return { eligible: null, status: 'MANUAL_REVIEW', reasons, threshold };
+  const checks = { ects, ohs };
+  const results = [ects, ...ohs];
+  if (results.some(check => check.status === 'FAIL')) {
+    return { eligible: false, status: 'NOT_ELIGIBLE', reasons, threshold, checks };
   }
-  const eligible = reasons.length === 0;
-  return { eligible, status: eligible ? 'ELIGIBLE' : 'NOT_ELIGIBLE', reasons, threshold };
+  if (results.some(check => check.status === 'REVIEW')) {
+    return { eligible: null, status: 'MANUAL_REVIEW', reasons, threshold, checks };
+  }
+  return { eligible: true, status: 'ELIGIBLE', reasons, threshold, checks };
 }
