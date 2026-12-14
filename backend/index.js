@@ -1,10 +1,19 @@
 import app from './src/server.js';
 import prisma from './src/config/prisma.js';
+import { validateEnv } from './src/config/env.js';
 
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
+    // Refuse to start on a misconfigured environment (missing/weak secrets, etc.).
+    try {
+        validateEnv();
+    } catch (error) {
+        console.error('✗', error.message);
+        process.exit(1);
+    }
+
     try {
         // Fail fast with a clear message if the database is unreachable.
         await prisma.$connect();
