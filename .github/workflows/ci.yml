@@ -51,6 +51,11 @@ jobs:
         run: |
           npm ci --prefix backend
           npm ci --prefix frontend-new
+      - name: Audit backend dependencies
+        # Block a release on any critical advisory; high/moderate stay visible in
+        # the log and are handled through Dependabot PRs (e.g. the Prisma 7 bump).
+        working-directory: backend
+        run: npm audit --audit-level=critical
       - name: Apply database migrations
         working-directory: backend
         run: |

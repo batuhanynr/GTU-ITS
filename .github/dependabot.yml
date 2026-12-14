@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # Keep each npm workspace current so security fixes arrive as reviewable PRs.
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # Batch low-risk updates into one PR; majors still come separately.
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /frontend-new
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  # Keep the GitHub Actions used by CI/release pinned to current versions.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
