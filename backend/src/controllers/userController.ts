@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma.js';
+import { hashPassword } from '../shared/password.js';
 import { BadRequestError } from '../shared/errors.js';
 
 export async function createUser(req: Request, res: Response) {
@@ -12,7 +12,7 @@ export async function createUser(req: Request, res: Response) {
 
   // `name` is required by the schema; fall back to the username if not given.
   const finalName = name || username;
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await hashPassword(password);
 
   // Require an explicit role so missing input cannot create an admin.
   const role = roleId && await prisma.role.findUnique({ where: { id: Number(roleId) } });

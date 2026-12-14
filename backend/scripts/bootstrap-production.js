@@ -1,5 +1,5 @@
-import bcrypt from 'bcryptjs';
 import prisma from '../src/config/prisma.js';
+import { hashPassword } from '../src/shared/password.js';
 
 const email = process.env.BOOTSTRAP_ADMIN_EMAIL;
 const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
@@ -22,7 +22,7 @@ try {
         }
         await tx.user.create({ data: {
             name: process.env.BOOTSTRAP_ADMIN_NAME || 'System Administrator',
-            username: email, email, password: await bcrypt.hash(password, 12),
+            username: email, email, password: await hashPassword(password),
             roleId: role.id, requiresPasswordChange: true
         } });
         console.log('Initial administrator created; password change is required.');
