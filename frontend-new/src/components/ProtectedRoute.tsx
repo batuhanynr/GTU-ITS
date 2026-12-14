@@ -18,7 +18,8 @@ export default function ProtectedRoute({ requiredRole, passwordChange = false, c
     const home = user && dashboards.get(user.role?.name);
     if (!authService.getToken() || !home) return <Navigate to="/" replace />;
     if (user.requiresPasswordChange && !passwordChange) return <Navigate to="/change-password" replace />;
-    if ((passwordChange && !user.requiresPasswordChange) || (requiredRole && requiredRole !== user.role.name)) {
+    // `passwordChange` routes stay open for voluntary changes; only the role gate redirects.
+    if (requiredRole && requiredRole !== user.role.name) {
         return <Navigate to={home} replace />;
     }
     return <CurrentUser.Provider value={user}>{children}</CurrentUser.Provider>;

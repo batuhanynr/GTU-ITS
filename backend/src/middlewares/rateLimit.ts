@@ -10,6 +10,7 @@ const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 export const loginLimiter = rateLimit({
   windowMs: WINDOW_MS,
   limit: 10,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Çok fazla giriş denemesi yapıldı. Lütfen biraz sonra tekrar deneyin.' },
