@@ -61,6 +61,7 @@ test('transcript preview and upload validation apply the same student and eligib
         return form;
     };
 
+    assert.equal((await c.request(user, '/internship/create', buildUpload('invalid transcript'))).status, 400);
     const wrongStudent = transcriptPdf(body.studentId + '1');
     const ineligible = transcriptPdf(body.studentId, { gradeII: 'FF' });
     const unreadableGrade = transcriptPdf(body.studentId, { gradeII: '' });
