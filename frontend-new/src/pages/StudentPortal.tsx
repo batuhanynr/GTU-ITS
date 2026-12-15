@@ -3,7 +3,7 @@ import Delivery from './Delivery';
 import SchedulePanel from '../obs/SchedulePanel';
 import { type Group, readTimetable } from '../obs/schedule';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, FileText, FileUp, FileSpreadsheet, RotateCcw, CheckCircle2, CircleHelp, Plus } from 'lucide-react';
+import { ArrowLeft, FilePenLine, FolderCheck, FileText, FileUp, FileSpreadsheet, RotateCcw, CheckCircle2, CircleHelp, Plus } from 'lucide-react';
 import Ribbon from '../components/Ribbon';
 
 const types = ['Staj başvuru formu', 'Transkript', 'Ders programı', 'Staj raporu', 'Dilekçe'] as const;
@@ -131,8 +131,12 @@ export default function StudentPortal() {
                 <Ribbon />
             </section>
             <nav className="portal-pages" aria-label="Staj işlemleri">
-                <a href="#basvuru" aria-current={!delivery ? 'page' : undefined}>Staj başvurusu</a>
-                <a href="#teslim" aria-current={delivery ? 'page' : undefined}>Staj teslimi</a>
+                <a href="#basvuru" aria-current={!delivery ? 'page' : undefined}>
+                    <FilePenLine size={19} aria-hidden /> Staj başvurusu
+                </a>
+                <a href="#teslim" aria-current={delivery ? 'page' : undefined}>
+                    <FolderCheck size={20} aria-hidden /> Staj teslimi
+                </a>
             </nav>
             {delivery && <p className="notice"><strong>Yerel pilot.</strong> Belgeler bu bilgisayarda saklanır ve aynı tarayıcıdan açılır. Teams’e veya komisyona gönderilmez.</p>}
             <div hidden={delivery}>
