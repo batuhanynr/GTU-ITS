@@ -24,29 +24,46 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, time: number
     const steps = 160;
     const spine = new Float32Array(steps + 1);
     const span = new Float32Array(steps + 1);
+    const depth = new Float32Array(steps + 1);
+    const shade = ctx.createLinearGradient(0, 0, w, 0);
+    const light = ctx.createLinearGradient(0, 0, w, 0);
     for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         spine[i] = h * (0.50 + amplitude * Math.sin(5.7 * u - 1.25 + drift)
             + 0.045 * Math.sin(9 * u + phase / 15));
         const angle = (pinch - u) * 5.6 + 0.19 * Math.sin(phase / 11 + u * 8);
-        span[i] = h * (0.50 + 0.055 * Math.cos(phase / 15 + u * 4)) * Math.sin(angle);
+        const sine = Math.sin(angle);
+        const width = h * (0.50 + 0.055 * Math.cos(phase / 15 + u * 4));
+        span[i] = width * sine;
+        // The folded edge has a finite radius even when it faces the viewer.
+        const edge = Math.cos(angle);
+        depth[i] = width * Math.hypot(sine, 0.62 * edge ** 4);
+        if (i % 4 === 0) {
+            shade.addColorStop(u, `rgba(23,12,48,${0.56 * edge ** 8})`);
+            light.addColorStop(u, `rgba(255,255,255,${0.26 * Math.exp(-(((sine - 0.22) / 0.25) ** 2))})`);
+        }
+    }
+
+    // Project each strip around its own centre so the near face occludes the far one.
+    let axis = 0;
+    function project(i: number, offset: number) {
+        return spine[i] + axis * span[i] + (offset - axis) * depth[i];
     }
 
     function y(x: number, offset: number) {
         const pos = Math.max(0, Math.min(steps, x / w * steps));
         const i = Math.min(steps - 1, Math.floor(pos));
-        return (spine[i] + offset * span[i]) * (1 - pos + i)
-            + (spine[i + 1] + offset * span[i + 1]) * (pos - i);
+        return project(i, offset) * (1 - pos + i) + project(i + 1, offset) * (pos - i);
     }
 
     function trace(offset: number, reverse = false) {
         for (let i = 0; i <= steps; i++) {
             const k = reverse ? steps - i : i;
-            ctx.lineTo(w * k / steps, spine[k] + offset * span[k]);
+            ctx.lineTo(w * k / steps, project(k, offset));
         }
     }
 
-    function band(top: number, bottom: number, color: string) {
+    function band(top: number, bottom: number, color: string | CanvasGradient) {
         ctx.beginPath();
         trace(top);
         trace(bottom, true);
@@ -58,6 +75,19 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, time: number
     const spacing = Math.max(26, Math.min(65, h * 0.245));
     const travel = (time * 7) % spacing;
 
+    axis = 0.325;
+    band(0.21, 0.44, '#c8103e');
+    band(0.347, 0.357, '#fff6f7');
+    band(0.21, 0.44, shade);
+    for (let i = 0; i < 7; i++) {
+        ctx.strokeStyle = `rgba(200,13,55,${0.7 - 0.08 * i})`;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        trace(0.45 + i * 0.016);
+        ctx.stroke();
+    }
+
+    axis = 0;
     // A staggered repeat extends past both cut edges of the gold strip.
     band(-0.19, 0.19, '#fa9012');
     ctx.save();
@@ -94,6 +124,9 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, time: number
     ctx.fill();
     ctx.restore();
 
+    band(-0.19, 0.19, shade);
+
+    axis = -0.345;
     // The upper wing of the GTÜ mark has solid blue cells with white joints.
     band(-0.48, -0.21, '#103778');
     ctx.save();
@@ -127,17 +160,12 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, time: number
     ctx.fill();
     ctx.restore();
 
-    band(0.21, 0.44, '#c8103e');
-    band(0.347, 0.357, '#fff6f7');
+    band(-0.48, -0.21, light);
     ctx.lineWidth = 0.75;
-    for (let i = 0; i < 9; i++) {
-        ctx.strokeStyle = `rgba(22, 56, 129, ${0.68 - 0.06 * i})`;
+    for (let i = 0; i < 7; i++) {
+        ctx.strokeStyle = `rgba(22,56,129,${0.68 - 0.08 * i})`;
         ctx.beginPath();
         trace(-0.49 - i * 0.014);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(200, 13, 55, ${0.7 - 0.06 * i})`;
-        ctx.beginPath();
-        trace(0.45 + i * 0.016);
         ctx.stroke();
     }
 }
