@@ -115,6 +115,7 @@ const Login = () => {
                                 : t('login')}
                         </button>
                     </form>
+                    <a className="timetable-link" href="/ders-programi">Staj ve ders çakışmalarını kontrol et</a>
                 </div>
                 {(window.location.hostname === 'gtu-its.com.tr' || import.meta.env.VITE_STAGING === 'true') && <p className="login-environment">{t('staging')}</p>}
             </div>
