@@ -1,42 +1,145 @@
 import { memo, useEffect, useRef } from 'react';
 
-const strands = Array.from({ length: 64 }, (_, i) => i / 63);
+const turn = Math.PI * 2;
 
-// Slightly different periods let the crest and twist evolve without a visible reset.
-function curve(t: number, seconds: number) {
-    const phase = seconds * 2 * Math.PI;
-    const twist = Math.sin(phase / 13 + t * 2.1);
-    const swell = Math.sin(phase / 19 - t * 1.6);
-    const x1 = 270 + 95 * Math.sin(phase / 23) + 34 * twist;
-    const x2 = 435 + 105 * Math.sin(phase / 17 + 0.6) - 38 * swell;
-    const y0 = 134 + 168 * t + 48 * Math.sin(phase / 16 + t);
-    const y1 = 64 + 430 * t + 124 * twist;
-    const y2 = 575 - 430 * t + 122 * swell;
-    const y3 = 80 + 144 * t - 64 * Math.cos(phase / 21 + t * 1.4);
-    return `M-10 ${y0} C${x1} ${y1} ${x2} ${y2} 820 ${y3}`;
+// Draw the motif once at high resolution, then repeat it along the curve.
+function atomTile() {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 40;
+    const ctx = tile.getContext('2d')!;
+    ctx.scale(0.5, 0.5);
+    ctx.translate(40, 40);
+    ctx.strokeStyle = ctx.fillStyle = '#fff';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 36, 13, i * Math.PI / 3, 0, turn);
+        ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, turn);
+    ctx.fill();
+    return tile;
+}
+
+function paint(ctx: CanvasRenderingContext2D, atom: HTMLCanvasElement, w: number, h: number, time: number) {
+    ctx.clearRect(0, 0, w, h);
+    const phase = time * turn;
+    const drift = 0.65 * Math.sin(phase / 21);
+    const pinch = 0.52 + 0.14 * Math.sin(phase / 17);
+    const amplitude = 0.155 + 0.04 * Math.sin(phase / 13);
+
+    // One shared spine and a moving waist keep the three colours in order.
+    const center = (u: number) => h * (0.5 + amplitude * Math.sin(5.7 * u - 1.25 + drift)
+        + 0.046 * Math.sin(9 * u + phase / 15));
+    const thickness = (u: number) => h * (0.105 + 0.445 * Math.sin((u - pinch) * 3.8) ** 2);
+    const y = (x: number, offset: number) => center(x / w) + offset * thickness(x / w);
+
+    function trace(offset: number, reverse = false) {
+        for (let i = 0; i <= 100; i++) {
+            const x = w * (reverse ? 100 - i : i) / 100;
+            ctx.lineTo(x, y(x, offset));
+        }
+    }
+
+    function band(top: number, bottom: number, color: string) {
+        ctx.beginPath();
+        trace(top);
+        trace(bottom, true);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    band(-0.46, -0.2, '#193d83');
+    band(-0.18, 0.18, '#f68b12');
+    band(0.2, 0.43, '#c8103e');
+
+    // Fine lines fan out at the edges, like the original line drawing.
+    ctx.lineWidth = 0.75;
+    for (let i = 0; i < 9; i++) {
+        ctx.strokeStyle = `rgba(22, 56, 129, ${0.68 - 0.06 * i})`;
+        ctx.beginPath();
+        trace(-0.47 - i * 0.014);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(200, 13, 55, ${0.7 - 0.06 * i})`;
+        ctx.beginPath();
+        trace(0.44 + i * 0.016);
+        ctx.stroke();
+    }
+
+    const spacing = Math.min(29, Math.max(14, h * 0.13));
+    const travel = (time * 7) % spacing;
+    const rows = h > 245 ? 3 : h > 120 ? 2 : 1;
+    for (let row = 0; row < rows; row++) {
+        const offset = ((row + 0.5) / rows - 0.5) * 0.36;
+        for (let x = travel - spacing + row % 2 * spacing / 2; x < w + spacing; x += spacing) {
+            const slope = (y(x + 1, offset) - y(x - 1, offset)) / 2;
+            const size = Math.min(spacing * 0.75, thickness(x / w) * 0.32 / rows / Math.hypot(1, slope));
+            if (size <= 4) continue;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, (size - 4) / 5);
+            ctx.translate(x, y(x, offset));
+            ctx.rotate(Math.atan(slope) + (row % 2 ? 0.35 : -0.15));
+            ctx.drawImage(atom, -size / 2, -size / 2, size, size);
+            ctx.restore();
+        }
+    }
+
+    // The hexagons share edges and follow the same moving waist as the atoms.
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
+    const step = spacing / 4;
+    ctx.beginPath();
+    for (let x = travel - spacing; x < w + spacing; x += spacing) {
+        for (const side of [-1, 1]) {
+            ctx.moveTo(x, y(x, -0.33));
+            ctx.lineTo(x + step, y(x + step, -0.33 + side * 0.087));
+            ctx.lineTo(x + step * 3, y(x + step * 3, -0.33 + side * 0.087));
+            ctx.lineTo(x + spacing, y(x + spacing, -0.33));
+            ctx.moveTo(x + step * 2, y(x + step * 2, -0.33 + side * 0.087));
+            ctx.lineTo(x + step * 2, y(x + step * 2, -0.33 + side * 0.13));
+        }
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let x = travel - spacing; x < w + spacing; x += spacing) {
+        const cy = y(x, -0.33);
+        ctx.moveTo(x + 1.6, cy);
+        ctx.arc(x, cy, 1.6, 0, turn);
+    }
+    ctx.fill();
+    ctx.beginPath();
+    trace(0.34);
+    ctx.stroke();
 }
 
 export default memo(function Ribbon() {
-    const svg = useRef<SVGSVGElement>(null);
+    const canvas = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
-        const node = svg.current;
+        const node = canvas.current;
         if (!node || !window.matchMedia) return;
-        const paths = node.querySelectorAll('path');
+        const ctx = node.getContext('2d');
+        if (!ctx) return;
+        const atom = atomTile();
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let visible = true;
+        let visible = false;
         let frame = 0;
         let elapsed = 0;
         let previous = 0;
+        let width = 0;
+        let height = 0;
 
-        function draw(now: number) {
+        const draw = (now: number) => {
             if (now - previous >= 1000 / 30 - 1) {
                 elapsed += Math.min(now - previous, 80) / 1000;
                 previous = now;
-                paths.forEach((path, i) => path.setAttribute('d', curve(strands[i], elapsed)));
+                paint(ctx, atom, width, height, elapsed);
             }
             frame = requestAnimationFrame(draw);
-        }
+        };
 
         function sync() {
             cancelAnimationFrame(frame);
@@ -46,6 +149,15 @@ export default memo(function Ribbon() {
             }
         }
 
+        const resize = new ResizeObserver(([entry]) => {
+            ({ width, height } = entry.contentRect);
+            const scale = Math.min(window.devicePixelRatio, 2);
+            node.width = Math.round(width * scale);
+            node.height = Math.round(height * scale);
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+            paint(ctx, atom, width, height, elapsed);
+        });
+        resize.observe(node);
         const observer = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             sync();
@@ -56,16 +168,11 @@ export default memo(function Ribbon() {
         return () => {
             cancelAnimationFrame(frame);
             observer.disconnect();
+            resize.disconnect();
             reduced.removeEventListener('change', sync);
             document.removeEventListener('visibilitychange', sync);
         };
     }, []);
 
-    return <svg ref={svg} className="ribbon" viewBox="0 0 800 440" preserveAspectRatio="none" aria-hidden="true" fill="none">
-        {strands.map((t, i) => (
-            <path key={i} stroke={i < 35 ? '#1e3b92' : i < 51 ? '#cb103f' : '#fa7012'}
-                strokeOpacity={0.35 + i / 125} strokeWidth={i === 63 || i === 0 ? 2.4 : 1.4}
-                d={curve(t, 0)} />
-        ))}
-    </svg>;
+    return <canvas ref={canvas} className="ribbon" aria-hidden="true" />;
 });
