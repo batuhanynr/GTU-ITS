@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import csv from '../obs/ornek-ders-programi.csv?raw';
+import { readSchedule } from '../obs/schedule';
 import StudentPortal from '../pages/StudentPortal';
 import { matchesStudent } from '../services/matchesStudent';
 
-test('the pilot keeps files local and requires all three documents', () => {
+test('the pilot keeps files local and requires all three documents', async () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local');
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     try {
@@ -14,8 +16,17 @@ test('the pilot keeps files local and requires all three documents', () => {
         });
         choose('Transkript', 'text/plain');
         expect(screen.getByRole('alert')).toHaveTextContent('PDF');
-        for (const label of ['Transkript', 'Staj başvuru formu', 'Ders programı']) choose(label, 'application/pdf');
-        expect(screen.getByText(/4 gün dersle/)).toBeVisible();
+        for (const label of ['Transkript', 'Staj başvuru formu']) choose(label, 'application/pdf');
+        const file = new File([csv], 'program.csv', { type: 'text/csv' });
+        file.text = async () => csv;
+        fireEvent.change(screen.getByLabelText('Ders programı'), { target: { files: [file] } });
+        await screen.findByText('CSE396');
+        expect(submit).toBeDisabled();
+        const days = screen.getAllByRole('combobox');
+        for (const [index, value] of ['Pazartesi', 'Salı', 'Cuma'].entries()) {
+            fireEvent.change(days[index], { target: { value } });
+        }
+        expect(screen.getByText(/12 gün dersle/)).toBeVisible();
         expect(submit).toBeEnabled();
         fireEvent.click(submit);
         expect(screen.getByRole('status')).toHaveTextContent('incelemede');
@@ -36,4 +47,18 @@ test('Turkish search supports student numbers and dotted letters', () => {
     expect(matchesStudent(student, 'yilmaz')).toBe(true);
     expect(matchesStudent(student, '230012')).toBe(true);
     expect(matchesStudent(student, 'ismet')).toBe(false);
+});
+
+test('OBS export retains the three unnamed blocks, including gaps and multiple classes', () => {
+    const groups = readSchedule('\uFEFF' + csv);
+    expect(groups.map(group => group.lessons.length)).toEqual([3, 3, 6]);
+    expect(groups.every(group => !group.day)).toBe(true);
+    expect(groups[2].lessons[3]).toEqual({ code: 'CSE476', start: '14:30', end: '15:20' });
+    expect(readSchedule(csv.replace('CSE396', '"CSE;396"'))[0].lessons[0].code).toBe('CSE;396');
+});
+
+test('a broken timetable never produces a partial conflict result', () => {
+    for (const bad of ['', 'other;export', csv.replace('14:30', '27:30'), csv.replace('CSE396', ''), csv + '\n1;2']) {
+        expect(() => readSchedule(bad)).toThrow();
+    }
 });

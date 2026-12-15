@@ -1,0 +1,28 @@
+.obs-guide ol { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.obs-guide ol li { display: block; padding: 14px 0; counter-increment: step; }
+.obs-guide li p { margin: 0 0 12px; display: flex; gap: 10px; color: var(--ink); }
+.obs-guide li p::before {
+    content: counter(step); flex: none; background: var(--blue); color: white; font-weight: 600;
+    width: 26px; height: 26px; text-align: center; border-radius: 50%;
+}
+.obs-shot { position: relative; overflow: hidden; border-radius: 8px; outline: 1px solid var(--line); }
+.obs-shot img { position: absolute; display: block; max-width: none; }
+.obs-shot::after { content: ''; position: absolute; border: 3px solid #ee1010; border-radius: 4px; }
+.obs-menu { aspect-ratio: 500/180; }
+.obs-menu img { width: 108.4%; top: -516.67%; left: 0; }
+.obs-menu::after { inset: 28% 4% 38% 9%; }
+.obs-print { aspect-ratio: 416/246; }
+.obs-print img { width: 190.865%; right: 0; top: 0; }
+.obs-print::after { inset: 70% 16% 9% 6%; }
+.obs-formats { aspect-ratio: 560/240; }
+.obs-formats img { width: 285%; left: -92.5%; top: -48%; }
+.obs-formats::after { inset: 11% 6% 10% 6%; }
+
+.portal .schedule .obs-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.portal .obs-links a { padding-block: 10px; }
+.portal .schedule .obs-group { display: grid; gap: 10px; padding-block: 16px; }
+.obs-group label { font-weight: 600; overflow-wrap: anywhere; }
+.obs-group select { width: 100%; padding: 10px; font-size: 1rem; min-height: 46px; border: 1px solid #8ba0b7; border-radius: 8px; color: var(--ink); background: white; }
+.obs-group summary { cursor: pointer; color: var(--blue); padding: 8px 0; }
+.obs-group small { display: block; font-size: .95rem; margin-bottom: 6px; }
+.portal .document-row .guide-link { padding: 0; border: 0; justify-content: start; text-align: left; text-decoration: underline; }
