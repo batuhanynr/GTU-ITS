@@ -287,3 +287,17 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .portal .document-row .file-actions { justify-content: start; }
     .portal .document-row .file-actions button { padding-inline: 10px; }
 }
+
+.portal-pages { display: flex; gap: 18px; margin-top: 18px; border-bottom: 1px solid var(--line); }
+.portal-pages a { padding: 12px 6px; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; }
+.portal-pages a[aria-current] { color: var(--blue); border-color: currentColor; }
+.delivery { line-height: 1.55; }
+.delivery .schedule h3 { color: var(--ink); }
+.delivery .document-row { align-items: flex-start; flex-wrap: wrap; }
+.delivery .document-row > div:first-of-type { flex: 1 1 200px; }
+.delivery .document-row .file-actions { justify-content: start; margin: 0 0 0 38px; }
+.delivery .document-row[data-ready=true] .file-actions { flex-basis: 100%; }
+.delivery .document-row svg { margin-top: 2px; }
+.delivery .document-row [aria-label$=" sil"] { color: #9b2626; }
+.delivery .delivery-complete { color: #086144; font-weight: 600; }
+.delivery [role=alert] { color: #942410; }

@@ -1,3 +1,4 @@
+import Delivery from './Delivery';
 import SchedulePanel from '../obs/SchedulePanel';
 import { type Group, readTimetable } from '../obs/schedule';
 import { useEffect, useRef, useState } from 'react';
@@ -72,6 +73,12 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
 }
 
 export default function StudentPortal() {
+    const [delivery, setDelivery] = useState(location.hash === '#teslim');
+    useEffect(() => {
+        const sync = () => setDelivery(location.hash === '#teslim');
+        window.addEventListener('hashchange', sync);
+        return () => window.removeEventListener('hashchange', sync);
+    }, []);
     const [present, setPresent] = useState<Record<string, boolean>>({});
     const [extra, setExtra] = useState(false);
     const [sent, setSent] = useState(false);
@@ -97,11 +104,17 @@ export default function StudentPortal() {
         </header>
         <main>
             <section className="student-heading">
-                <h1>Staj başvurum</h1>
+                <h1>{delivery ? 'Staj teslimim' : 'Staj başvurum'}</h1>
                 <p>Deniz Kaya · Bilgisayar Mühendisliği</p>
                 <strong>1. Zorunlu Staj · 7 Aralık 2026 – 1 Ocak 2027</strong>
                 <Ribbon />
             </section>
+            <nav className="portal-pages" aria-label="Staj işlemleri">
+                <a href="#basvuru" aria-current={!delivery ? 'page' : undefined}>Staj başvurusu</a>
+                <a href="#teslim" aria-current={delivery ? 'page' : undefined}>Staj teslimi</a>
+            </nav>
+            {delivery && <p className="notice"><strong>Yerel pilot.</strong> Belgeler bu bilgisayarda saklanır ve aynı tarayıcıdan açılır. Teams’e veya komisyona gönderilmez.</p>}
+            <div hidden={delivery}>
             <p className="notice"><strong>Örnek başvuru.</strong> Dosyalar yalnızca bu sekmede açılır. Sayfadan ayrıldığınızda seçimler silinir.</p>
             <div className="student-grid">
                 <section className="documents">
@@ -123,6 +136,8 @@ export default function StudentPortal() {
                 </section>
                 <SchedulePanel groups={groups} change={setGroups} locked={sent} />
             </div>
+            </div>
+            {delivery && <Delivery />}
         </main>
     </div>;
 }
