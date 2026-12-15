@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import type { GradeUpdate, Student } from '../../services/models';
 import { t } from '../../i18n';
@@ -357,14 +358,18 @@ const GradeInternship = () => {
                                             </td>
                                             <td>
                                                 <div className="grade-options" role="group" aria-label={student.name + ' notu'}>
-                                                    {['S', 'U'].map(value => (
-                                                        <button key={value} type="button" value={value}
-                                                            disabled={saving}
-                                                            aria-pressed={getGradeValue(student) === value}
-                                                            onClick={() => handleGradeChange(internship.id, value)}>
-                                                            {value === 'S' ? 'Başarılı' : 'Başarısız'}
-                                                        </button>
-                                                    ))}
+                                                    {(['S', 'U'] as const).map(value => {
+                                                        const Icon = value === 'S' ? Check : X;
+                                                        return (
+                                                            <button key={value} type="button" value={value}
+                                                                disabled={saving}
+                                                                aria-pressed={getGradeValue(student) === value}
+                                                                onClick={() => handleGradeChange(internship.id, value)}>
+                                                                <Icon aria-hidden="true" size={16} strokeWidth={2.75} />
+                                                                {value === 'S' ? 'Başarılı' : 'Başarısız'}
+                                                            </button>
+                                                        );
+                                                    })}
                                                 </div>
                                             </td>
                                             <td>

@@ -202,10 +202,10 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .styled-table td > button:hover, .grade-options button:hover { background: #edf4ff; }
 .content-area .styled-table td > button + button { margin-top: 4px; color: #9f2622; }
 .grade-options { display: flex; gap: 7px; }
-.grade-options button { position: relative; padding-inline: 23px 12px; }
+.grade-options button { gap: 4px; padding-inline: 7px 11px; }
 .grade-options button[aria-pressed=true] { background: #086144; color: white; border-color: transparent; }
 .grade-options button[value=U][aria-pressed=true] { background: #a32821; }
-.grade-options button[aria-pressed=true]::before { position: absolute; left: 11px; content: ''; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -3px 8px 0 0; }
+.grade-options button[aria-pressed=false] svg { visibility: hidden; }
 .review .grading-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .date-warning { color: #9f2622; }
 .review .table-container-card { overflow: visible; }
