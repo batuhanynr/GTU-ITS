@@ -301,3 +301,21 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .delivery .document-row [aria-label$=" sil"] { color: #9b2626; }
 .delivery .delivery-complete { color: #086144; font-weight: 600; }
 .delivery [role=alert] { color: #942410; }
+
+.student-grid.without-panel { grid-template-columns: minmax(0, 1fr); }
+.document-title { display: flex; align-items: center; gap: 5px; }
+.portal .help-trigger, .portal .close-help {
+    min-height: 42px; width: 42px; flex-shrink: 0; padding: 0; border: none; border-radius: 50%;
+}
+.portal .help-trigger[aria-expanded=true] { background: var(--blue); color: white; }
+.document-help { position: relative; min-width: 0; animation: open-help 260ms cubic-bezier(.16,1,.3,1); }
+.document-help h2 { padding-right: 36px; font-size: 1.25rem; line-height: 1.4; }
+.document-help .close-help { position: absolute; top: 14px; right: 10px; }
+.document-help:focus { outline: none; }
+@keyframes open-help {
+    from { opacity: 0; transform: translateX(-52px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@media(max-width: 980px) {
+    .document-help { scroll-margin-top: 12px; }
+}

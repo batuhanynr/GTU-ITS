@@ -1,14 +1,18 @@
+import DocumentHelp, { type HelpTopic } from './DocumentHelp';
 import Delivery from './Delivery';
 import SchedulePanel from '../obs/SchedulePanel';
 import { type Group, readTimetable } from '../obs/schedule';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, FileText, FileUp, FileSpreadsheet, RotateCcw, CheckCircle2, Plus } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, FileText, FileUp, FileSpreadsheet, RotateCcw, CheckCircle2, CircleHelp, Plus } from 'lucide-react';
 import Ribbon from '../components/Ribbon';
 
-const types = ['Staj başvuru formu', 'Transkript', 'Ders programı', 'Staj raporu', 'Dilekçe'];
+const types = ['Staj başvuru formu', 'Transkript', 'Ders programı', 'Staj raporu', 'Dilekçe'] as const;
 
 
-function DocumentRow({ label, onChange, locked, onSchedule }: {
+function DocumentRow({ label, onChange, locked, onSchedule, helpOpen, showDays, toggleHelp }: {
+    showDays: boolean;
+    helpOpen: boolean;
+    toggleHelp?: (button: HTMLButtonElement) => void;
     label: string;
     onChange: (exists: boolean) => void;
     locked: boolean;
@@ -47,14 +51,22 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
     return <div className="document-row" data-ready={Boolean(file)} aria-busy={busy}>
         {file ? <CheckCircle2 size={25} aria-label="Dosya seçildi" /> : onSchedule ? <FileSpreadsheet size={25} aria-hidden /> : <FileText size={25} aria-hidden />}
         <div>
-            <strong>{label}{onSchedule && ' (Excel veya CSV)'}</strong>
+            <div className="document-title">
+                <strong>{label}{onSchedule && ' (Excel veya CSV)'}</strong>
+                {toggleHelp && <button type="button" className="help-trigger"
+                    aria-label={label + ' için yardım'} aria-expanded={helpOpen}
+                    aria-controls={helpOpen ? 'document-help' : undefined}
+                    onClick={event => toggleHelp(event.currentTarget)}>
+                    <CircleHelp size={21} aria-hidden />
+                </button>}
+            </div>
             {file ? <a href={url} download={onSchedule ? file.name : undefined} target="_blank" rel="noreferrer">{file.name} · {onSchedule ? 'İndir' : 'Aç'}</a>
                 : <span>Dosya seçilmedi</span>}
-            {onSchedule && !locked && <button className="guide-link" onClick={() => {
+            {onSchedule && file && !locked && showDays && <button className="guide-link" onClick={() => {
                 const panel = document.getElementById('obs-guide');
                 panel?.focus({ preventScroll: true });
                 panel?.scrollIntoView({ block: 'start' });
-            }}>{file ? 'Ders günlerini kontrol et' : 'OBS’den nasıl indiririm?'}</button>}
+            }}>Ders günlerini kontrol et</button>}
             {error && <span role="alert">{error}</span>}
         </div>
         <input hidden type="file" ref={input} accept={onSchedule ? '.xlsx,.csv' : 'application/pdf'} aria-label={label}
@@ -73,9 +85,18 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
 }
 
 export default function StudentPortal() {
+    const [help, setHelp] = useState<HelpTopic | null>(null);
+    const trigger = useRef<HTMLButtonElement | null>(null);
+    const closeHelp = useCallback(() => {
+        setHelp(null);
+        trigger.current?.focus();
+    }, []);
     const [delivery, setDelivery] = useState(location.hash === '#teslim');
     useEffect(() => {
-        const sync = () => setDelivery(location.hash === '#teslim');
+        const sync = () => {
+            setHelp(null);
+            setDelivery(location.hash === '#teslim');
+        };
         window.addEventListener('hashchange', sync);
         return () => window.removeEventListener('hashchange', sync);
     }, []);
@@ -115,27 +136,36 @@ export default function StudentPortal() {
             </nav>
             {delivery && <p className="notice"><strong>Yerel pilot.</strong> Belgeler bu bilgisayarda saklanır ve aynı tarayıcıdan açılır. Teams’e veya komisyona gönderilmez.</p>}
             <div hidden={delivery}>
-            <p className="notice"><strong>Örnek başvuru.</strong> Dosyalar yalnızca bu sekmede açılır. Sayfadan ayrıldığınızda seçimler silinir.</p>
-            <div className="student-grid">
-                <section className="documents">
-                    <div className="document-heading">
-                        <h2>Başvuru belgeleri</h2>
-                        <span>{3 - remaining.length} / 3 belge seçildi</span>
-                    </div>
-                    {types.slice(0, extra ? types.length : 3).map(label =>
-                        <DocumentRow key={label} label={label} locked={sent} onSchedule={label === types[2] ? loadSchedule : undefined} onChange={exists => {
-                            setPresent(prev => ({ ...prev, [label]: exists }));
-                        }} />)}
-                    {!extra && !sent && <button className="extra" onClick={() => setExtra(true)}><Plus size={18} /> Rapor veya dilekçe ekle</button>}
-                    <div className="submission">
-                        <p role="status">{sent ? 'Örnek başvuru incelemede. Komisyona veri iletilmedi.' :
-                            remaining.length ? remaining.length + ' zorunlu belge eksik' : needsDays ? 'Ders günlerini seçin.' : 'Zorunlu belgeler tamamlandı.'}</p>
-                        {sent ? <button onClick={() => setSent(false)}><RotateCcw size={18} /> Düzenle</button> :
-                            <button className="primary" disabled={reading || !!remaining.length || needsDays} onClick={() => setSent(true)}>Gönderimi dene</button>}
-                    </div>
-                </section>
-                <SchedulePanel groups={groups} change={setGroups} locked={sent} />
-            </div>
+                <p className="notice"><strong>Örnek başvuru.</strong> Dosyalar yalnızca bu sekmede açılır. Sayfadan ayrıldığınızda seçimler silinir.</p>
+                <div className={'student-grid' + (help || groups.length ? '' : ' without-panel')}>
+                    <section className="documents">
+                        <div className="document-heading">
+                            <h2>Başvuru belgeleri</h2>
+                            <span>{3 - remaining.length} / 3 belge seçildi</span>
+                        </div>
+                        {types.slice(0, extra ? types.length : 3).map(label =>
+                            <DocumentRow key={label} label={label} locked={sent}
+                                onSchedule={label === types[2] ? loadSchedule : undefined}
+                                helpOpen={help === label} showDays={!help}
+                                toggleHelp={label === 'Staj raporu' || label === 'Dilekçe' ? undefined : button => {
+                                    trigger.current = button;
+                                    setHelp(help === label ? null : label);
+                                }}
+                                onChange={exists => {
+                                    if (help === label || label === types[2]) setHelp(null);
+                                    setPresent(prev => ({ ...prev, [label]: exists }));
+                                }} />)}
+                        {!extra && !sent && <button className="extra" onClick={() => setExtra(true)}><Plus size={18} /> Rapor veya dilekçe ekle</button>}
+                        <div className="submission">
+                            <p role="status">{sent ? 'Örnek başvuru incelemede. Komisyona veri iletilmedi.' :
+                                remaining.length ? remaining.length + ' zorunlu belge eksik' : needsDays ? 'Ders günlerini seçin.' : 'Zorunlu belgeler tamamlandı.'}</p>
+                            {sent ? <button onClick={() => setSent(false)}><RotateCcw size={18} /> Düzenle</button> :
+                                <button className="primary" disabled={reading || !!remaining.length || needsDays} onClick={() => setSent(true)}>Gönderimi dene</button>}
+                        </div>
+                    </section>
+                    {help && <DocumentHelp key={help} topic={help} close={closeHelp} />}
+                    {!help && groups.length > 0 && <SchedulePanel groups={groups} change={setGroups} locked={sent} />}
+                </div>
             </div>
             {delivery && <Delivery />}
         </main>

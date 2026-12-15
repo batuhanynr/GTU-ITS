@@ -62,3 +62,21 @@ test('a broken timetable never produces a partial conflict result', () => {
         expect(() => readSchedule(bad)).toThrow();
     }
 });
+
+test('document help opens on click, Escape closes it and restores focus', () => {
+    render(<StudentPortal />);
+    const button = screen.getByRole('button', { name: 'Ders programı için yardım' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.mouseOver(button);
+    expect(screen.queryByText(/OBS’den ders programı nasıl/)).toBeNull();
+    fireEvent.click(button);
+    expect(screen.getByText(/OBS’den ders programı nasıl/)).toBeVisible();
+    expect(screen.getByAltText(/Excel seçeneği/)).toBeVisible();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Transkript için yardım' }));
+    expect(screen.getByText('Transkript nereden alınır?')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Yardımı kapat' }));
+    expect(screen.queryByText('Transkript nereden alınır?')).toBeNull();
+});
