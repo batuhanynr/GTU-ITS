@@ -10,11 +10,12 @@ const Header = ({ user, onLogout, onProfileClick }: {
         <header className="gtu-header">
             <div className="container">
                 <img src="/gtu-logo.png" alt={t('universityLogo')} className="gtu-logo" />
+                <span className="brand-title">{t('appName')}</span>
                 {user && (
                     <div className="header-user">
-                        <button type="button" className="header-profile" onClick={onProfileClick} title={t('settings')}>
+                        <button type="button" className="header-profile" onClick={onProfileClick} title={t('settings')} aria-label={t('settings')}>
                             <i className="fa-solid fa-circle-user"></i>
-                            <span className="header-profile-name">{(user.name || user.username).toUpperCase()}</span>
+                            <span className="header-profile-name">{(user.name || user.username)}</span>
                         </button>
                         {onLogout && (
                             <button className="header-logout" onClick={onLogout}>

@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../../forms/schemas';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
+import Ribbon from '../../components/Ribbon';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import authService from '../../services/authService';
 import './Login.css';
 
@@ -27,7 +28,7 @@ const Login = () => {
 
         try {
             const response = await authService.login(formData.email, formData.password);
-            console.log('Login successful:', response);
+
             
             // Check if user needs to change password
             if (response.user.requiresPasswordChange) {
@@ -55,21 +56,24 @@ const Login = () => {
     };
 
     return (
-        <>
-            <Header />
-            <div className="login-container">
-                <h1 className="system-title">{t('appName')}</h1>
+        <main className="entry">
+            <section className="entry-brand">
+                <img src="/gtu-logo.png" alt={t('universityLogo')} />
+                <h1>Staj Takip<br />Sistemi</h1>
+                <Ribbon />
+            </section>
+            <div className="entry-form">
                 <div className="login-box">
-                    <h2>{t('signIn')}</h2>
+                    <h2>Personel girişi</h2>
                     
-                    {error && <div className="error-message">{error}</div>}
+                    {error && <div role="alert" className="error-message">{error}</div>}
                     
                     <form noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
                             <label htmlFor="email">{t('email')}</label>
                             <input
                                 type="email"
-                                id="email"
+                                id="email" autoComplete="username"
                                 placeholder={t('emailHint')}
                                 {...register('email')}
                                 aria-invalid={Boolean(errors.email)}
@@ -83,7 +87,7 @@ const Login = () => {
                             <div className="password-field">
                                 <input
                                     type={showPassword ? 'text' : 'password'}
-                                    id="password"
+                                    id="password" autoComplete="current-password"
                                     placeholder={t('passwordHint')}
                                     {...register('password')}
                                     aria-invalid={Boolean(errors.password)}
@@ -95,7 +99,7 @@ const Login = () => {
                                     className="password-toggle"
                                     onClick={() => setShowPassword(value => !value)}
                                     aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-                                    tabIndex={-1}
+                                    disabled={loading}
                                 >
                                     <i className={showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
                                 </button>
@@ -115,10 +119,23 @@ const Login = () => {
                                 : t('login')}
                         </button>
                     </form>
+                    {import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true' && (
+                        <section className="pilot-links">
+                            <h3>Pilot ekranları</h3>
+                            <a href="/ogrenci"><GraduationCap /> Öğrenci portalı <ArrowRight /></a>
+                            {import.meta.env.VITE_DEMO_PASSWORD && (
+                                <div>{[['Komisyon', 'ceng_chair'], ['Üye', 'ceng_member1'], ['Yönetici', 'admin1']].map(([role, account]) =>
+                                    <button type="button" key={account} disabled={loading}
+                                        onClick={() => handleSubmit({ email: account + '@example.com', password: import.meta.env.VITE_DEMO_PASSWORD })}>
+                                        {role}
+                                    </button>)}</div>
+                            )}
+                        </section>
+                    )}
                 </div>
                 {(window.location.hostname === 'gtu-its.com.tr' || import.meta.env.VITE_STAGING === 'true') && <p className="login-environment">{t('staging')}</p>}
             </div>
-        </>
+        </main>
     );
 };
 

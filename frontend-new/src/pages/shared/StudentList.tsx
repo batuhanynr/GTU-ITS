@@ -1,3 +1,4 @@
+import { matchesStudent } from '../../services/matchesStudent';
 import type { ReportRequest } from '../../services/models';
 import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
@@ -16,6 +17,7 @@ const StudentList = () => {
     const { mutateAsync: generateReport } = useMutation({
         mutationFn: (data: ReportRequest) => api.post<Blob>('/internship/generate-report', data, { responseType: 'blob' }),
     });
+    const [query, setQuery] = useState('');
     const [gradeFilter, setGradeFilter] = useState('all');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [busy, setLoading] = useState(false);
@@ -23,6 +25,7 @@ const StudentList = () => {
 
     const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
     const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
+    const visible = students.filter(student => matchesStudent(student, query));
     const loading = busy || fetching;
     const error = actionError || termsError || studentsError;
 
@@ -111,6 +114,8 @@ const StudentList = () => {
 
             {/* Filtreler */}
             <div className="filters-card">
+                <input className="find-student" type="search" aria-label="Öğrenci ara" placeholder={t('studentSearch')}
+                    value={query} onChange={event => setQuery(event.target.value)} />
                 <div className="filter-row">
                     <div className="filter-group">
                         <label htmlFor="term-select">{t('selectTerm')}</label>
@@ -168,7 +173,7 @@ const StudentList = () => {
                 <div className="table-header-info">
                     <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || t('selectedTerm')}{t('listHeading')}</h3>
                     <span className="student-count">
-                        {loading ? t('loading') : t('studentCount', { length: students.length })}
+                        {loading ? t('loading') : t('studentCount', { length: visible.length })}
                     </span>
                 </div>
                 
@@ -197,13 +202,13 @@ const StudentList = () => {
                                 <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
-                        ) : students.length === 0 ? (
+                        ) : visible.length === 0 ? (
                             <tr>
                                 <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
-                            students.map(student => {
+                            visible.map(student => {
                                 if (!student.currentInternship) return null;
                                 
                                 const outOfRange = isOutOfTermRange(
@@ -238,6 +243,7 @@ const StudentList = () => {
                     </tbody>
                 </table>
                 
+                {query && <p>Arama yalnızca listeyi daraltır. Rapor, seçili dönem ve filtrelere göre hazırlanır.</p>}
                 <div className="table-footer">
                     <button
                         className="btn-generate-report"

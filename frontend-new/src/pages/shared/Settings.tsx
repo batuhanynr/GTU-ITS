@@ -12,7 +12,7 @@ export default function Settings({ user }: { user: User }) {
                     <h3>{t('accountSettings')}</h3>
                     <p><strong>{t('firstName')}</strong> {user.name || user.username}</p>
                     <p><strong>{t('emailLabel')}</strong> {user.email}</p>
-                    <p><strong>{t('roleLabel')}</strong> {user.role?.name}</p>
+                    <p><strong>{t('roleLabel')}</strong> {({ 'Commission Chair': 'Komisyon başkanı', 'Commission Member': 'Komisyon üyesi', 'General Admin': 'Genel yönetici' } as Record<string, string>)[user.role.name] || user.role.name}</p>
                     {user.department && <p><strong>{t('departmentLabel')}</strong> {user.department.name}</p>}
                 </div>
                 <div className="card">
@@ -24,7 +24,7 @@ export default function Settings({ user }: { user: User }) {
                 </div>
                 <div className="card">
                     <h3>{t('language')}</h3>
-                    <select className="settings-select" defaultValue="tr">
+                    <select aria-label={t('language')} className="settings-select" defaultValue="tr">
                         <option value="tr">{t('turkish')}</option>
                         <option value="en" disabled>{t('englishSoon')}</option>
                     </select>

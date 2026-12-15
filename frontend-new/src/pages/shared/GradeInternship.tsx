@@ -5,8 +5,10 @@ import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useTerms } from '../../hooks/useTerms';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useToast } from '../../hooks/useToast';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './GradeInternship.css';
+import OriginalDocument from '../../components/OriginalDocument';
+import { matchesStudent } from '../../services/matchesStudent';
 
 
 const GradeInternship = () => {
@@ -41,18 +43,14 @@ const GradeInternship = () => {
         setter(value);
     };
 
-    // Filtreleme (local search only)
-    const filteredStudents = students.filter(student => {
-        // İsim araması
-        if (searchQuery.trim() !== '') {
-            const query = searchQuery.toLowerCase();
-            if (!student.name.toLowerCase().includes(query) && 
-                !student.id.includes(query)) {
-                return false;
-            }
-        }
-        return true;
-    });
+    useEffect(() => {
+        if (!isDirty) return;
+        const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isDirty]);
+
+    const filteredStudents = students.filter(student => matchesStudent(student, searchQuery));
 
     const markEdited = (internshipId: number) => setEditedIds(prev => new Set(prev).add(internshipId));
 
@@ -85,6 +83,10 @@ const GradeInternship = () => {
         try {
             // Collect all modified grades from the full loaded list, not just search-visible rows.
             const gradesToSubmit: GradeUpdate[] = [];
+            if (students.some(student => editedIds.has(student.currentInternship?.id) && !getGradeValue(student))) {
+                showToast('Açıklama eklediğiniz öğrencilerin notunu da seçin.', 'warning');
+                return;
+            }
 
             students.forEach(student => {
                 const internshipId = student.currentInternship?.id;
@@ -122,14 +124,10 @@ const GradeInternship = () => {
                 return;
             }
 
-            setSaving(true); // block further submits and term/filter changes until this finishes
-
-            console.log('Submitting grades:', gradesToSubmit);
+            setSaving(true);
 
             // Submit bulk grades
             const response = await saveGrades(gradesToSubmit);
-
-            console.log('Grade submission response:', response.data);
 
             const { successCount, errorCount, errors } = response.data;
             if (errorCount > 0) {
@@ -236,9 +234,9 @@ const GradeInternship = () => {
     };
 
     return (
-        <div>
-            <h2>{t('gradeInternships')}</h2>
-            <p>{t('gradingDescription')}</p>
+        <div className="review" data-unsaved={isDirty}>
+            <h2>Staj değerlendirme</h2>
+            <p>Öğrencilerin notlarını seçin, ardından değişiklikleri birlikte kaydedin.</p>
 
             {error && <div className="error-message">{error}</div>}
 
@@ -291,16 +289,17 @@ const GradeInternship = () => {
 
                 {/* Arama Çubuğu */}
                 <div className="search-bar">
+                    <label htmlFor="grade-search">Öğrenci ara</label>
                     <i className="fa-solid fa-search"></i>
                     <input 
                         type="text"
-                        placeholder={t('studentSearch')}
+                        id="grade-search" aria-label="Öğrenci ara" placeholder="Öğrenci adı veya numarası"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         disabled={loading || saving}
                     />
                     {searchQuery && (
-                        <button className="clear-search" onClick={() => setSearchQuery('')}>
+                        <button className="clear-search" aria-label="Aramayı temizle" onClick={() => setSearchQuery('')}>
                             <i className="fa-solid fa-times"></i>
                         </button>
                     )}
@@ -310,34 +309,26 @@ const GradeInternship = () => {
             {/* Puanlama Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
-                    <h3>{terms.find(t => t.id === Number(selectedTermId))?.name || t('term')}{t('gradeHeading')}</h3>
+                    <h3>{gradeFilter === 'ungraded' ? 'Not bekleyen stajlar' : 'Staj kayıtları'}</h3>
                     <span className="student-count">{filteredStudents.length}{t('studentsCount')}</span>
                 </div>
                 
-                <div className="info-legend">
-                    <span className="legend-item">
-                        <span className="legend-box out-of-range"></span>{t('outsideTerm')}</span>
-                </div>
-
                 {loading ? (
                     <div style={{ textAlign: 'center', padding: '30px' }}>{t('loading')}</div>
                 ) : (
-                    <table className="styled-table grading-table">
+                    <div className="grade-scroll"><table className="styled-table grading-table">
                         <thead>
                             <tr>
-                                <th style={{width: '10%'}}>{t('number')}</th>
-                                <th style={{width: '15%'}}>{t('name')}</th>
-                                <th style={{width: '15%'}}>{t('internshipCompany')}</th>
-                                    <th style={{width: '10%'}}>{t('start')}</th>
-                                <th style={{width: '10%'}}>{t('end')}</th>
-                                <th style={{width: '12%'}}>{t('grade')}</th>
-                                <th style={{width: '28%'}}>{t('optionalNote')}</th>
+                                <th>Öğrenci</th>
+                                <th>Staj yeri ve tarihleri</th>
+                                <th>{t('grade')}</th>
+                                <th>{t('optionalNote')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredStudents.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
+                                    <td colSpan={4} style={{ textAlign: 'center', padding: '30px' }}>
                                         <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                                 </tr>
                             ) : (
@@ -352,27 +343,34 @@ const GradeInternship = () => {
                                     
                                     return (
                                         <tr key={`${student.id}-${internship.id}`} className={outOfRange ? 'out-of-term-range' : ''}>
-                                            <td>{student.id}</td>
-                                            <td>{student.name}</td>
-                                            <td>{internship.company || 'N/A'}</td>
-                                            <td>{internship.startDate ? new Date(internship.startDate).toLocaleDateString('tr-TR') : 'N/A'}</td>
-                                            <td>{internship.endDate ? new Date(internship.endDate).toLocaleDateString('tr-TR') : 'N/A'}</td>
                                             <td>
-                                                <select
-                                                    className="grade-select"
-                                                    value={getGradeValue(student)}
-                                                    onChange={(e) => handleGradeChange(internship.id, e.target.value)}
-                                                    disabled={saving}
-                                                >
-                                                    <option value="">{t('chooseOption')}</option>
-                                                    <option value="S">{t('passOption')}</option>
-                                                    <option value="U">{t('failOption')}</option>
-                                                </select>
+                                                <strong>{student.name}</strong>
+                                                <small>{student.studentNumber || student.id}</small>
+                                                {internship.hasOriginalDocument && <OriginalDocument internship={internship} />}
+                                            </td>
+                                            <td>
+                                                {internship.company || '—'}
+                                                <small>{[internship.startDate, internship.endDate].map(date =>
+                                                    date ? new Date(date).toLocaleDateString('tr-TR') : '—'
+                                                ).join(' – ')}</small>
+                                                {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}
+                                            </td>
+                                            <td>
+                                                <div className="grade-options" role="group" aria-label={student.name + ' notu'}>
+                                                    {['S', 'U'].map(value => (
+                                                        <button key={value} type="button" value={value}
+                                                            disabled={saving}
+                                                            aria-pressed={getGradeValue(student) === value}
+                                                            onClick={() => handleGradeChange(internship.id, value)}>
+                                                            {value === 'S' ? 'Başarılı' : 'Başarısız'}
+                                                        </button>
+                                                    ))}
+                                                </div>
                                             </td>
                                             <td>
                                                 <input
                                                     type="text"
-                                                    className="note-input"
+                                                    className="note-input" aria-label={student.name + " açıklaması"}
                                                     placeholder={t('noteHint')}
                                                     value={getNoteValue(student)}
                                                     onChange={(e) => handleNoteChange(internship.id, e.target.value)}
@@ -384,14 +382,17 @@ const GradeInternship = () => {
                                 })
                             )}
                         </tbody>
-                    </table>
+                    </table></div>
                 )}
                 
-                <div className="table-footer">
-                    <button 
+                <div className="table-footer" hidden={!isDirty}>
+                    <span role="status">{editedIds.size} kayıtta değişiklik var</span>
+                    <button className="action" disabled={saving}
+                        onClick={() => changeFilter(setGradeFilter, gradeFilter)}>Geri al</button>
+                    <button
                         className="btn-save-grades" 
                         onClick={handleSaveGrades}
-                        disabled={loading || saving}
+                        disabled={loading || saving || !isDirty}
                     >
                         <i className="fa-solid fa-save"></i>{t('saveGrades')}</button>
                 </div>
@@ -399,7 +400,7 @@ const GradeInternship = () => {
 
             {/* Toast Notification */}
             {toast.show && (
-                <div className={`toast-notification toast-${toast.type}`}>
+                <div role="status" className={`toast-notification toast-${toast.type}`}>
                     <div className="toast-content">
                         <i className={`fa-solid fa-${
                             toast.type === 'success' ? 'check-circle' :
@@ -409,7 +410,7 @@ const GradeInternship = () => {
                         }`}></i>
                         <span>{toast.message}</span>
                     </div>
-                    <button className="toast-close" onClick={dismissToast}>
+                    <button aria-label="Bildirimi kapat" className="toast-close" onClick={dismissToast}>
                         <i className="fa-solid fa-times"></i>
                     </button>
                 </div>

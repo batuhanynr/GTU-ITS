@@ -7,12 +7,14 @@ import AdminDashboard from './pages/Admin/AdminDashboard';
 import ChairDashboard from './pages/Chair/ChairDashboard';
 import MemberDashboard from './pages/Member/MemberDashboard';
 import './App.css';
+import StudentPortal from './pages/StudentPortal';
 
 function App() {
   return (
     <Router>
       <div className="App">
         <Routes>
+          {import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true' && <Route path="/ogrenci" element={<StudentPortal />} />}
           <Route path="/" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/change-password" element={<ProtectedRoute passwordChange><ChangePassword /></ProtectedRoute>} />
