@@ -1,3 +1,5 @@
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+import '@fortawesome/fontawesome-free/css/solid.min.css';
 import { t } from '../i18n';
 import type { User } from '../services/models';
 
@@ -24,11 +26,6 @@ const Header = ({ user, onLogout, onProfileClick }: {
                         )}
                     </div>
                 )}
-            </div>
-            <div className="gtu-strip-container">
-                <div className="strip strip-orange"></div>
-                <div className="strip strip-red"></div>
-                <div className="strip strip-blue"></div>
             </div>
         </header>
     );

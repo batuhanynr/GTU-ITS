@@ -307,14 +307,14 @@ const GradeInternship = () => {
             </div>
 
             {/* Puanlama Tablosu */}
-            <div className="table-container-card">
+            <div className="table-container-card" aria-busy={loading || saving}>
                 <div className="table-header-info">
                     <h3>{gradeFilter === 'ungraded' ? 'Not bekleyen stajlar' : 'Staj kayıtları'}</h3>
                     <span className="student-count">{filteredStudents.length}{t('studentsCount')}</span>
                 </div>
                 
                 {loading ? (
-                    <div style={{ textAlign: 'center', padding: '30px' }}>{t('loading')}</div>
+                    <div role="status" className="route-loading">{t('loading')}</div>
                 ) : (
                     <div className="grade-scroll"><table className="styled-table grading-table">
                         <thead>
@@ -342,7 +342,7 @@ const GradeInternship = () => {
                                     );
                                     
                                     return (
-                                        <tr key={`${student.id}-${internship.id}`} className={outOfRange ? 'out-of-term-range' : ''}>
+                                        <tr key={`${student.id}-${internship.id}`} data-edited={editedIds.has(internship.id)} className={outOfRange ? 'out-of-term-range' : ''}>
                                             <td>
                                                 <strong>{student.name}</strong>
                                                 <small>{student.studentNumber || student.id}</small>
@@ -394,7 +394,7 @@ const GradeInternship = () => {
                         onClick={handleSaveGrades}
                         disabled={loading || saving || !isDirty}
                     >
-                        <i className="fa-solid fa-save"></i>{t('saveGrades')}</button>
+                        <i className="fa-solid fa-save"></i>{saving ? 'Kaydediliyor…' : t('saveGrades')}</button>
                 </div>
             </div>
 

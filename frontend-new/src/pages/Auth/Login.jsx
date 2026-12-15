@@ -5,7 +5,7 @@ import { loginSchema } from '../../forms/schemas';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Ribbon from '../../components/Ribbon';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, GraduationCap } from 'lucide-react';
 import authService from '../../services/authService';
 import './Login.css';
 
@@ -51,10 +51,6 @@ const Login = () => {
         }
     };
 
-    const handleForgotPassword = () => {
-        navigate('/forgot-password');
-    };
-
     return (
         <main className="entry">
             <section className="entry-brand">
@@ -68,7 +64,7 @@ const Login = () => {
                     
                     {error && <div role="alert" className="error-message">{error}</div>}
                     
-                    <form noValidate onSubmit={submit(handleSubmit)}>
+                    <form aria-busy={loading} noValidate onSubmit={submit(handleSubmit)}>
                         <div className="input-group">
                             <label htmlFor="email">{t('email')}</label>
                             <input
@@ -101,13 +97,13 @@ const Login = () => {
                                     aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                                     disabled={loading}
                                 >
-                                    <i className={showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
                             </div>
                             {errors.password && <span role="alert">{errors.password.message}</span>}
                         </div>
                         <div className="forgot-password">
-                            <a href="#!" onClick={handleForgotPassword}>{t('forgotPassword')}</a>
+                            <a href="/forgot-password">{t('forgotPassword')}</a>
                         </div>
                         <button
                             type="submit"
@@ -115,8 +111,8 @@ const Login = () => {
                             disabled={loading}
                         >
                             {loading
-                                ? <><i className="fa-solid fa-spinner fa-spin"></i> {t('signingIn')}</>
-                                : t('login')}
+                                ? t('signingIn')
+                                : <>{t('login')} <ArrowRight size={19} aria-hidden /></>}
                         </button>
                     </form>
                     {import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true' && (

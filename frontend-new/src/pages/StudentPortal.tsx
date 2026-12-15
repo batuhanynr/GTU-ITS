@@ -1,7 +1,7 @@
 import SchedulePanel from '../obs/SchedulePanel';
 import { type Group, readTimetable } from '../obs/schedule';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, FileText, FileUp, FileSpreadsheet, RotateCcw } from 'lucide-react';
+import { ArrowLeft, FileText, FileUp, FileSpreadsheet, RotateCcw, CheckCircle2, Plus } from 'lucide-react';
 import Ribbon from '../components/Ribbon';
 
 const types = ['Staj başvuru formu', 'Transkript', 'Ders programı', 'Staj raporu', 'Dilekçe'];
@@ -11,7 +11,7 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
     label: string;
     onChange: (exists: boolean) => void;
     locked: boolean;
-    onSchedule?: (groups: Group[]) => void;
+    onSchedule?: (file?: File) => Promise<void>;
 }) {
     const [busy, setBusy] = useState(false);
     const [file, setFile] = useState<File>();
@@ -28,8 +28,7 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
         if (onSchedule) {
             setBusy(true);
             try {
-                const groups = next ? await readTimetable(next) : [];
-                onSchedule(groups);
+                await onSchedule(next);
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Dosya okunamadı.');
                 return;
@@ -44,8 +43,8 @@ function DocumentRow({ label, onChange, locked, onSchedule }: {
         setFile(next);
         onChange(Boolean(next));
     }
-    return <div className="document-row">
-        {onSchedule ? <FileSpreadsheet size={25} aria-hidden /> : <FileText size={25} aria-hidden />}
+    return <div className="document-row" data-ready={Boolean(file)} aria-busy={busy}>
+        {file ? <CheckCircle2 size={25} aria-label="Dosya seçildi" /> : onSchedule ? <FileSpreadsheet size={25} aria-hidden /> : <FileText size={25} aria-hidden />}
         <div>
             <strong>{label}{onSchedule && ' (Excel veya CSV)'}</strong>
             {file ? <a href={url} download={onSchedule ? file.name : undefined} target="_blank" rel="noreferrer">{file.name} · {onSchedule ? 'İndir' : 'Aç'}</a>
@@ -76,8 +75,17 @@ export default function StudentPortal() {
     const [present, setPresent] = useState<Record<string, boolean>>({});
     const [extra, setExtra] = useState(false);
     const [sent, setSent] = useState(false);
+    const [reading, setReading] = useState(false);
     const [groups, setGroups] = useState<Group[]>([]);
     const remaining = types.slice(0, 3).filter(label => !present[label]);
+    async function loadSchedule(file?: File) {
+        setReading(true);
+        try {
+            setGroups(file ? await readTimetable(file) : []);
+        } finally {
+            setReading(false);
+        }
+    }
     const needsDays = groups.some(group => !group.day);
     return <div className="portal">
         <header className="gtu-header">
@@ -97,17 +105,20 @@ export default function StudentPortal() {
             <p className="notice"><strong>Örnek başvuru.</strong> Dosyalar yalnızca bu sekmede açılır. Sayfadan ayrıldığınızda seçimler silinir.</p>
             <div className="student-grid">
                 <section className="documents">
-                    <h2>Başvuru belgeleri</h2>
+                    <div className="document-heading">
+                        <h2>Başvuru belgeleri</h2>
+                        <span>{3 - remaining.length} / 3 belge seçildi</span>
+                    </div>
                     {types.slice(0, extra ? types.length : 3).map(label =>
-                        <DocumentRow key={label} label={label} locked={sent} onSchedule={label === types[2] ? setGroups : undefined} onChange={exists => {
+                        <DocumentRow key={label} label={label} locked={sent} onSchedule={label === types[2] ? loadSchedule : undefined} onChange={exists => {
                             setPresent(prev => ({ ...prev, [label]: exists }));
                         }} />)}
-                    {!extra && !sent && <button className="extra" onClick={() => setExtra(true)}>Rapor veya dilekçe ekle</button>}
+                    {!extra && !sent && <button className="extra" onClick={() => setExtra(true)}><Plus size={18} /> Rapor veya dilekçe ekle</button>}
                     <div className="submission">
                         <p role="status">{sent ? 'Örnek başvuru incelemede. Komisyona veri iletilmedi.' :
                             remaining.length ? remaining.length + ' zorunlu belge eksik' : needsDays ? 'Ders günlerini seçin.' : 'Zorunlu belgeler tamamlandı.'}</p>
                         {sent ? <button onClick={() => setSent(false)}><RotateCcw size={18} /> Düzenle</button> :
-                            <button className="primary" disabled={!!remaining.length || needsDays} onClick={() => setSent(true)}>Gönderimi dene</button>}
+                            <button className="primary" disabled={reading || !!remaining.length || needsDays} onClick={() => setSent(true)}>Gönderimi dene</button>}
                     </div>
                 </section>
                 <SchedulePanel groups={groups} change={setGroups} locked={sent} />

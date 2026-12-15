@@ -2,7 +2,7 @@ import type { ReactNode, CSSProperties, MouseEvent as ReactMouseEvent } from 're
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { t } from '../../i18n';
 import { CurrentUser } from '../../services/currentUser';
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import Settings from './Settings';
@@ -16,13 +16,15 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     const user = useContext(CurrentUser);
     const navigate = useNavigate();
     const [activePage, setActivePage] = useState('home');
+    const content = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const canLeave = () => !document.querySelector('[data-unsaved="true"]') || window.confirm(t('discardEdits'));
     const go = (id: string) => {
         if (id !== activePage && !canLeave()) return;
         setActivePage(id);
         setOpen(false);
-        document.querySelector('.content-area')?.scrollTo(0, 0);
+        content.current?.scrollTo(0, 0);
+        if (open) content.current?.focus({ preventScroll: true });
     };
     const [collapsed, setCollapsed] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
@@ -109,7 +111,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
 
                 {/* Main Content */}
                 <main className="main-content">
-                    <div className="content-area">
+                    <div className="content-area" ref={content} tabIndex={-1}>
                         {renderScreen()}
                     </div>
                 </main>

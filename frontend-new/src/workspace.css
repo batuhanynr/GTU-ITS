@@ -2,7 +2,9 @@
     --ink: #102642;
     --muted: #4a6079;
     --line: #d7e0eb;
-    --blue: #094a96;
+    --blue: #193c89;
+    --orange: #ff7110;
+    --red: #cc0b3c;
     --paper: #f5f8fc;
     font-size: 16px;
 }
@@ -12,9 +14,9 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .App input::placeholder { color: #607086; opacity: 1; }
 .entry { min-height: 100dvh; display: grid; grid-template-columns: 51% 1fr; background: white; }
 .entry-brand { position: relative; background: #eef5ff; padding: 7% 12%; overflow: hidden; }
-.entry-brand img { width: 126px; }
+.entry-brand img { width: 148px; }
 .entry-brand h1 { position: relative; z-index: 1; font-size: clamp(3rem,6vw,6rem); line-height: 1.04; letter-spacing: -.04em; margin: 14vh 0 240px; color: #0b3467; font-weight: 650; }
-.ribbon { position: absolute; inset: auto 0 0; width: 100%; height: 48%; pointer-events: none; }
+.ribbon { position: absolute; inset: auto 0 0; width: 100%; height: 44%; pointer-events: none; }
 .entry-form { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; }
 .entry .login-box { padding: 0; box-shadow: none; max-width: 400px; }
 .entry .login-box h2 { text-align: left; font-size: 2rem; font-weight: 650; letter-spacing: -.03em; color: var(--ink); }
@@ -53,7 +55,12 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .gtu-header .container { align-items: center; padding: 12px 26px; }
 .gtu-logo { height: 56px; }
 .brand-title { padding-left: 20px; border-left: 1px solid var(--line); font-size: 1.28rem; font-weight: 650; letter-spacing: -.02em; color: var(--ink); margin-right: auto; }
-.gtu-strip-container { display: none; }
+.gtu-header::after {
+    content: "";
+    display: block;
+    height: 8px;
+    background: linear-gradient(var(--orange) 0 2px, white 2px 3px, var(--red) 3px 5px, white 5px 6px, var(--blue) 6px);
+}
 .header-profile, .header-logout { font-size: 1rem; min-height: 44px; color: var(--ink); }
 .header-logout { background: white; border: 1px solid var(--line); padding: 8px 15px; border-radius: 8px; }
 .header-logout:hover, .sidebar-toggle:hover { color: var(--blue); background: #edf4ff; }
@@ -95,7 +102,8 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .styled-table { font-size: 1rem; color: var(--ink); min-width: 840px; }
 .content-area .styled-table :is(td,th) { font-size: .98rem; padding: 14px 10px; border: none; border-bottom: 1px solid var(--line); }
 .content-area .styled-table th { color: #334962; background: #edf3f9; font-weight: 600; text-transform: none; }
-.content-area .styled-table tr:not(.out-of-term-range):hover td { background: #f4f9ff; }
+.content-area .styled-table tr:not(.out-of-term-range):is(:hover,:focus-within) td { background: #edf4ff; }
+.review .styled-table tr[data-edited=true]:not(.out-of-term-range) td { background: #fff8e9; }
 .content-area .table-header-info h3 { font-size: 1.3rem; color: var(--ink); letter-spacing: -.02em; }
 .content-area .student-count { color: #084686; background: #eaf3ff; font-size: 1rem; }
 .review .grade-scroll { overflow-x: auto; }
@@ -149,7 +157,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .portal main { max-width: 1210px; margin: 0 auto; padding: 36px 28px; }
 .student-heading { position: relative; padding: 32px; background: #e3efff; border-radius: 16px; overflow: hidden; }
 .student-heading p { margin: 0 0 16px; font-size: 1.08rem; }
-.student-heading .ribbon { left: 52%; width: 48%; height: 100%; }
+.student-heading .ribbon { mask-image: linear-gradient(to right, transparent, black 20%); left: 52%; width: 48%; height: 100%; }
 .portal .notice { color: var(--muted); margin: 20px 0 26px; line-height: 1.55; }
 .student-grid { display: grid; grid-template-columns: 1.9fr 1fr; gap: 24px; align-items: start; }
 .documents, .schedule { padding: 26px; background: white; border: 1px solid var(--line); border-radius: 14px; }
@@ -171,7 +179,8 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .schedule h3:last-of-type { color: #126046; }
 @media(max-width: 980px) {
     .student-grid { grid-template-columns: 1fr; }
-    .student-heading .ribbon { display: none; }
+    .portal .student-heading { padding-bottom: 98px; }
+    .student-heading .ribbon { left: 0; width: 100%; height: 90px; mask-image: none; }
 }
 @media(max-width: 600px) {
     .portal main, .documents, .schedule, .student-heading { padding: 18px; }
@@ -193,9 +202,10 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .styled-table td > button:hover, .grade-options button:hover { background: #edf4ff; }
 .content-area .styled-table td > button + button { margin-top: 4px; color: #9f2622; }
 .grade-options { display: flex; gap: 7px; }
+.grade-options button { position: relative; padding-inline: 23px 12px; }
 .grade-options button[aria-pressed=true] { background: #086144; color: white; border-color: transparent; }
 .grade-options button[value=U][aria-pressed=true] { background: #a32821; }
-.grade-options button[aria-pressed=true]::before { content: ''; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -3px 8px 0 0; }
+.grade-options button[aria-pressed=true]::before { position: absolute; left: 11px; content: ''; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -3px 8px 0 0; }
 .review .grading-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .date-warning { color: #9f2622; }
 .review .table-container-card { overflow: visible; }
@@ -237,4 +247,43 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .review .table-footer .action { min-height: 44px; padding: 8px; }
     .content-area:not(:has(.review)) .table-footer { flex-wrap: wrap; gap: 8px; }
     .content-area .styled-table:not(.grading-table) :is(td,th) { white-space: normal; }
+}
+
+.route-loading { margin: auto; padding: 32px; color: var(--muted); text-align: center; }
+.document-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 18px; }
+.document-heading h2 { margin: 0; }
+.document-heading span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.document-row[data-ready=true] > svg { color: #086144; }
+.document-row .file-actions { flex-wrap: wrap; justify-content: flex-end; }
+.document-row > div:first-of-type { min-width: 0; }
+.portal .document-row .file-actions button { white-space: nowrap; }
+.portal .document-row a, .portal .document-row .guide-link { text-underline-offset: 4px; }
+.portal .document-row .guide-link { min-height: 36px; }
+.App :is(button, a, input, select, textarea, summary) {
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.App :is(button,a,summary):focus-visible { outline: 3px solid #135ec1; outline-offset: 3px; }
+.App :is(input,select,textarea):focus-visible { border-color: var(--blue); outline: 2px solid #3073c8; outline-offset: 1px; box-shadow: none; }
+.entry [aria-invalid=true] { border-color: #ae2739; }
+.entry .input-group [role=alert] { display: block; margin-top: 7px; }
+.App button:not(:disabled):active, .pilot-links a:active { box-shadow: inset 0 0 0 2px currentColor; }
+@media (hover: hover) {
+    .App :is(input,select,textarea):not(:disabled):not([aria-invalid=true]):hover { border-color: #3962a1; }
+    .App :is(.pilot-links,.portal) :is(button,a):not(:disabled):hover, .App .action:hover { border-color: var(--blue); }
+    .portal a:hover, .portal summary:hover, .portal .guide-link:hover { color: #091f55; text-decoration: underline; text-underline-offset: 4px; }
+    .task-nav button:not([aria-current]):hover { background: #e5eeff; color: #0e3279; }
+    .grade-options button[value=S][aria-pressed=false]:hover { background: #e3f5ee; border-color: #086144; color: #07583e; }
+    .grade-options button[value=U][aria-pressed=false]:hover { background: #ffefee; border-color: #aa332b; color: #94211d; }
+    .document-row:has(.file-actions button:hover) > svg { color: var(--blue); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .App *, .App *::before, .App *::after { transition: none !important; animation: none !important; }
+}
+.App .content-area .search-bar input::placeholder { color: #596d85; }
+.content-area .review .grade-options button:focus-visible { outline-offset: 2px; }
+.content-area .review .table-footer { scroll-margin-bottom: 84px; }
+.content-area:has(.review[data-unsaved=true]) { scroll-padding-bottom: 96px; }
+@media (max-width: 600px) {
+    .portal .document-row .file-actions { justify-content: start; }
+    .portal .document-row .file-actions button { padding-inline: 10px; }
 }
