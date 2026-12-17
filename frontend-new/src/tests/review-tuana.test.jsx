@@ -23,7 +23,7 @@ beforeEach(()=>{
 });
 afterEach(()=>vi.restoreAllMocks());
 async function mount(Component,rows=separate){api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:rows}));const result=render(<Component/>);await screen.findAllByText('Alice Test');return result;}
-function grade(name,value){fireEvent.change(within(screen.getByText(name).closest('tr')).getByRole('combobox'),{target:{value}});}
+function grade(name,value){fireEvent.click(within(screen.getByText(name).closest('tr')).getByRole('button', {name: value === 'S' ? 'Başarılı' : 'Başarısız'}));}
 const gradeCall=()=>api.post.mock.calls.find(([url])=>url.endsWith('grade-internships-bulk'));
 const reportCall=()=>api.post.mock.calls.find(([url])=>url.endsWith('generate-report'));
 async function early(Component,errors=false){
@@ -41,7 +41,7 @@ async function early(Component,errors=false){
 }
 describe.each([['Başkan',ChairGrade],['Üye',MemberGrade]])('%s not ekranı',(_,Component)=>{
  test('Kaydet isteğinde staj IDsi bulunur',async()=>{await mount(Component);grade('Alice Test','S');fireEvent.click(screen.getByText('Tüm Notları Kaydet'));await waitFor(()=>expect(gradeCall()).toBeTruthy());expect(gradeCall()[1].grades[0].internshipId).toBe(101);});
- test('Filtre iptali kaydedilmemiş notu korur',async()=>{await mount(Component);grade('Alice Test','S');fireEvent.change(screen.getByLabelText('Puana Göre Filtrele:'),{target:{value:'all'}});expect(window.confirm).toHaveBeenCalled();expect(screen.getByLabelText('Puana Göre Filtrele:')).toHaveValue('ungraded');expect(within(screen.getByText('Alice Test').closest('tr')).getByRole('combobox')).toHaveValue('S');});
+ test('Filtre iptali kaydedilmemiş notu korur',async()=>{await mount(Component);grade('Alice Test','S');fireEvent.change(screen.getByLabelText('Puana Göre Filtrele:'),{target:{value:'all'}});expect(window.confirm).toHaveBeenCalled();expect(screen.getByLabelText('Puana Göre Filtrele:')).toHaveValue('ungraded');expect(within(screen.getByText('Alice Test').closest('tr')).getByRole('button', {name:'Başarılı'})).toHaveAttribute('aria-pressed','true');});
  test('Aramada gizlenen öğrencinin notu da gönderilir',async()=>{await mount(Component);grade('Alice Test','S');grade('Bob Test','U');fireEvent.change(screen.getByPlaceholderText(/Öğrenci adı veya numarası/),{target:{value:'Alice'}});fireEvent.click(screen.getByText('Tüm Notları Kaydet'));await waitFor(()=>expect(gradeCall()).toBeTruthy());expect(gradeCall()[1].grades).toHaveLength(2);});
  test('Kısmi hata mesajı başarısız öğrenciyi gösterir',async()=>{await mount(Component);grade('Alice Test','S');grade('Bob Test','U');api.post.mockResolvedValue({data:{successCount:1,errorCount:1,errors:[{internshipId:102,studentId:'1002',error:'Test failure'}]}});fireEvent.click(screen.getByText('Tüm Notları Kaydet'));await waitFor(()=>expect(document.querySelector('.toast-notification')).toBeTruthy());expect(document.querySelector('.toast-notification').textContent).toContain('Bob Test');expect(document.querySelector('.toast-notification').textContent).toContain('kaydedilemedi');});
 });

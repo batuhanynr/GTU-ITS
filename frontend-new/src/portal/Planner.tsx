@@ -1,0 +1,243 @@
+import { useState, useEffect, useMemo } from 'react';
+import { CalendarDays, CircleHelp } from 'lucide-react';
+import DocumentHelp from '../pages/DocumentHelp';
+import { readTimetable, weekdays, type Group } from '../obs/schedule';
+import { client, errorText, date, type Term, type Plan, type Run } from './model';
+
+export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
+  const [termId, choose] = useState(terms[0]?.id);
+  const term = terms.find((t) => t.id === termId);
+  const [start, from] = useState(''),
+    [end, to] = useState('');
+  const [mode, change] = useState('BREAK');
+  const [groups, load] = useState<Group[]>([]);
+  const [off, exclude] = useState<number[]>([]);
+  const [help, show] = useState(false);
+  const [error, fail] = useState('');
+  const [reading, read] = useState(false);
+  const [result, set] = useState<{ key: string; plan?: Plan; error?: string }>();
+  const ready = mode === 'BREAK' || (groups.length > 0 && groups.every((g) => g.day));
+  const input = useMemo(() => {
+    const classes =
+      mode === 'BREAK'
+        ? []
+        : groups.map((g) => ({
+            day: weekdays.indexOf(g.day) + 1,
+            codes: [...new Set(g.lessons.map((l) => l.code))],
+          }));
+    const work = [1, 2, 3, 4, 5].filter(
+      (day) => mode === 'BREAK' || (!off.includes(day) && !classes.some((c) => c.day === day)),
+    );
+    return { termId, mode, start, end, classes, work };
+  }, [groups, mode, off, termId, start, end]);
+  const key = JSON.stringify(input);
+  useEffect(() => {
+    if (!start || !ready) return;
+    const abort = new AbortController();
+    client
+      .post('/calendar', { ...input, end: end || start }, { signal: abort.signal })
+      .then((r) => set({ key, plan: r.data }))
+      .catch((e) => {
+        if (!abort.signal.aborted) set({ key, error: errorText(e) });
+      });
+    return () => abort.abort();
+  }, [key, input, start, end, ready]);
+  const plan = result?.key === key ? result.plan : undefined;
+  if (!term) return <p>Tanımlı dönem yok. Komisyonla iletişime geçin.</p>;
+  const bounds = { min: term.startDate.slice(0, 10), max: term.endDate.slice(0, 10) };
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        run(() =>
+          client.post('/applications', { ...input, company: data.get('company'), order: data.get('order') }),
+        );
+      }}
+    >
+      <h2>
+        <CalendarDays /> Staj planı
+      </h2>
+      <div className="pf-grid">
+        <label>
+          Staj
+          <select name="order">
+            <option value="STAJ1">1. Staj</option>
+            <option value="STAJ2">2. Staj</option>
+          </select>
+        </label>
+        <label>
+          Firma
+          <input name="company" required minLength={2} maxLength={140} placeholder="Firma adı" />
+        </label>
+        <label>
+          Dönem
+          <select
+            value={termId}
+            onChange={(e) => {
+              choose(+e.target.value);
+              from('');
+              to('');
+            }}
+          >
+            {terms.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Çalışma düzeni
+          <select value={mode} onChange={(e) => change(e.target.value)}>
+            <option value="BREAK">Tatilde · hafta içi</option>
+            <option value="TERM">Dönem içinde · OBS ile</option>
+          </select>
+        </label>
+        <label>
+          Başlangıç
+          <input type="date" required {...bounds} value={start} onChange={(e) => from(e.target.value)} />
+        </label>
+        <label>
+          Bitiş
+          <input
+            type="date"
+            required
+            {...bounds}
+            min={start || bounds.min}
+            value={end}
+            onChange={(e) => to(e.target.value)}
+          />
+        </label>
+      </div>
+      <p>
+        Dönem aralığı {date(bounds.min)} – {date(bounds.max)}. Hafta sonları, resmî tatiller ve yarım günler
+        sayılmaz.
+      </p>
+      {mode === 'TERM' && (
+        <>
+          <div className="pf-row">
+            <label>
+              OBS ders programı · Excel veya CSV
+              <input
+                type="file"
+                disabled={reading}
+                accept=".xlsx,.csv"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  read(true);
+                  load([]);
+                  exclude([]);
+                  fail('');
+                  try {
+                    load(await readTimetable(file));
+                  } catch (err) {
+                    fail(errorText(err));
+                  } finally {
+                    read(false);
+                  }
+                }}
+              />
+            </label>
+            <button type="button" onClick={() => show(!help)}>
+              <CircleHelp size={18} /> Nasıl indirilir?
+            </button>
+          </div>
+          {help && <DocumentHelp topic="Ders programı" close={() => show(false)} />}
+          {error && <p role="alert">{error}</p>}
+          {groups.length > 0 && (
+            <>
+              <p>OBS günlerini kontrol edin. Dosyadan okunan ders kodları ve günler komisyonla paylaşılır.</p>
+              {groups.map((g, i) => (
+                <label key={i} className="pf-row">
+                  {input.classes[i].codes.join(', ')}
+                  <select
+                    value={g.day}
+                    onChange={(e) => {
+                      exclude([]);
+                      load(groups.map((v, j) => (i === j ? { ...v, day: e.target.value } : v)));
+                    }}
+                  >
+                    <option value="">Gün seçin</option>
+                    {weekdays.map((d) => (
+                      <option key={d} disabled={groups.some((v, j) => j !== i && v.day === d)}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </>
+          )}
+          {ready && (
+            <>
+              <h3>Çalışacağınız günler</h3>
+              <div className="pf-week">
+                {weekdays.slice(0, 5).map((name, i) => {
+                  const day = i + 1,
+                    busy = input.classes.some((c) => c.day === day);
+                  return (
+                    <button
+                      type="button"
+                      key={day}
+                      disabled={busy}
+                      aria-pressed={input.work.includes(day)}
+                      onClick={() =>
+                        exclude(off.includes(day) ? off.filter((x) => x !== day) : [...off, day])
+                      }
+                    >
+                      {name}
+                      {busy ? ' · Ders' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {input.work.length < 3 && <p role="alert">Haftada en az üç tam boş gün gerekli.</p>}
+            </>
+          )}
+        </>
+      )}
+      {result?.key === key && result.error && <p role="alert">{result.error}</p>}
+      {plan && input.work.length >= 3 && (
+        <div className="pf-row">
+          {plan.options?.length ? (
+            <>
+              Bitiş tarihini hesapla
+              {plan.options.map((o) => (
+                <button type="button" key={o.days} aria-pressed={o.end === end} onClick={() => to(o.end)}>
+                  {o.days} gün · {date(o.end)}
+                </button>
+              ))}
+            </>
+          ) : (
+            'Dönem sonuna kadar 20 iş günü kalmıyor.'
+          )}
+        </div>
+      )}
+      {plan && end && (
+        <div className="pf-info" role="status">
+          <strong>{plan.eligible.length} uygun iş günü</strong> · 20, 30 veya 40 gün seçin.
+          {plan.holidays.length > 0 && (
+            <p>Tatil nedeniyle sayılmayan günler · {plan.holidays.map(date).join(', ')}</p>
+          )}
+          {plan.shortWeeks.length > 0 && <p>Üç günden kısa haftaları komisyon inceleyecek.</p>}
+          {plan.mode === 'TERM' && (
+            <details open>
+              <summary>Ders nedeniyle dışarıda kalan tarihler</summary>
+              {plan.classDates.map(date).join(', ') || 'Yok'}
+            </details>
+          )}
+        </div>
+      )}
+      <button
+        className="primary"
+        disabled={
+          reading || !plan || !end || input.work.length < 3 || ![20, 30, 40].includes(plan.eligible.length)
+        }
+      >
+        Planı kaydet ve belgelere geç
+      </button>
+    </form>
+  );
+}

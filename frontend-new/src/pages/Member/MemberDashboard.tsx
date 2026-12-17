@@ -6,12 +6,14 @@ import GradeInternship from '../shared/GradeInternship';
 import EarlyEvaluation from '../shared/EarlyEvaluation';
 import './MemberDashboard.css';
 
+import Queue from '../../portal/Queue';
+
 const pages = [
-    { id: 'home', icon: 'fa-house', label: t('home') },
-    { id: 'upload-pdf', icon: 'fa-file-arrow-up', label: t('uploadPdf'), screen: <UploadInternshipPDF /> },
-    { id: 'student-list', icon: 'fa-list-ol', label: t('studentList'), screen: <StudentList /> },
-    { id: 'grade-internship', icon: 'fa-star', label: t('gradeInternships'), screen: <GradeInternship /> },
-    { id: 'early-evaluation', icon: 'fa-clock', label: t('earlyEvaluation'), screen: <EarlyEvaluation /> },
+    { id: 'home', icon: 'fa-clipboard-check', label: 'Staj değerlendirme', screen: <GradeInternship /> },
+    { id: 'applications', icon: 'fa-inbox', label: 'Öğrenci başvuruları', screen: <Queue /> },
+    { id: 'upload-pdf', icon: 'fa-file-arrow-up', label: 'Belge yükle', screen: <UploadInternshipPDF /> },
+    { id: 'student-list', icon: 'fa-list-ol', label: 'Öğrenciler ve raporlar', screen: <StudentList /> },
+    { id: 'early-evaluation', icon: 'fa-clock', label: 'Erken değerlendirme', screen: <EarlyEvaluation /> },
 ];
 
 export default function MemberDashboard() {
