@@ -1,42 +1,12 @@
 import type { ReactNode, CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import type { User } from '../../services/models';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { t } from '../../i18n';
 import { CurrentUser } from '../../services/currentUser';
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import Settings from './Settings';
 import authService from '../../services/authService';
-
-function AdminHome({ user }: { user: User }) {
-    return (
-        <div>
-            <div className="info-bar">
-                <i className="fa-solid fa-circle-info"></i>
-                <strong>{t('information')}</strong>{t('adminWelcome')}</div>
-            <h2>{t('home')}</h2>
-            <p>{t('welcome')}<strong>{user.name || user.username}</strong>!</p>
-        </div>
-    );
-}
-
-function CommissionHome({ user, title }: { user: User; title: string }) {
-    return (
-        <div>
-            <div className="info-bar">
-                <i className="fa-solid fa-circle-info"></i>
-                <strong>{t('information')}</strong> {title}{t('panelWelcome')}</div>
-            <h2>{t('home')}</h2>
-            <p>{t('welcome')}<strong>{user.name || user.username}</strong>!</p>
-            <div className="card-container">
-                <div className="card">
-                    <h3>{t('quickActions')}</h3>
-                    <p>{t('menuHint')}</p>
-                </div>
-            </div>
-        </div>
-    );
-}
 
 export default function DashboardLayout({ title, pages, isAdmin = false }: {
     title: string;
@@ -46,10 +16,20 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     const user = useContext(CurrentUser);
     const navigate = useNavigate();
     const [activePage, setActivePage] = useState('home');
+    const content = useRef<HTMLDivElement>(null);
+    const [open, setOpen] = useState(false);
+    const canLeave = () => !document.querySelector('[data-unsaved="true"]') || window.confirm(t('discardEdits'));
+    const go = (id: string) => {
+        if (id !== activePage && !canLeave()) return;
+        setActivePage(id);
+        setOpen(false);
+        content.current?.scrollTo(0, 0);
+        if (open) content.current?.focus({ preventScroll: true });
+    };
     const [collapsed, setCollapsed] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
         const saved = Number(localStorage.getItem('sidebarWidth'));
-        return saved >= 180 && saved <= 420 ? saved : 220;
+        return saved >= 180 && saved <= 420 ? saved : 278;
     });
 
     // Drag the right edge of the sidebar to resize it; the width is remembered.
@@ -72,6 +52,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     if (!user) return null;
     const page = pages.find(item => item.id === activePage);
     const handleLogout = () => {
+        if (!canLeave()) return;
         authService.logout();
         navigate('/');
     };
@@ -79,16 +60,26 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     const renderScreen = () => {
         if (activePage === 'settings') return <Settings user={user} />;
         if (page?.screen) return page.screen;
-        return isAdmin ? <AdminHome user={user} /> : <CommissionHome user={user} title={title} />;
+        return <section className="admin-home">
+            <h2>Bölüm yönetimi</h2>
+            {pages.filter(item => item.screen).map(item =>
+                <button className="action" key={item.id} onClick={() => go(item.id)}>
+                    <i className={'fa-solid ' + item.icon} />{item.label}<ArrowRight />
+                </button>)}
+        </section>;
     };
 
     return (
         <div className="dashboard-body">
-            <Header user={user} onLogout={handleLogout} onProfileClick={() => setActivePage('settings')} />
+            <Header user={user} onLogout={handleLogout} onProfileClick={() => go('settings')} />
 
+            <button className="mobile-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+                {open ? <X /> : <Menu />} Menü
+                <span>{page?.label || t('settings')}</span>
+            </button>
             <div className="dashboard-container">
                 {/* Sidebar */}
-                <aside className={'sidebar' + (collapsed ? ' collapsed' : '')}
+                <aside className={'sidebar' + (collapsed ? ' collapsed' : '') + (open ? ' open' : '')}
                     style={{ '--sidebar-width': `${sidebarWidth}px` } as CSSProperties}>
                     <div className="sidebar-header">
                         <h3>{title}</h3>
@@ -102,35 +93,25 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
                             <i className={'fa-solid ' + (collapsed ? 'fa-angles-right' : 'fa-angles-left')}></i>
                         </button>
                     </div>
-                    <nav className="sidebar-nav">
-                        <ul>
-                            {pages.map(({ id, icon, label }) => (
-                                <li key={id}>
-                                    <a href="#!" title={label} className={activePage === id ? 'active' : ''}
-                                        onClick={event => { event.preventDefault(); setActivePage(id); }}>
-                                        <i className={'fa-solid ' + icon}></i><span>{label}</span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-                    {/* Settings pinned to the bottom of the sidebar */}
-                    <nav className="sidebar-nav sidebar-bottom">
-                        <ul>
-                            <li>
-                                <a href="#!" title={t('settings')} className={activePage === 'settings' ? 'active' : ''}
-                                    onClick={event => { event.preventDefault(); setActivePage('settings'); }}>
-                                    <i className="fa-solid fa-gear"></i><span>{t('settings')}</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
+                    {[
+                        { group: isAdmin ? 'Yönetim' : 'Staj işlemleri', links: pages.filter(item => !['add-member', 'rules'].includes(item.id)) },
+                        { group: 'Ayarlar', links: [...pages.filter(item => ['add-member', 'rules'].includes(item.id)),
+                            { id: 'settings', icon: 'fa-gear', label: 'Hesap ve şifre' }] },
+                    ].map(({ group, links }) =>
+                        <nav key={group} aria-label={group} className="task-nav">
+                            <h4>{group}</h4>
+                            {links.map(({ id, icon, label }) =>
+                                <button key={id} title={label} aria-label={label}
+                                    aria-current={activePage === id ? 'page' : undefined} onClick={() => go(id)}>
+                                    <i className={'fa-solid ' + icon} /><span>{label}</span>
+                                </button>)}
+                        </nav>)}
                     {!collapsed && <div className="sidebar-resize-handle" onMouseDown={startResize} />}
                 </aside>
 
                 {/* Main Content */}
                 <main className="main-content">
-                    <div className="content-area">
+                    <div className="content-area" ref={content} tabIndex={-1}>
                         {renderScreen()}
                     </div>
                 </main>
