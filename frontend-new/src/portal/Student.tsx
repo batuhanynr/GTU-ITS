@@ -15,7 +15,12 @@ import {
   type Term,
 } from './model';
 
-type Data = { owner: Account; terms: Term[]; applications: Application[] };
+type Data = {
+  owner: Account;
+  terms: Term[];
+  applications: Application[];
+  scenarios?: { id: string; label: string }[];
+};
 export default function Student() {
   const samples = useSampleDocuments();
   const [data, set] = useState<Data>();
@@ -138,6 +143,30 @@ export default function Student() {
                 </p>
               ))}
           </div>
+          {data.scenarios && (
+            <label className="pf-scenario">
+              Test senaryosu
+              <select
+                value={data.owner.id}
+                disabled={busy}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  void run(async () => {
+                    const response = await client.post('/demo-scenario', { id });
+                    sessionStorage.setItem(session, response.data.key);
+                    select('');
+                    create(false);
+                  });
+                }}
+              >
+                {data.scenarios.map((scenario) => (
+                  <option key={scenario.id} value={scenario.id}>
+                    {scenario.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {current && (
             <div className="pf-row">
               <select
@@ -181,6 +210,7 @@ export default function Student() {
           <fieldset disabled={busy}>
             {!current || creating ? (
               <Planner
+                key={data.owner.id}
                 terms={data.terms}
                 samples={samples}
                 run={(fn) =>
