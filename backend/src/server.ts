@@ -1,3 +1,4 @@
+import { demo, demoEnabled } from './portal/demo.js';
 import portal from "./portal/router.js";
 import { pilotDelivery } from './routes/pilotDelivery.js';
 import express from 'express';
@@ -18,6 +19,10 @@ import { errorMiddleware } from './shared/errorMiddleware.js';
 
 // Load environment variables
 dotenv.config();
+
+if (process.env.DEMO_MODE === 'true' && !demoEnabled()) {
+    throw new Error('DEMO_MODE requires APP_ENV=local or APP_ENV=staging.');
+}
 
 // Create express app
 const app = express();
@@ -66,6 +71,7 @@ if (process.env.NODE_ENV !== 'production' && process.env.HOST === '127.0.0.1' &&
 
 // Mount routes
 app.use("/api/portal", portal);
+app.use("/api/demo", demo);
 app.use('/api', authRoutes);
 app.use('/api', userRoutes);
 app.use('/api', departmentRoutes);

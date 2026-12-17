@@ -340,3 +340,15 @@
     flex: 1 1 100%;
   }
 }
+
+.pf-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.App .pf .pf-samples select {
+  flex: 1 1 200px;
+  max-width: 360px;
+}

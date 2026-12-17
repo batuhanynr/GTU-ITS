@@ -1,3 +1,4 @@
+import { SampleDocuments, formSamples, transcriptSamples } from './SampleDocuments';
 import { useState } from 'react';
 import { CircleHelp, FileText, Upload, CheckCircle2 } from 'lucide-react';
 import { weekdays } from '../obs/schedule';
@@ -7,7 +8,17 @@ import { client, date, openFile, stageNames, version, type Application, type Sta
 import './portal.css';
 
 const labels = { form: 'Staj başvuru formu', transcript: 'Transkript', report: 'Staj raporu' } as const;
-export default function Record({ app, staff = false, run }: { app: Application; staff?: boolean; run: Run }) {
+export default function Record({
+  app,
+  staff = false,
+  run,
+  samples = false,
+}: {
+  app: Application;
+  staff?: boolean;
+  run: Run;
+  samples?: boolean;
+}) {
   const [note, setNote] = useState('');
   const [help, setHelp] = useState<HelpTopic>();
   const { stage, plan, documents, events } = app;
@@ -86,6 +97,12 @@ export default function Record({ app, staff = false, run }: { app: Application; 
         if (kind === 'report' && !report && !files.length) return null;
         const label = labels[kind];
         const enabled = !staff && (kind === 'report' ? stage === 'APPROVED' : edit);
+        const upload = (file: File) =>
+          run(async () => {
+            const body = new FormData();
+            body.append('file', file);
+            await client.put('/' + app.id + '/files/' + kind, body, version(app));
+          });
         return (
           <div key={kind}>
             <div className="pf-row pf-file">
@@ -115,11 +132,7 @@ export default function Record({ app, staff = false, run }: { app: Application; 
                       const file = e.target.files?.[0];
                       if (!file) return;
                       e.target.value = '';
-                      run(async () => {
-                        const body = new FormData();
-                        body.append('file', file);
-                        await client.put('/' + app.id + '/files/' + kind, body, version(app));
-                      });
+                      void upload(file);
                     }}
                   />
                   <button onClick={() => document.getElementById(app.id + kind)?.click()}>
@@ -129,6 +142,29 @@ export default function Record({ app, staff = false, run }: { app: Application; 
                 </>
               )}
             </div>
+            {enabled && samples && (
+              <SampleDocuments
+                useFile={upload}
+                onError={(error) =>
+                  void run(async () => {
+                    throw error;
+                  })
+                }
+                samples={
+                  kind === 'form'
+                    ? formSamples
+                    : kind === 'transcript'
+                      ? transcriptSamples
+                      : [
+                          {
+                            name: app.order === 'STAJ2' ? 'rapor-2.pdf' : 'rapor.pdf',
+                            label: 'Aranabilir PDF',
+                          },
+                          { name: 'rapor-taranmis.pdf', label: 'Taranmış PDF' },
+                        ]
+                }
+              />
+            )}
             {help === label && <DocumentHelp topic={help} close={() => setHelp(undefined)} />}
             {files.length > 1 && (
               <details>

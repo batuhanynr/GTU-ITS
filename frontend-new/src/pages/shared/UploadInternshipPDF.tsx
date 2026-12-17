@@ -1,3 +1,4 @@
+import { SampleDocuments, useSampleDocuments, formSamples, transcriptSamples } from '../../portal/SampleDocuments';
 import type { ChangeEvent } from 'react';
 import type { FieldPath } from 'react-hook-form';
 import type { Term } from '../../services/models';
@@ -131,11 +132,14 @@ const UploadInternshipPDF = () => {
         setConfirmDialog({ show: true, message, onConfirm });
     };
 
-    const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const samples = useSampleDocuments();
+    const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
-        if (files.length === 0) return;
-
         e.target.value = '';
+        if (files.length) void parseFiles(files);
+    };
+
+    const parseFiles = async (files: File[]) => {
         setLoading(true);
         setError(null);
         const parsedStudents: ReviewRow[] = [];
@@ -193,10 +197,14 @@ const UploadInternshipPDF = () => {
         }
     };
 
-    const handleTranscriptUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const handleTranscriptUpload = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
         event.target.value = '';
+        void parseTranscript(file);
+    };
+
+    const parseTranscript = async (file: File) => {
         const student = `students.${currentStudentIndex}` as const;
         review.setValue(`${student}.transcript`, null);
         review.setValue(`${student}.transcriptReviewed`, false);
@@ -416,6 +424,9 @@ const UploadInternshipPDF = () => {
                                     onChange={handleFileUpload}
                                     disabled={loading}
                                 />
+                                {samples && <SampleDocuments samples={formSamples} disabled={loading}
+                                    useFile={(file) => parseFiles([file])} onError={(e) => setError(e.message)} />}
+
                                 {uploadedFiles.length > 0 && (
                                     <div className="uploaded-files-list">
                                         {uploadedFiles.map((fileName, index) => (
@@ -572,6 +583,9 @@ const UploadInternshipPDF = () => {
                                 <label htmlFor="transcript-upload">{t('transcriptFile')}</label>
                                 <input id="transcript-upload" className="custom-file-input" type="file"
                                     accept="application/pdf,.pdf" onChange={handleTranscriptUpload} disabled={loading} />
+                                {samples && <SampleDocuments samples={transcriptSamples} disabled={loading}
+                                    useFile={parseTranscript} onError={(e) => setError(e.message)} />}
+
                             </div>
                             <div aria-live="polite">
                                 {transcript && <p className="transcript-filename">{transcript.file.name}</p>}
