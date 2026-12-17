@@ -115,10 +115,11 @@ const Login = () => {
                                 : <>{t('login')} <ArrowRight size={19} aria-hidden /></>}
                         </button>
                     </form>
+                    <section className="pilot-links"><a href="/ogrenci"><GraduationCap /> Öğrenci girişi <ArrowRight /></a></section>
                     {import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true' && (
                         <section className="pilot-links">
                             <h3>Pilot ekranları</h3>
-                            <a href="/ogrenci"><GraduationCap /> Öğrenci portalı <ArrowRight /></a>
+                            <a href="/pilot"><GraduationCap /> Örnek öğrenci <ArrowRight /></a>
                             {import.meta.env.VITE_DEMO_PASSWORD && (
                                 <div>{[['Komisyon', 'ceng_chair'], ['Üye', 'ceng_member1'], ['Yönetici', 'admin1']].map(([role, account]) =>
                                     <button type="button" key={account} disabled={loading}

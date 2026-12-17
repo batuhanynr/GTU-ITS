@@ -19,6 +19,8 @@ export async function context(t) {
     await new Promise(resolve => server.on('listening', resolve));
     t.after(async () => {
         await new Promise(resolve => server.close(resolve));
+        await prisma.portalApplication.deleteMany({where:{owner:{departmentId:department.id}}});
+        await prisma.portalAccount.deleteMany({where:{departmentId:department.id}});
         await prisma.passwordResetToken.deleteMany({ where: { email: { endsWith: `@${prefix}.test` } } });
         await prisma.internship.deleteMany({ where: { studentId: { in: students } } });
         await prisma.student.deleteMany({ where: { id: { in: students } } });
@@ -48,8 +50,8 @@ export async function context(t) {
             companies.push(companyName);
             return { studentId, studentName: 'Original student', studentEmail: `${studentId}@${prefix}.test`, studentPhone: '555', companyName, departmentId: department.id, termId, internshipType: 'STAJ1', duration: 20, startDate: '2028-06-01', endDate: '2028-07-01' };
         },
-        async request(user, path, body, method = 'POST') {
-            const headers = {};
+        async request(user, path, body, method = 'POST', extraHeaders = {}) {
+            const headers = { ...extraHeaders };
             if (user) headers.Authorization = `Bearer ${jwt.sign({ userId: user.id }, process.env.JWT_SECRET)}`;
             if (body && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
             const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method, headers, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined });

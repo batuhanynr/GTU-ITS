@@ -1,3 +1,4 @@
+import portal from "./portal/router.js";
 import { pilotDelivery } from './routes/pilotDelivery.js';
 import express from 'express';
 import cors from 'cors';
@@ -64,6 +65,7 @@ if (process.env.NODE_ENV !== 'production' && process.env.HOST === '127.0.0.1' &&
 }
 
 // Mount routes
+app.use("/api/portal", portal);
 app.use('/api', authRoutes);
 app.use('/api', userRoutes);
 app.use('/api', departmentRoutes);

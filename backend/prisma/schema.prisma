@@ -77,6 +77,7 @@ model PasswordResetToken {
 // ------------------------
 
 model Department {
+  portalAccounts PortalAccount[]
   id       Int       @id @default(autoincrement())
   name     String    @unique
   users    User[]
@@ -101,6 +102,7 @@ model Student {
 }
 
 model Term {
+  applications PortalApplication[]
   id          Int          @id @default(autoincrement())
   /// e.g., "2025 Summer"
   name        String      @unique
@@ -192,4 +194,70 @@ model InternshipDocument {
   internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   name String
   data Bytes
+}
+
+// Provisioned independently of staff. A portal session cannot authorize a staff API.
+model PortalAccount {
+  id String @id @default(uuid())
+  email String @unique
+  name String
+  number String @unique
+  departmentId Int
+  department Department @relation(fields: [departmentId], references: [id])
+  codeHash String
+  sessionHash String? @unique
+  expiresAt DateTime?
+  applications PortalApplication[]
+  @@index([departmentId])
+}
+
+enum PortalStage {
+  DRAFT
+  SUBMITTED
+  REVIEW
+  CHANGES
+  APPROVED
+  REPORT
+  RECEIVED
+  DECLINED
+}
+
+model PortalApplication {
+  id String @id @default(uuid())
+  ownerId String
+  owner PortalAccount @relation(fields: [ownerId], references: [id])
+  order InternshipOrderType
+  termId Int
+  term Term @relation(fields: [termId], references: [id])
+  company String
+  plan Json
+  stage PortalStage @default(DRAFT)
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  events PortalEvent[]
+  documents PortalFile[]
+  @@unique([ownerId, termId, order])
+  @@index([stage])
+}
+
+model PortalEvent {
+  id Int @id @default(autoincrement())
+  applicationId String
+  application PortalApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage PortalStage
+  note String
+  reviewerId Int?
+  createdAt DateTime @default(now())
+  @@index([applicationId])
+}
+
+model PortalFile {
+  submitted Boolean @default(false)
+  id String @id @default(uuid())
+  applicationId String
+  application PortalApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  kind String
+  data Bytes
+  createdAt DateTime @default(now())
+  @@index([applicationId, kind])
 }

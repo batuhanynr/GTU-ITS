@@ -1,0 +1,1 @@
+ALTER TABLE "PortalFile" ADD COLUMN "submitted" BOOLEAN NOT NULL DEFAULT false;

@@ -9,6 +9,7 @@ const ChangePassword = lazy(() => import('./pages/Auth/ChangePassword'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const ChairDashboard = lazy(() => import('./pages/Chair/ChairDashboard'));
 const MemberDashboard = lazy(() => import('./pages/Member/MemberDashboard'));
+const Portal = lazy(()=>import('./portal/Student'));
 const StudentPortal = import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true'
   ? lazy(() => import('./pages/StudentPortal'))
   : null;
@@ -19,7 +20,8 @@ function App() {
       <div className="App">
         <Suspense fallback={<p className="route-loading" role="status">Sayfa yükleniyor…</p>}>
           <Routes>
-            {StudentPortal && <Route path="/ogrenci" element={<StudentPortal />} />}
+            <Route path="/ogrenci" element={<Portal />} />
+            {StudentPortal && <Route path="/pilot" element={<StudentPortal />} />}
             <Route path="/" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/change-password" element={<ProtectedRoute passwordChange><ChangePassword /></ProtectedRoute>} />
