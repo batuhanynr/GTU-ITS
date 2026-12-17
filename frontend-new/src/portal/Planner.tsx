@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { CalendarDays, CircleHelp } from 'lucide-react';
+import { CalendarDays, CircleHelp, Upload, ArrowRight, ChevronDown } from 'lucide-react';
 import DocumentHelp from '../pages/DocumentHelp';
 import { readTimetable, weekdays, type Group } from '../obs/schedule';
 import { client, errorText, date, type Term, type Plan, type Run } from './model';
@@ -14,6 +14,7 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
   const [off, exclude] = useState<number[]>([]);
   const [help, show] = useState(false);
   const [error, fail] = useState('');
+  const [filename, setFilename] = useState('');
   const [reading, read] = useState(false);
   const [result, set] = useState<{ key: string; plan?: Plan; error?: string }>();
   const ready = mode === 'BREAK' || (groups.length > 0 && groups.every((g) => g.day));
@@ -47,6 +48,7 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
   const bounds = { min: term.startDate.slice(0, 10), max: term.endDate.slice(0, 10) };
   return (
     <form
+      className="pf-plan"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -61,10 +63,13 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
       <div className="pf-grid">
         <label>
           Staj
-          <select name="order">
-            <option value="STAJ1">1. Staj</option>
-            <option value="STAJ2">2. Staj</option>
-          </select>
+          <span className="pf-select">
+            <select name="order">
+              <option value="STAJ1">1. Staj</option>
+              <option value="STAJ2">2. Staj</option>
+            </select>
+            <ChevronDown size={18} aria-hidden="true" />
+          </span>
         </label>
         <label>
           Firma
@@ -72,27 +77,33 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
         </label>
         <label>
           Dönem
-          <select
-            value={termId}
-            onChange={(e) => {
-              choose(+e.target.value);
-              from('');
-              to('');
-            }}
-          >
-            {terms.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <span className="pf-select">
+            <select
+              value={termId}
+              onChange={(e) => {
+                choose(+e.target.value);
+                from('');
+                to('');
+              }}
+            >
+              {terms.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={18} aria-hidden="true" />
+          </span>
         </label>
         <label>
           Çalışma düzeni
-          <select value={mode} onChange={(e) => change(e.target.value)}>
-            <option value="BREAK">Tatilde · hafta içi</option>
-            <option value="TERM">Dönem içinde · OBS ile</option>
-          </select>
+          <span className="pf-select">
+            <select value={mode} onChange={(e) => change(e.target.value)}>
+              <option value="BREAK">Tatilde · hafta içi</option>
+              <option value="TERM">Dönem içinde · OBS ile</option>
+            </select>
+            <ChevronDown size={18} aria-hidden="true" />
+          </span>
         </label>
         <label>
           Başlangıç
@@ -110,28 +121,38 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
           />
         </label>
       </div>
-      <p>
+      <p className="pf-bounds">
         Dönem aralığı {date(bounds.min)} – {date(bounds.max)}. Hafta sonları, resmî tatiller ve yarım günler
         sayılmaz.
       </p>
       {mode === 'TERM' && (
         <>
-          <div className="pf-row">
-            <label>
-              OBS ders programı · Excel veya CSV
+          <div className="pf-obs">
+            <div>
+              <h3>OBS ders programı</h3>
+              <span aria-live="polite">
+                {reading ? 'Dosya okunuyor…' : filename || 'Excel (.xlsx) veya CSV'}
+              </span>
+            </div>
+            <label className="pf-picker">
+              <Upload size={18} /> {filename ? 'Dosyayı değiştir' : 'Dosya seç'}
               <input
                 type="file"
+                aria-label="OBS ders programı · Excel veya CSV"
                 disabled={reading}
                 accept=".xlsx,.csv"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
+                  e.target.value = '';
+                  setFilename('');
                   read(true);
                   load([]);
                   exclude([]);
                   fail('');
                   try {
                     load(await readTimetable(file));
+                    setFilename(file.name);
                   } catch (err) {
                     fail(errorText(err));
                   } finally {
@@ -140,7 +161,7 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
                 }}
               />
             </label>
-            <button type="button" onClick={() => show(!help)}>
+            <button type="button" aria-expanded={help} onClick={() => show(!help)}>
               <CircleHelp size={18} /> Nasıl indirilir?
             </button>
           </div>
@@ -230,14 +251,17 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
           )}
         </div>
       )}
-      <button
-        className="primary"
-        disabled={
-          reading || !plan || !end || input.work.length < 3 || ![20, 30, 40].includes(plan.eligible.length)
-        }
-      >
-        Planı kaydet ve belgelere geç
-      </button>
+      <div className="pf-actions">
+        <p>Bu portalda yapılan işlem Teams’e veya dekanlık sistemine otomatik iletilmez.</p>
+        <button
+          className="primary"
+          disabled={
+            reading || !plan || !end || input.work.length < 3 || ![20, 30, 40].includes(plan.eligible.length)
+          }
+        >
+          Planı kaydet ve belgelere geç <ArrowRight size={18} />
+        </button>
+      </div>
     </form>
   );
 }

@@ -192,9 +192,11 @@ export default function Student() {
               <Record key={current.id} app={current} run={run} />
             )}
           </fieldset>
-          <p className="pf-foot">
-            Bu portalda yapılan işlem Teams’e veya dekanlık sistemine otomatik iletilmez.
-          </p>
+          {current && !creating && (
+            <p className="pf-foot">
+              Bu portalda yapılan işlem Teams’e veya dekanlık sistemine otomatik iletilmez.
+            </p>
+          )}
         </section>
       </main>
     </div>

@@ -209,3 +209,134 @@
     display: none;
   }
 }
+
+.portal .student-heading + .pf {
+  margin-top: 20px;
+  container-type: inline-size;
+}
+.portal .student-heading p {
+  margin-bottom: 0;
+}
+.pf-plan h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.pf-plan h2 svg {
+  color: var(--blue);
+}
+.pf-plan .pf-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+.pf-plan .pf-grid label {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.App .pf .pf-plan .pf-grid :is(input, select) {
+  height: 48px;
+  margin: 0;
+  padding: 0 12px;
+  line-height: normal;
+}
+.App .pf .pf-plan .pf-grid select {
+  appearance: none;
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.pf-plan .pf-select {
+  position: relative;
+  min-width: 0;
+}
+.pf-plan .pf-select svg {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.pf-plan input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.pf-plan .pf-bounds {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+.pf-plan :is(.pf-obs, .pf-actions) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 22px;
+}
+.pf-obs > div {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: var(--muted);
+}
+.pf-obs h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+.pf-obs .pf-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  margin: 0;
+  padding: 0 15px;
+  min-height: 46px;
+  border: 1px solid #acbed3;
+  border-radius: 8px;
+  color: var(--blue);
+  background: #edf4ff;
+  overflow: hidden;
+}
+.pf-obs .pf-picker:hover {
+  background: #dceaff;
+}
+.pf-obs .pf-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.pf-picker input::file-selector-button {
+  cursor: pointer;
+}
+.pf-plan :is(.pf-picker:focus-within, button:focus-visible, .pf-grid :focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.pf-actions p {
+  flex: 1 1 280px;
+  max-width: 56ch;
+  margin: 0 auto 0 0;
+  font-size: 0.94rem;
+}
+.App .pf .pf-actions .primary:disabled {
+  opacity: 1;
+  color: #425470;
+  background: #e4ebf5;
+  border-color: #d3dfef;
+}
+@container (max-width: 660px) {
+  .pf-plan .pf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .pf-obs > div,
+  .pf-obs .pf-picker,
+  .pf-obs button,
+  .pf-actions button {
+    flex: 1 1 100%;
+  }
+}
