@@ -43,7 +43,7 @@ export const stageNames = {
   RECEIVED: 'Dijital rapor alındı',
 };
 export type Stage = keyof typeof stageNames;
-export type Account = { name: string; number: string; email: string };
+export type Account = { id: string; name: string; number: string; email: string };
 export type Term = { id: number; name: string; startDate: string; endDate: string };
 export type Plan = {
   options?: { days: number; end: string }[];

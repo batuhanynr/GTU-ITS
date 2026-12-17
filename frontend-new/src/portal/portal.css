@@ -352,3 +352,8 @@
   flex: 1 1 200px;
   max-width: 360px;
 }
+
+.pf .pf-scenario {
+  max-width: 380px;
+  margin: 0 0 24px;
+}

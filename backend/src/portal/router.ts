@@ -19,6 +19,9 @@ import {
 } from '../shared/errors.js';
 import { calendar, planInput, applicationInput } from './calendar.js';
 
+import { demoEnabled } from './demo.js';
+import { demoScenarios } from './demo-scenarios.js';
+
 const portal = Router();
 const student = Router();
 const staff = Router();
@@ -116,7 +119,29 @@ student.get('/', async (_req, res) => {
     db.term.findMany({ orderBy: { startDate: 'desc' } }),
     db.portalApplication.findMany({ where: { ownerId: owner.id }, include, orderBy: { updatedAt: 'desc' } }),
   ]);
-  res.json({ owner, terms, applications });
+  const canSwitchScenario = demoEnabled() && demoScenarios.some(({ id }) => id === owner.id);
+  res.json({ owner, terms, applications, scenarios: canSwitchScenario ? demoScenarios : undefined });
+});
+// Scenario shortcuts only work inside the six seeded demo accounts.
+student.post('/demo-scenario', async (req, res) => {
+  const owner = res.locals.owner;
+  if (!demoEnabled() || !demoScenarios.some(({ id }) => id === owner.id)) throw new NotFoundError();
+  const { id } = parse(z.object({ id: z.string() }), req.body);
+  if (!demoScenarios.some((scenario) => scenario.id === id)) throw new NotFoundError();
+  const key = secret();
+  await db.$transaction(async (tx) => {
+    const current = await tx.portalAccount.updateMany({
+      where: { id: owner.id, sessionHash: token(req), expiresAt: { gt: new Date() } },
+      data: { sessionHash: null, expiresAt: null },
+    });
+    if (!current.count) throw new UnauthorizedError();
+    const target = await tx.portalAccount.updateMany({
+      where: { id, departmentId: owner.departmentId },
+      data: { sessionHash: digest(key), expiresAt: new Date(Date.now() + 8 * 3600000) },
+    });
+    if (!target.count) throw new NotFoundError();
+  });
+  res.json({ key });
 });
 staff.get('/', async (_req, res) => {
   const applications = await db.portalApplication.findMany({
