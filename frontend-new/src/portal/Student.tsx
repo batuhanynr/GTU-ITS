@@ -3,6 +3,7 @@ import { ArrowLeft, LogOut, Plus } from 'lucide-react';
 import Ribbon from '../components/Ribbon';
 import Planner from './Planner';
 import Record from './Record';
+import { useSampleDocuments } from './SampleDocuments';
 import {
   signIn,
   client,
@@ -16,6 +17,7 @@ import {
 
 type Data = { owner: Account; terms: Term[]; applications: Application[] };
 export default function Student() {
+  const samples = useSampleDocuments();
   const [data, set] = useState<Data>();
   const [busy, wait] = useState(false),
     [error, fail] = useState('');
@@ -180,6 +182,7 @@ export default function Student() {
             {!current || creating ? (
               <Planner
                 terms={data.terms}
+                samples={samples}
                 run={(fn) =>
                   run(async () => {
                     const response = (await fn()) as { data: Application };
@@ -189,7 +192,7 @@ export default function Student() {
                 }
               />
             ) : (
-              <Record key={current.id} app={current} run={run} />
+              <Record key={current.id} app={current} run={run} samples={samples} />
             )}
           </fieldset>
           {current && !creating && (

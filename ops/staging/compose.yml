@@ -24,8 +24,13 @@ services:
     restart: unless-stopped
     environment:
       HOST: 0.0.0.0
+      APP_ENV: staging
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SAMPLE_DIR: /opt/its/samples
       DATABASE_URL: postgresql://gtu_stage:${POSTGRES_PASSWORD}@db:5432/gtu_its_staging
       JWT_SECRET: ${JWT_SECRET:?Set the staging JWT secret}
+    volumes:
+      - ./samples:/opt/its/samples:ro
     depends_on:
       db:
         condition: service_healthy

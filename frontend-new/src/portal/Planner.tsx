@@ -1,10 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import { CalendarDays, CircleHelp, Upload, ArrowRight, ChevronDown } from 'lucide-react';
+import { SampleDocuments } from './SampleDocuments';
 import DocumentHelp from '../pages/DocumentHelp';
 import { readTimetable, weekdays, type Group } from '../obs/schedule';
 import { client, errorText, date, type Term, type Plan, type Run } from './model';
 
-export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
+export default function Planner({
+  terms,
+  run,
+  samples = false,
+}: {
+  terms: Term[];
+  run: Run;
+  samples?: boolean;
+}) {
   const [termId, choose] = useState(terms[0]?.id);
   const term = terms.find((t) => t.id === termId);
   const [start, from] = useState(''),
@@ -17,6 +26,21 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
   const [filename, setFilename] = useState('');
   const [reading, read] = useState(false);
   const [result, set] = useState<{ key: string; plan?: Plan; error?: string }>();
+  const readFile = async (file: File) => {
+    setFilename('');
+    read(true);
+    load([]);
+    exclude([]);
+    fail('');
+    try {
+      load(await readTimetable(file));
+      setFilename(file.name);
+    } catch (err) {
+      fail(errorText(err));
+    } finally {
+      read(false);
+    }
+  };
   const ready = mode === 'BREAK' || (groups.length > 0 && groups.every((g) => g.day));
   const input = useMemo(() => {
     const classes =
@@ -145,19 +169,7 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
                   const file = e.target.files?.[0];
                   if (!file) return;
                   e.target.value = '';
-                  setFilename('');
-                  read(true);
-                  load([]);
-                  exclude([]);
-                  fail('');
-                  try {
-                    load(await readTimetable(file));
-                    setFilename(file.name);
-                  } catch (err) {
-                    fail(errorText(err));
-                  } finally {
-                    read(false);
-                  }
+                  await readFile(file);
                 }}
               />
             </label>
@@ -165,6 +177,17 @@ export default function Planner({ terms, run }: { terms: Term[]; run: Run }) {
               <CircleHelp size={18} /> Nasıl indirilir?
             </button>
           </div>
+          {samples && (
+            <SampleDocuments
+              disabled={reading}
+              useFile={readFile}
+              onError={(e) => fail(e.message)}
+              samples={[
+                { name: 'ders-programi.xlsx', label: 'Üç boş iş günü' },
+                { name: 'ders-programi-cakisma.xlsx', label: 'İki boş iş günü' },
+              ]}
+            />
+          )}
           {help && <DocumentHelp topic="Ders programı" close={() => show(false)} />}
           {error && <p role="alert">{error}</p>}
           {groups.length > 0 && (
