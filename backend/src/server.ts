@@ -1,3 +1,4 @@
+import { changelog } from './changelog.js';
 import { demo, demoEnabled } from './portal/demo.js';
 import portal from "./portal/router.js";
 import { pilotDelivery } from './routes/pilotDelivery.js';
@@ -72,6 +73,7 @@ if (process.env.NODE_ENV !== 'production' && process.env.HOST === '127.0.0.1' &&
 // Mount routes
 app.use("/api/portal", portal);
 app.use("/api/demo", demo);
+app.use("/api", changelog);
 app.use('/api', authRoutes);
 app.use('/api', userRoutes);
 app.use('/api', departmentRoutes);

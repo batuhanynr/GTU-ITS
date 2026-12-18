@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, LogOut, Plus } from 'lucide-react';
+import ReleaseNotes, { useEnvironment } from '../components/ReleaseNotes';
 import Ribbon from '../components/Ribbon';
 import Planner from './Planner';
 import Record from './Record';
@@ -23,6 +24,7 @@ type Data = {
 };
 export default function Student() {
   const samples = useSampleDocuments();
+  const environment = useEnvironment();
   const [data, set] = useState<Data>();
   const [busy, wait] = useState(false),
     [error, fail] = useState('');
@@ -61,7 +63,10 @@ export default function Student() {
     return (
       <main className="entry">
         <section className="entry-brand">
-          <img src="/gtu-logo.png" alt="Gebze Teknik Üniversitesi" />
+          <div className="entry-brand-heading">
+            <img src="/gtu-logo.png" alt="Gebze Teknik Üniversitesi" />
+            <ReleaseNotes environment={environment} />
+          </div>
           <h1>
             Öğrenci
             <br />
@@ -72,7 +77,7 @@ export default function Student() {
         <div className="entry-form">
           <div className="login-box pf">
             <h2>Öğrenci girişi</h2>
-            {(location.hostname === 'gtu-its.com.tr' || import.meta.env.VITE_STAGING === 'true') && (
+            {environment === 'staging' && (
               <p className="pf-info">Test ortamı · Yalnızca örnek belgeler kullanın.</p>
             )}
             <p>Komisyonun verdiği erişim kodunu kullanın. Üniversite parolanızı girmeyin.</p>
@@ -111,6 +116,7 @@ export default function Student() {
         <div className="container">
           <img className="gtu-logo" src="/gtu-logo.png" alt="Gebze Teknik Üniversitesi" />
           <span className="brand-title">Öğrenci portalı</span>
+          <ReleaseNotes environment={environment} />
           <button
             onClick={async () => {
               try {
