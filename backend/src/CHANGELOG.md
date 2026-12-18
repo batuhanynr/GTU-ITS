@@ -1,0 +1,53 @@
+# Sürüm notları
+
+Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yayına hazırlanan sürüm” başlığını kullanın. Her madde tek satırda olsun.
+
+## Yayına hazırlanan sürüm
+
+### Eklenenler
+- Öğrenciler staj başvurusu açabilir, belgelerini yükleyebilir ve komisyon kararını takip edebilir.
+- OBS ders programı, dönem içi staj için uygun günleri hesaplar.
+- Komisyon, aranabilir PDF olarak gönderilen staj raporunu teslim alabilir veya düzeltme isteyebilir.
+- Staging’de örnek belgeler ve öğrenci senaryoları bulunur.
+- Sürüm notları üst menüden açılır.
+
+### Değişenler
+- Komisyon ekranında bekleyen stajlar öne çıkarıldı.
+- Staj planındaki tarih alanları ve OBS yükleme adımı yeniden düzenlendi.
+
+### Düzeltmeler
+- Başarısız staj notu çarpı işaretiyle gösteriliyor.
+- PDF yüklemelerinde dosya imzası kontrol ediliyor.
+
+## v1.0.0-rc.5
+
+### Eklenenler
+- Komisyonun belge inceleme ekranında transkript yükleme ve uygunluk sonucu gösterimi eklendi.
+
+## v1.0.0-rc.4
+
+### Değişenler
+- Ön yüz Vite ve TypeScript’e taşındı.
+- Türkçe ve İngilizce çeviriler merkezi dosyalarda toplandı.
+- Komisyon başkanı ve üye ekranları ortak bileşenleri kullanıyor.
+
+## v1.0.0-rc.3
+
+### Düzeltmeler
+- Staging’de Nginx imajı sürüm özetiyle sabitlendi.
+
+## v1.0.0-rc.2
+
+### Eklenenler
+- Test edilen sürümü ayrı staging ortamında çalıştıran dağıtım akışı eklendi.
+
+## v1.0.0-rc.1
+
+### Eklenenler
+- İlk sürüm adayı, etiket üzerinden oluşturulan dağıtım akışıyla hazırlandı.
+- Staj uygunluğu için transkript ve müfredat kontrolleri eklendi.
+
+## deploy-2026-11-05
+
+### Eklenenler
+- HTTPS ve otomatik sertifika yenileme yapılandırıldı.

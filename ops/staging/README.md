@@ -6,6 +6,8 @@ GitHub Actions runs the backend, PostgreSQL, frontend and Chromium tests on bran
 
 Open feature PRs against the protected `staging` branch. Once the intended changes pass CI and merge, tag the commit you want to test. Use `vMAJOR.MINOR.PATCH-rc.N` with `N` starting at 1.
 
+Before cutting the candidate, update [the changelog](../../backend/src/CHANGELOG.md) in the feature PRs. For a release, change the pending section's heading to the candidate tag and keep it above older versions. Use bullets under the added, changed and fixed headings. The application reads this Markdown from the deployed revision.
+
 ```sh
 git fetch origin staging
 git tag -a v1.1.0-rc.1 origin/staging -m "Staging v1.1.0-rc.1"

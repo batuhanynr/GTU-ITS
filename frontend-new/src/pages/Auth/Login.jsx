@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../../forms/schemas';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ReleaseNotes, { useEnvironment } from '../../components/ReleaseNotes';
 import Ribbon from '../../components/Ribbon';
 import { ArrowRight, Eye, EyeOff, GraduationCap } from 'lucide-react';
 import authService from '../../services/authService';
@@ -11,6 +12,7 @@ import './Login.css';
 
 const Login = () => {
     const navigate = useNavigate();
+    const environment = useEnvironment();
     const { register, handleSubmit: submit, formState: { errors } } = useForm({
         resolver: zodResolver(loginSchema),
         defaultValues: {
@@ -54,7 +56,10 @@ const Login = () => {
     return (
         <main className="entry">
             <section className="entry-brand">
-                <img src="/gtu-logo.png" alt={t('universityLogo')} />
+                <div className="entry-brand-heading">
+                    <img src="/gtu-logo.png" alt={t('universityLogo')} />
+                    <ReleaseNotes environment={environment} />
+                </div>
                 <h1>Staj Takip<br />Sistemi</h1>
                 <Ribbon />
             </section>
@@ -130,7 +135,6 @@ const Login = () => {
                         </section>
                     )}
                 </div>
-                {(window.location.hostname === 'gtu-its.com.tr' || import.meta.env.VITE_STAGING === 'true') && <p className="login-environment">{t('staging')}</p>}
             </div>
         </main>
     );
