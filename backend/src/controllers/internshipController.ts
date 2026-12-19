@@ -333,11 +333,15 @@ export async function generateCommissionReport(req: Request, res: Response) {
   // By default only unreported internships; when regenerating, include already-reported ones.
   if (!includeReported) whereClause.isReported = false;
   // Report exactly the selected internships (early evaluation); the department filter still blocks others.
-  if (Array.isArray(internshipIds) && internshipIds.length > 0) {
+  const isSelection = Array.isArray(internshipIds) && internshipIds.length > 0;
+  if (isSelection) {
     whereClause.id = { in: internshipIds.map(Number) };
   }
   if (gradeFilter && gradeFilter !== 'all') {
     whereClause.grade = gradeFilter === 'ungraded' ? null : gradeFilter;
+  } else if (!isSelection) {
+    // A commission evaluation report records grades, so it must exclude ungraded internships (#78).
+    whereClause.grade = { not: null };
   }
   if (studentTypeFilter && studentTypeFilter !== 'all') {
     whereClause.internshipOrder = studentTypeFilter === 'first' ? 'STAJ1' : 'STAJ2';
