@@ -5,6 +5,7 @@ import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, Width
 import { calendarDate } from '../utils/calendarDate.js';
 import { departmentAccess } from '../utils/departmentAccess.js';
 import { checkInternshipEligibility } from '../utils/eligibility.js';
+import { getDepartmentConfig } from '../utils/departmentRules.js';
 import { parseTranscriptPdf } from '../utils/transcript.js';
 import prisma from '../config/prisma.js';
 import { isValidInternshipOrder } from '../shared/constants.js';
@@ -70,7 +71,8 @@ export async function createInternship(req: Request, res: Response) {
     if (!transcript.studentId || transcript.studentId !== studentId) {
       return res.status(422).json({ error: 'Transkript, staj kaydındaki öğrenci numarasıyla eşleşmiyor.' });
     }
-    const eligibility = checkInternshipEligibility(transcript, internshipType);
+    const config = await getDepartmentConfig(Number(departmentId));
+    const eligibility = checkInternshipEligibility(transcript, internshipType, config);
     if (eligibility.status === 'NOT_ELIGIBLE') {
       return res.status(422).json({ error: 'Öğrenci, transkriptteki AKTS veya İSG koşulunu karşılamıyor.' });
     }

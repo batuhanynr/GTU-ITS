@@ -80,6 +80,8 @@ model Department {
   portalAccounts PortalAccount[]
   id       Int       @id @default(autoincrement())
   name     String    @unique
+  /// Department-specific eligibility overrides (e.g. ECTS thresholds); null uses the defaults.
+  rules    Json?
   users    User[]
   students Student[]
 }
