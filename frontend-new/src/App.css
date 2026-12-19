@@ -304,4 +304,13 @@ body {
     .dashboard-container .content-area {
         padding: 12px;
     }
+
+    /* Data tables scroll horizontally instead of squashing on small screens. */
+    .table-container-card {
+        overflow-x: auto;
+    }
+
+    .table-container-card .styled-table {
+        min-width: 560px;
+    }
 }
