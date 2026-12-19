@@ -21,3 +21,17 @@ test('full days exclude weekends, holidays, half days and class days', () => {
   assert.throws(() => calendar({ ...input, start: '2026-09-30' }, term));
   assert.throws(() => calendar({ ...input, classes: [] }, term));
 });
+
+test('a working day that lands on a class day is flagged as a conflict (#116)', () => {
+  const term = { startDate: new Date('2026-10-01'), endDate: new Date('2027-06-30') };
+  const result = calendar({
+    termId: 1,
+    mode: 'TERM',
+    start: '2026-10-26', // Monday
+    end: '2026-10-27',   // Tuesday has a class
+    work: [1, 2],        // student wants to work Monday and Tuesday
+    classes: [{ day: 2, codes: ['CSE101'] }],
+  }, term);
+  assert.deepEqual(result.conflicts, ['2026-10-27']); // Tuesday clashes with the class
+  assert.deepEqual(result.eligible, ['2026-10-26']);  // only Monday counts
+});
