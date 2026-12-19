@@ -18,6 +18,7 @@ import {
   UnauthorizedError,
 } from '../shared/errors.js';
 import { calendar, planInput, applicationInput } from './calendar.js';
+import { petitionBuffer } from './petition.js';
 
 import { demoEnabled } from './demo.js';
 import { demoScenarios } from './demo-scenarios.js';
@@ -193,6 +194,32 @@ student.post('/applications', async (req, res) => {
       throw new ConflictError('Bu dönemde bu staj için zaten bir dosyanız var.');
     throw e;
   }
+});
+// Draft petition (.docx) for a 30- or 40-day term-time internship, which needs approval.
+student.get('/:id/petition', async (req, res) => {
+  const application = await db.portalApplication.findFirst({
+    where: { id: req.params.id, ownerId: res.locals.owner.id },
+    include: { term: true, owner: { include: { department: true } } },
+  });
+  if (!application) throw new NotFoundError('Başvuru bulunamadı.');
+  const plan = application.plan as { eligible?: string[] };
+  const days = Array.isArray(plan.eligible) ? plan.eligible.length : 0;
+  if (days !== 30 && days !== 40)
+    throw new BadRequestError('Dilekçe yalnızca 30 veya 40 günlük dönem içi staj içindir.');
+  const buffer = await petitionBuffer({
+    name: application.owner.name,
+    number: application.owner.number,
+    department: application.owner.department.name,
+    company: application.company,
+    order: application.order,
+    termName: application.term.name,
+    start: plan.eligible![0],
+    end: plan.eligible![days - 1],
+    days,
+  });
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  res.setHeader('Content-Disposition', `attachment; filename=Staj_Dilekcesi_${application.owner.number}.docx`);
+  res.send(buffer);
 });
 const pdf = createRequire(import.meta.url)('pdf-parse');
 const accept = multer({ limits: { files: 1, fileSize: 20 * 1024 * 1024, fields: 0 } }).single('file');
