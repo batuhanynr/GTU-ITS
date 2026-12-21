@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { mergeDepartmentRules } from '../utils/departmentRules.js';
 import type { Request, Response } from 'express';
 import prisma from '../config/prisma.js';
 import { hashPassword } from '../shared/password.js';
@@ -196,4 +198,29 @@ export async function removeCommissionMember(req: Request, res: Response) {
   const userId = Number(req.params.userId);
   await prisma.user.delete({ where: { id: userId } });
   return res.json({ message: 'Komisyon üyesi başarıyla kaldırıldı.' });
+}
+
+async function departmentRules(req: Request) {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new BadRequestError('Geçerli bir bölüm seçin.');
+  const department = await prisma.department.findUnique({ where: { id }, select: { id: true, rules: true } });
+  if (!department) throw new NotFoundError('Bölüm bulunamadı.');
+  return department;
+}
+
+export async function getRules(req: Request, res: Response) {
+  const { rules } = await departmentRules(req);
+  res.json(mergeDepartmentRules(rules).ectsThreshold);
+}
+
+const credits = z.number().int().positive().safe();
+export async function saveRules(req: Request, res: Response) {
+  const input = z.object({ STAJ1: credits, STAJ2: credits }).strict().safeParse(req.body);
+  if (!input.success) throw new BadRequestError('AKTS değerlerini pozitif tam sayı olarak girin.');
+  const { id, rules } = await departmentRules(req);
+  const previous = rules && typeof rules === 'object' && !Array.isArray(rules) ? rules : {};
+  await prisma.department.update({
+    where: { id }, data: { rules: { ...previous, ectsThreshold: input.data } },
+  });
+  res.json(input.data);
 }

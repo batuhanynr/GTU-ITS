@@ -4,7 +4,12 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 
 ## Yayına hazırlanan sürüm
 
+## v1.0.0-rc.6
+
 ### Eklenenler
+- Dönem içinde 30 veya 40 iş günü staj yapacak öğrenciler Word dilekçesi indirebilir.
+- Yönetici bölümün AKTS sınırlarını kaydedebilir. Öğrenci ve komisyon transkript ön kontrolünü görebilir.
+- Rapor ön kontrolü numaralı çalışma günlerini sayar ve metinde belirtilen imza eksiklerini gösterir. Islak imzalar ayrıca kontrol edilir.
 - Öğrenciler staj başvurusu açabilir, belgelerini yükleyebilir ve komisyon kararını takip edebilir.
 - OBS ders programı, dönem içi staj için uygun günleri hesaplar.
 - Komisyon, aranabilir PDF olarak gönderilen staj raporunu teslim alabilir veya düzeltme isteyebilir.
@@ -16,6 +21,8 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 - Staj planındaki tarih alanları ve OBS yükleme adımı yeniden düzenlendi.
 
 ### Düzeltmeler
+- Varsayılan komisyon tutanağı yalnızca not verilen stajları içerir.
+- Dar ekranlarda tablolar kaydırılabilir. Staj düzenleme alanları ve klavye odağı daha görünür hâle geldi.
 - Başarısız staj notu çarpı işaretiyle gösteriliyor.
 - PDF yüklemelerinde dosya imzası kontrol ediliyor.
 

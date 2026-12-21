@@ -55,6 +55,19 @@ test('student application, private versions, staff review and searchable report 
   const draft = await a('/applications', plan);
   assert.equal(draft.status, 201);
   const id = '/' + draft.data.id;
+  assert.equal((await a(id + '/petition')).status, 400);
+  const options = (await a('/calendar', plan)).data.options;
+  for (const days of [30, 40]) {
+    const end = options.find(o => o.days === days).end;
+    const long = await b('/applications', { ...plan, order: days === 30 ? 'STAJ1' : 'STAJ2', end });
+    const petition = '/' + long.data.id + '/petition';
+    assert.equal((await a(petition)).status, 404);
+    const doc = await b(petition);
+    assert.equal(doc.status, 200);
+    assert.equal(doc.bytes.subarray(0, 2).toString(), 'PK');
+    await prisma.portalApplication.update({ where: { id: long.data.id }, data: { plan: { ...long.data.plan, mode: 'BREAK' } } });
+    assert.equal((await b(petition)).status, 400);
+  }
   const change = (stage, revision, note = '') => staff(chair, id + '/stage', { stage, note }, revision);
   const send = (stage, revision) => a(id + '/stage', { stage }, revision);
   const pdf = transcriptPdf('1000');

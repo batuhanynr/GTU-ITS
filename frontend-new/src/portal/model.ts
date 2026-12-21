@@ -67,7 +67,7 @@ export type Application = {
   stage: Stage;
   version: number;
   plan: Plan;
-  documents: { kind: string; submitted: boolean; id: string; createdAt: string }[];
+  documents: { review?: import('./Review').FileReview | null; kind: string; submitted: boolean; id: string; createdAt: string }[];
   events: { stage: Stage; note: string; createdAt: string }[];
 };
 export type Run = (action: () => Promise<unknown>) => void;

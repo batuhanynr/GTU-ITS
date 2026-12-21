@@ -18,6 +18,8 @@ import {
   UnauthorizedError,
 } from '../shared/errors.js';
 import { calendar, planInput, applicationInput } from './calendar.js';
+import { reviewJournal } from './report.js';
+import { reviewTranscript } from './transcriptReview.js';
 import { petitionBuffer } from './petition.js';
 
 import { demoEnabled } from './demo.js';
@@ -34,7 +36,7 @@ const include = {
   term: true,
   events: { orderBy: { id: 'asc' } },
   documents: {
-    select: { id: true, kind: true, createdAt: true, submitted: true },
+    select: { id: true, kind: true, review: true, createdAt: true, submitted: true },
     orderBy: { createdAt: 'desc' },
   },
 } satisfies Prisma.PortalApplicationInclude;
@@ -202,9 +204,9 @@ student.get('/:id/petition', async (req, res) => {
     include: { term: true, owner: { include: { department: true } } },
   });
   if (!application) throw new NotFoundError('Başvuru bulunamadı.');
-  const plan = application.plan as { eligible?: string[] };
+  const plan = application.plan as { mode?: string; eligible?: string[] };
   const days = Array.isArray(plan.eligible) ? plan.eligible.length : 0;
-  if (days !== 30 && days !== 40)
+  if (plan.mode !== 'TERM' || (days !== 30 && days !== 40))
     throw new BadRequestError('Dilekçe yalnızca 30 veya 40 günlük dönem içi staj içindir.');
   const buffer = await petitionBuffer({
     name: application.owner.name,
@@ -253,6 +255,9 @@ student.put(
     }
     if (kind === 'report' && !/\p{L}/u.test(parsed.text))
       throw new BadRequestError('Rapor metin içermeli. Taranmış görsel yerine aranabilir PDF yükleyin.');
+    const review = kind === 'report'
+      ? reviewJournal(parsed.text, (app.plan as { eligible: string[] }).eligible)
+      : kind === 'transcript' ? await reviewTranscript(req.file.buffer, res.locals.owner, app.order) : undefined;
     await db.$transaction(async (tx) => {
       const result = await tx.portalApplication.updateMany({
         where: { id: app.id, stage: app.stage, version: version(req) },
@@ -261,7 +266,7 @@ student.put(
       if (!result.count) throw changed();
       // Replacing an unsent draft must never expose the discarded version to staff.
       await tx.portalFile.deleteMany({ where: { applicationId: app.id, kind, submitted: false } });
-      await tx.portalFile.create({ data: { applicationId: app.id, kind, data } });
+      await tx.portalFile.create({ data: { applicationId: app.id, kind, data, review } });
     });
     res.sendStatus(204);
   },

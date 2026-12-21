@@ -1,3 +1,4 @@
+import { getDepartmentConfig } from '../utils/departmentRules.js';
 import type { Request, Response } from 'express';
 import { checkInternshipEligibility } from '../utils/eligibility.js';
 import { parseTranscriptPdf } from '../utils/transcript.js';
@@ -16,11 +17,12 @@ export async function previewTranscriptEligibility(req: Request, res: Response) 
     return res.status(422).json({ error: 'Transkriptteki öğrenci numarası okunamadı.' });
   }
 
+  const rules = req.account?.departmentId ? await getDepartmentConfig(req.account.departmentId) : undefined;
   return res.json({
     studentId: transcript.studentId,
     eligibility: {
-      STAJ1: checkInternshipEligibility(transcript, 'STAJ1'),
-      STAJ2: checkInternshipEligibility(transcript, 'STAJ2')
+      STAJ1: checkInternshipEligibility(transcript, 'STAJ1', rules),
+      STAJ2: checkInternshipEligibility(transcript, 'STAJ2', rules)
     }
   });
 }

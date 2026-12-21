@@ -1,23 +1,46 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import api from '../../services/api';
 import type { NamedRecord } from '../../services/models';
 
+type Thresholds = { STAJ1: number; STAJ2: number };
+
 function RuleForm({ department }: { department: NamedRecord }) {
-    const key = 'pilot:department:' + department.id;
-    const [saved, setSaved] = useState(() => sessionStorage.getItem(key) || '20');
-    const [days, setDays] = useState(saved);
+    const queryClient = useQueryClient();
+    const queryKey = ['rules', department.id];
+    const path = '/departments/' + department.id + '/rules';
+    const { data, isError } = useQuery({
+        queryKey, queryFn: async () => (await api.get<Thresholds>(path)).data,
+    });
+    const [draft, setDraft] = useState<Thresholds>();
+    const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState('');
-    return <form className="rule-form" data-unsaved={days !== saved} onSubmit={event => {
+    if (isError) return <p role="alert">Bölüm kuralları alınamadı.</p>;
+    if (!data) return <p>Kurallar yükleniyor…</p>;
+    const values = draft ?? data;
+    return <form className="rule-form" data-unsaved={!!draft} onSubmit={async event => {
         event.preventDefault();
-        sessionStorage.setItem(key, days);
-        setSaved(days);
-        setNotice(department.name + ' için ' + days + ' iş günü kaydedildi.');
+        setSaving(true);
+        try {
+            const response = await api.put<Thresholds>(path, values);
+            queryClient.setQueryData(queryKey, response.data);
+            setDraft(undefined);
+            setNotice(department.name + ' için AKTS koşulları kaydedildi.');
+        } catch {
+            setNotice('Kurallar kaydedilemedi. Değerleri kontrol edip tekrar deneyin.');
+        } finally { setSaving(false); }
     }}>
-        <label htmlFor="minimum-days">En az kaç iş günü staj yapılmalı?</label>
-        <input id="minimum-days" type="number" min={1} max={365} required value={days}
-            onChange={event => { setDays(event.target.value); setNotice(''); }} />
-        <button type="submit" className="btn-settings" disabled={days === saved}>Kuralı kaydet</button>
+        {(['STAJ1', 'STAJ2'] as const).map((key, i) => <label key={key}>
+            {i + 1}. staj için en az AKTS
+            <input type="number" min={1} required disabled={saving} value={values[key] || ''}
+                onChange={event => {
+                    setDraft({ ...values, [key]: Number(event.target.value) });
+                    setNotice('');
+                }} />
+        </label>)}
+        <button type="submit" className="btn-settings" disabled={!draft || saving}>
+            {saving ? 'Kaydediliyor…' : 'Kuralları kaydet'}
+        </button>
         <p role="status">{notice}</p>
     </form>;
 }
@@ -30,7 +53,7 @@ export default function DepartmentRules() {
     const selected = data.find(item => String(item.id) === choice) || data[0];
     return <section>
         <h2>Bölüm kuralları</h2>
-        <p>Örnek ayarlar yalnızca bu sekmede saklanır. Gerçek başvuruları etkilemez.</p>
+        <p>AKTS koşulları yalnızca seçili bölümdeki yeni transkript kontrollerine uygulanır.</p>
         {isLoading ? <p>Yükleniyor…</p> : isError || !selected ? <p role="alert">Bölümler alınamadı.</p> :
             <div className="filters-card rules">
                 <label htmlFor="rule-department">Bölüm</label>

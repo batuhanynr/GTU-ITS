@@ -357,3 +357,4 @@
   max-width: 380px;
   margin: 0 0 24px;
 }
+.pf .pf-petition { display: inline-flex; align-items: center; gap: 6px; color: #004a99; font-weight: 600; padding-block: 8px; }
