@@ -253,6 +253,7 @@
   "transcriptUploadFailed": "Transkript kontrolü yapılamadı. PDF’yi tekrar yükleyin.",
   "transcriptEcts": "Tamamlanan AKTS",
   "transcriptOhs": "İSG {{level}}",
+  "transcriptCourseAbsent": "Transkriptte yok",
   "transcriptUnreadable": "Okunamadı",
   "transcriptPass": "Uygun",
   "transcriptFail": "Yetersiz",
