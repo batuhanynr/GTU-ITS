@@ -32,6 +32,10 @@ test('commission report excludes ungraded internships', { timeout: 20000 }, asyn
     assert.equal(report.status, 200);
     const xml = await docText(report.bytes);
 
+    const pending = await c.request(chair, '/internship/generate-report', {
+        termId: term.id, departmentId: c.department.id, gradeFilter: 'ungraded',
+    });
+    assert.equal(pending.status, 200);
     assert.ok(xml.includes(body.companyName), 'graded internship is present');
     assert.ok(!xml.includes(companyB), 'ungraded internship is excluded');
 

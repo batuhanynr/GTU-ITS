@@ -350,3 +350,4 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 @media(max-width: 980px) {
     .document-help { scroll-margin-top: 12px; }
 }
+.rule-form label { display: grid; gap: 6px; }

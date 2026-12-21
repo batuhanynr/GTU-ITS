@@ -27,7 +27,7 @@ export function buildPetition(d: PetitionData): Document {
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { after: 500 },
-            children: [new TextRun({ text: `${d.department.toUpperCase()} BÖLÜM BAŞKANLIĞINA`, bold: true, size: 26 })],
+            children: [new TextRun({ text: `${d.department.toLocaleUpperCase('tr-TR')} BÖLÜM BAŞKANLIĞINA`, bold: true, size: 26 })],
           }),
           body(
             `${d.termName} döneminde ${d.company} firmasında ${d.days} iş günü süreli dönem içi ` +

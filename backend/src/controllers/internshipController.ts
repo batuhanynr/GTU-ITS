@@ -424,8 +424,11 @@ export async function generateCommissionReport(req: Request, res: Response) {
 
   const buffer = await Packer.toBuffer(doc);
 
-  // Mark the reported internships.
-  await prisma.internship.updateMany({ where: whereClause, data: { isReported: true } });
+  // Only mark graded rows actually included in this document.
+  const gradedIds = internships.filter(item => item.grade !== null).map(item => item.id);
+  await prisma.internship.updateMany({
+    where: { ...whereClause, id: { in: gradedIds } }, data: { isReported: true },
+  });
 
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   res.setHeader('Content-Disposition', `attachment; filename=Komisyon_Degerlendirme_Tutanagi_${term.name.replace(/\s/g, '_')}.docx`);

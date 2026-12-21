@@ -2,7 +2,7 @@ import express from 'express';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
 import { memberScope } from '../middlewares/memberScope.js';
 import {
-    getAllDepartments,
+    getAllDepartments, getRules, saveRules,
     getDepartmentChair,
     createCommissionChair,
     removeCommissionChair,
@@ -20,6 +20,9 @@ router.use(authenticateToken);
 
 // Department routes
 router.get('/departments', asyncHandler(getAllDepartments));
+
+router.get('/departments/:id/rules', requireRole(['General Admin']), asyncHandler(getRules));
+router.put('/departments/:id/rules', requireRole(['General Admin']), asyncHandler(saveRules));
 
 // Commission Chair routes
 router.get('/department-chair/:departmentId', requireRole(['General Admin']), asyncHandler(getDepartmentChair));

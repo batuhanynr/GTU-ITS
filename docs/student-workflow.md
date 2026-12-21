@@ -9,3 +9,10 @@ Use synthetic data only. No connection to Teams, OBS sign-in or the dean's syste
 5. After approval, upload one text-searchable report containing the summary and journal. The check detects missing text across the document. Reviewers still check individual pages, code formatting and internship history. Submit and confirm digital receipt from the commission queue. A request for a new report preserves the previously submitted version. Signed paper documents still go to the department.
 
 The old development mock is at `/pilot` when VITE_PILOT is enabled. Never enable demo credentials on a shared host. Run Prisma migrations before starting the new API. The new tables leave existing internships and grade records intact.
+
+## RC.6 review
+
+1. As a general admin, open **Bölüm kuralları**. Save positive integer ECTS thresholds, switch departments and reopen the first. New checks use that department's values. Portal files keep their upload-time assessment. Older files without a stored assessment still need manual review.
+2. In a term with enough working days, import an OBS schedule and choose a 30- or 40-day term-time plan. Download the Word petition and check the dates. A 20-day plan and a break plan must not offer the link.
+3. Upload a matching transcript, then request a correction and replace it. Only submitted versions are visible to the commission. The result is advisory. Check identity and original documents before approval.
+4. A scanned report without searchable text must fail. The journal check counts numbered “Çalışma günü 1” headings. It flags duplicate and out-of-range numbers and reads explicit text such as “İmza: Yok”. Other formats and handwritten signatures require manual review. This check does not authenticate signatures or compare actual journal dates. Test a 20-day file against a 30-day plan, request a replacement, then submit a corrected report and record digital receipt.

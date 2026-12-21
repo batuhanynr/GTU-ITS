@@ -9,9 +9,7 @@ const pages = [
     { id: 'home', icon: 'fa-house', label: t('home') },
     { id: 'assign-chair', icon: 'fa-users-gear', label: t('assignChair'), screen: <CommissionChairAssignment /> },
     { id: 'view-status', icon: 'fa-list-check', label: t('commissionStatus'), screen: <CommissionStatus /> },
-    ...(import.meta.env.DEV && import.meta.env.VITE_PILOT === 'true' ? [
-        { id: 'rules', icon: 'fa-sliders', label: 'Bölüm kuralları', screen: <DepartmentRules /> },
-    ] : []),
+    { id: 'rules', icon: 'fa-sliders', label: 'Bölüm kuralları', screen: <DepartmentRules /> },
 ];
 
 export default function AdminDashboard() {

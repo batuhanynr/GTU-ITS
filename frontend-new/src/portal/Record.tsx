@@ -1,3 +1,5 @@
+import Petition from './Petition';
+import { Review } from './Review';
 import { SampleDocuments, formSamples, transcriptSamples } from './SampleDocuments';
 import { useState } from 'react';
 import { CircleHelp, FileText, Upload, CheckCircle2 } from 'lucide-react';
@@ -48,6 +50,9 @@ export default function Record({
       <p>
         {app.term.name} · {date(plan.start)} – {date(plan.end)} · {plan.eligible.length} iş günü
       </p>
+      {!staff && plan.mode === 'TERM' && [30, 40].includes(plan.eligible.length) && (
+        <Petition key={app.id} id={app.id} />
+      )}
       {!staff && edit && (
         <p>
           Staj fişinizi ve transkriptinizi PDF olarak ekleyin. Dosyalarınızı yalnızca gönderdiğinizde komisyon
@@ -142,6 +147,7 @@ export default function Record({
                 </>
               )}
             </div>
+            {files[0]?.review && <Review review={files[0].review} />}
             {enabled && samples && (
               <SampleDocuments
                 useFile={upload}

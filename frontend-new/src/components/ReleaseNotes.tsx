@@ -14,7 +14,7 @@ function releasesFromMarkdown(markdown: string) {
     else if (line.startsWith('### ')) release?.groups.push({ title: line.slice(4), items: [] });
     else if (line.startsWith('- ')) release?.groups.at(-1)?.items.push(line.slice(2));
   }
-  return releases;
+  return releases.filter(release => release.groups.length > 0);
 }
 
 export function useEnvironment() {
