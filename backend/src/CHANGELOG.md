@@ -2,6 +2,8 @@
 
 Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yayına hazırlanan sürüm” başlığını kullanın. Her madde tek satırda olsun.
 
+## Yayına hazırlanan sürüm
+
 ## v1.0.0-rc.7
 
 ### Eklenenler
