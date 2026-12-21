@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import React, { useState } from 'react';
 import api from '../services/api';
 import authService from '../services/authService';
+import './InternshipActions.css';
 
 
 export default function InternshipActions({ internship, onSaved }) {
@@ -38,17 +39,21 @@ export default function InternshipActions({ internship, onSaved }) {
         } catch (err) { setError(err.response?.data?.error || t('deleteFailed')); }
         finally { setBusy(false); }
     };
-    return <div>
-        <button disabled={busy} onClick={open}>{t('edit')}</button>
-        {canDelete && <button disabled={busy} onClick={remove}>{t('remove')}</button>}
-        {editing && <form onSubmit={save} aria-label={t('editInternship')}>
+    return <div className="internship-actions">
+        <div className="internship-actions-buttons">
+            <button disabled={busy} onClick={open}>{t('edit')}</button>
+            {canDelete && <button disabled={busy} onClick={remove}>{t('remove')}</button>}
+        </div>
+        {editing && <form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}>
             <label>{t('company')}<input required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
             <label>{t('start')}<input required type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
             <label>{t('end')}<input required type="date" min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
             <label>{t('workDays')}<input required type="number" min="1" value={form.durationDays} onChange={e => setForm({ ...form, durationDays: e.target.value })} /></label>
-            <button disabled={busy} type="submit">{t('save')}</button>
-            <button disabled={busy} type="button" onClick={() => setEditing(false)}>{t('cancel')}</button>
+            <div className="internship-edit-buttons">
+                <button disabled={busy} type="submit">{t('save')}</button>
+                <button disabled={busy} type="button" onClick={() => setEditing(false)}>{t('cancel')}</button>
+            </div>
         </form>}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert" className="internship-edit-error">{error}</p>}
     </div>;
 }

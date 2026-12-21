@@ -1,0 +1,99 @@
+.internship-actions-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.internship-actions-buttons button {
+    padding: 6px 12px;
+    font-size: 0.85em;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.internship-actions-buttons button:hover:not(:disabled) {
+    background: #f1f3f5;
+}
+
+/* Inline edit form: stacked fields with the label above each input. */
+.internship-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 260px;
+    margin-top: 10px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #d7dee6;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    text-align: left;
+}
+
+.internship-edit label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.82em;
+    font-weight: 600;
+    color: #444;
+}
+
+.internship-edit input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 400;
+    color: #333;
+}
+
+.internship-edit input:focus {
+    outline: none;
+    border-color: #004A99;
+    box-shadow: 0 0 0 3px rgba(0, 74, 153, 0.12);
+}
+
+.internship-edit-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.internship-edit-buttons button[type="submit"] {
+    background: #004A99;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.internship-edit-buttons button[type="submit"]:hover:not(:disabled) {
+    background: #003875;
+}
+
+.internship-edit-buttons button[type="button"] {
+    background: #6c757d;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.internship-edit-buttons button[type="button"]:hover:not(:disabled) {
+    background: #5a6268;
+}
+
+.internship-edit-error {
+    color: #E30613;
+    font-size: 0.85em;
+    margin: 6px 0 0;
+}
