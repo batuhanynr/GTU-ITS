@@ -18,6 +18,7 @@ import {
   UnauthorizedError,
 } from '../shared/errors.js';
 import { calendar, planInput, applicationInput } from './calendar.js';
+import { parseTimetablePdf } from './timetable.js';
 import { reviewJournal } from './report.js';
 import { reviewTranscript } from './transcriptReview.js';
 import { petitionBuffer } from './petition.js';
@@ -232,6 +233,20 @@ const transition: Partial<Record<PortalStage, PortalStage[]>> = {
   REVIEW: ['APPROVED', 'CHANGES', 'DECLINED'],
   REPORT: ['RECEIVED', 'APPROVED'],
 };
+const timetableUpload = multer({ limits: { files: 1, fileSize: 1024 * 1024, fields: 0 } }).single('file');
+student.post(
+  '/timetable',
+  (req, res, next) =>
+    timetableUpload(req, res, e => e ? next(new BadRequestError('Tek bir PDF seçin (en fazla 1 MB).')) : next()),
+  validatePdfSignature,
+  async (req, res) => {
+    if (!req.file || req.file.mimetype !== 'application/pdf') throw new BadRequestError('Ders programı PDF’sini seçin.');
+    const { studentId, classes } = await parseTimetablePdf(req.file.buffer);
+    if (studentId !== res.locals.owner.number)
+      throw new BadRequestError('Ders programındaki öğrenci numarası hesabınızla eşleşmiyor.');
+    res.json({ classes });
+  },
+);
 student.put(
   '/:id/files/:kind',
   (req, res, next) =>
@@ -255,8 +270,9 @@ student.put(
     }
     if (kind === 'report' && !/\p{L}/u.test(parsed.text))
       throw new BadRequestError('Rapor metin içermeli. Taranmış görsel yerine aranabilir PDF yükleyin.');
+    const plan = app.plan as { eligible: string[]; classDates?: string[] };
     const review = kind === 'report'
-      ? reviewJournal(parsed.text, (app.plan as { eligible: string[] }).eligible)
+      ? reviewJournal(parsed.text, plan.eligible, plan.classDates)
       : kind === 'transcript' ? await reviewTranscript(req.file.buffer, res.locals.owner, app.order) : undefined;
     await db.$transaction(async (tx) => {
       const result = await tx.portalApplication.updateMany({

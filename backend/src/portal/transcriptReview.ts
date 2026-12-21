@@ -10,6 +10,7 @@ export async function reviewTranscript(file: Buffer, owner: { number: string; de
   const { status, checks, threshold } = checkInternshipEligibility(transcript, order, rules);
   return {
     kind: 'transcript', status, threshold, completed: transcript.completedEcts,
+    missingOhs: checks?.ohs.filter(c => c.absent).map(c => c.level) ?? [],
     ohs: checks?.ohs.map(c => c.status) ?? [],
   };
 }

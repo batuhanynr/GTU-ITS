@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { CalendarDays, CircleHelp, Upload, ArrowRight, ChevronDown } from 'lucide-react';
 import { SampleDocuments } from './SampleDocuments';
 import DocumentHelp from '../pages/DocumentHelp';
-import { readTimetable, weekdays, type Group } from '../obs/schedule';
+import { readTimetable, weekdays } from '../obs/schedule';
 import { client, errorText, date, type Term, type Plan, type Run } from './model';
 
 export default function Planner({
@@ -19,7 +19,7 @@ export default function Planner({
   const [start, from] = useState(''),
     [end, to] = useState('');
   const [mode, change] = useState('BREAK');
-  const [groups, load] = useState<Group[]>([]);
+  const [groups, load] = useState<{ day: string; codes: string[] }[]>([]);
   const [off, exclude] = useState<number[]>([]);
   const [help, show] = useState(false);
   const [error, fail] = useState('');
@@ -33,7 +33,15 @@ export default function Planner({
     exclude([]);
     fail('');
     try {
-      load(await readTimetable(file));
+      if (/\.pdf$/i.test(file.name)) {
+        const body = new FormData();
+        body.append('file', file);
+        const { data } = await client.post<{ classes: Plan['classes'] }>('/timetable', body);
+        load(data.classes.map(({ day, codes }) => ({ day: weekdays[day - 1], codes })));
+      } else {
+        const rows = await readTimetable(file);
+        load(rows.map(({ day, lessons }) => ({ day, codes: [...new Set(lessons.map(l => l.code))] })));
+      }
       setFilename(file.name);
     } catch (err) {
       fail(errorText(err));
@@ -48,7 +56,7 @@ export default function Planner({
         ? []
         : groups.map((g) => ({
             day: weekdays.indexOf(g.day) + 1,
-            codes: [...new Set(g.lessons.map((l) => l.code))],
+            codes: g.codes,
           }));
     const work = [1, 2, 3, 4, 5].filter(
       (day) => mode === 'BREAK' || (!off.includes(day) && !classes.some((c) => c.day === day)),
@@ -155,16 +163,16 @@ export default function Planner({
             <div>
               <h3>OBS ders programı</h3>
               <span aria-live="polite">
-                {reading ? 'Dosya okunuyor…' : filename || 'Excel (.xlsx) veya CSV'}
+                {reading ? 'Dosya okunuyor…' : filename || 'PDF, Excel (.xlsx) veya CSV'}
               </span>
             </div>
             <label className="pf-picker">
               <Upload size={18} /> {filename ? 'Dosyayı değiştir' : 'Dosya seç'}
               <input
                 type="file"
-                aria-label="OBS ders programı · Excel veya CSV"
+                aria-label="OBS ders programı · PDF, Excel veya CSV"
                 disabled={reading}
-                accept=".xlsx,.csv"
+                accept=".pdf,.xlsx,.csv"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;

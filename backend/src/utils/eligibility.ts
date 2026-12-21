@@ -5,6 +5,7 @@ export interface CurriculumCourse {
   grade: string | null;
   ects: number | null;
   readable: boolean;
+  pendingRetake?: boolean;
 }
 
 export interface Curriculum {
@@ -15,6 +16,7 @@ export interface Curriculum {
   courses: CurriculumCourse[];
   needsReview?: string[];
   complete?: boolean;
+  courseListVerified?: boolean;
 }
 
 interface OhsRule {
@@ -39,7 +41,7 @@ export interface EligibilityResult {
   threshold: number | null;
   checks?: {
     ects: { completed: number | null; threshold: number; status: CheckStatus };
-    ohs: { level: string; grade: string | null; status: CheckStatus }[];
+    ohs: { level: string; grade: string | null; absent?: boolean; status: CheckStatus }[];
   };
 }
 
@@ -51,7 +53,7 @@ export const ELIGIBILITY_CONFIG: EligibilityConfig = {
   ]
 };
 
-const PASSING_GRADES = new Set(['AA', 'BA', 'BB', 'CB', 'CC', 'S', 'G', 'YT', 'M']);
+const PASSING_GRADES = new Set(['AA', 'BA', 'BB', 'CB', 'CC', 'S', 'G', 'YT', 'M', 'EX']);
 const FAILING_GRADES = new Set(['FF', 'FD', 'VF', 'NA', 'U', 'K', 'YZ']);
 const CONDITIONAL_GRADES = new Set(['DC', 'DD']);
 
@@ -78,10 +80,14 @@ export function checkInternshipEligibility(
   }
 
   const ohs = config.ohsCourses.map(({ level, codes, namePattern }) => {
-    const course = latestCoursesFirst.find(item => codes.includes(item.code) || (item.name && namePattern.test(item.name)));
+    const attempts = latestCoursesFirst.filter(item => codes.includes(item.code) || (item.name && namePattern.test(item.name)));
+    // An ungraded repeat does not supersede the last completed attempt.
+    const course = attempts.find(item => !item.pendingRetake) ?? attempts[0];
     const grade = course?.grade ?? null;
-    const result = { level, grade, status: 'REVIEW' as CheckStatus };
+    const absent = !course && academicRecord.courseListVerified === true;
+    const result = { level, grade, status: 'REVIEW' as CheckStatus, ...(absent ? { absent: true } : {}) };
     if (!course) {
+      if (absent) result.status = 'FAIL';
       reasons.push(`OHS ${level} not found`);
     } else if (!course.readable || !grade) {
       reasons.push(`OHS ${level} grade unreadable`);
@@ -98,6 +104,10 @@ export function checkInternshipEligibility(
 
   const checks = { ects, ohs };
   const results = [ects, ...ohs];
+  if (academicRecord.needsReview?.includes('transcript coverage')) {
+    reasons.push('Transcript pages or semester totals could not be verified');
+    return { eligible: null, status: 'MANUAL_REVIEW', reasons, threshold, checks };
+  }
   if (results.some(check => check.status === 'FAIL')) {
     return { eligible: false, status: 'NOT_ELIGIBLE', reasons, threshold, checks };
   }

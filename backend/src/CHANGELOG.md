@@ -4,6 +4,18 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 
 ## Yayına hazırlanan sürüm
 
+## v1.0.0-rc.7
+
+### Eklenenler
+- Öğrenciler OBS haftalık ders programını PDF olarak yükleyebilir.
+- Rapor ön kontrolü dersle çakışan, tekrarlanan ve plan dışında kalan çalışma tarihlerini gösterir.
+
+### Değişenler
+- Transkript ön kontrolü dönem AKTS toplamlarını ve sayfa sırasını kontrol eder. Ders listesi doğrulandığında eksik İSG dersini belirtir.
+
+### Düzeltmeler
+- OBS transkriptlerinde birleşik ve ayrı sütun başlıkları, muafiyetler ve henüz not verilmemiş tekrar dersleri doğru okunur.
+
 ## v1.0.0-rc.6
 
 ### Eklenenler

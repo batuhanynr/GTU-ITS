@@ -40,7 +40,7 @@ interface TranscriptResult {
     threshold: number;
     checks: {
         ects: { completed: number | null; status: CheckStatus };
-        ohs: { level: string; grade: string | null; status: CheckStatus }[];
+        ohs: { level: string; absent?: boolean; grade: string | null; status: CheckStatus }[];
     };
 }
 
@@ -603,7 +603,7 @@ const UploadInternshipPDF = () => {
                                             <div key={course.level}>
                                                 <dt>{t('transcriptOhs', { level: course.level })}</dt>
                                                 <dd>
-                                                    <span>{course.grade ?? t('transcriptUnreadable')}</span>
+                                                    <span>{course.absent ? t('transcriptCourseAbsent') : course.grade ?? t('transcriptUnreadable')}</span>
                                                     <span className="check-badge" data-status={course.status}>{t(checkLabels[course.status])}</span>
                                                 </dd>
                                             </div>

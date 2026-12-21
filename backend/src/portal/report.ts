@@ -30,20 +30,37 @@ export function checkReport(days: ReportDay[], expectedDays: number): ReportChec
 
 // Read numbered journal entries, not the dates on the cover. Printed labels alone
 // say nothing about handwriting. Only explicit text declarations can be classified.
-export function reviewJournal(text: string, eligible: string[]) {
+export function reviewJournal(text: string, eligible: string[], classDates: string[] = []) {
   const lines = text.normalize('NFC').toLocaleLowerCase('tr-TR').replace(/[^\S\n]+/g, ' ');
   const headings = [...lines.matchAll(/^ *çalışma günü *[:.-]? *(\d{1,3}) *$/gm)];
   if (!headings.length) return { kind: 'report', unreadable: true };
   const days: ReportDay[] = [];
   const unknown: number[] = [];
   const seen = new Set<number>();
+  const dates = new Set<string>();
+  const conflicts = new Set<string>();
+  const outsidePlan = new Set<string>();
+  const repeated = new Set<string>();
+  let unreadableDates = 0;
   let invalidNumber = false;
   for (const [index, heading] of headings.entries()) {
     const n = Number(heading[1]);
     if (seen.has(n) || !eligible[n - 1]) invalidNumber = true;
     seen.add(n);
     const entry = lines.slice(heading.index, headings[index + 1]?.index);
-    const mark = /^ *(?:firma |yetkili )?imza *: *(var|yok|imzalı|imzasız) *$/m.exec(entry)?.[1];
+    const label = /^ *(?:çalışma |staj )?tarih(?:i)? *: *([^\n]*)$/m.exec(entry)?.[1].trim();
+    const turkish = label?.match(/^(\d{2})[./](\d{2})[./](\d{4})$/);
+    const date = turkish ? [turkish[3], turkish[2], turkish[1]].join('-') : label;
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+        new Date(date).toISOString().slice(0, 10) === date) {
+      if (dates.has(date)) repeated.add(date);
+      dates.add(date);
+      if (classDates.includes(date)) conflicts.add(date);
+      else if (!eligible.includes(date)) outsidePlan.add(date);
+    } else {
+      unreadableDates++;
+    }
+    const mark = /^ *(?:firma |yetkili |şirket )?imza(?:sı)? *: *(var|yok|imzalı|imzasız) *$/m.exec(entry)?.[1];
     if (!mark) unknown.push(n);
     days.push({ date: String(n), signed: mark === 'var' || mark === 'imzalı' });
   }
@@ -53,5 +70,11 @@ export function reviewJournal(text: string, eligible: string[]) {
     kind: 'report', actual: result.actualDays, expected: result.expectedDays, invalidNumber,
     missing: result.unsignedDays.map(Number).filter(n => !unverified.has(n)).slice(0, 40),
     unknown: unknown.length,
+    dates: {
+      conflicts: [...conflicts].slice(0, 40),
+      outsidePlan: [...outsidePlan].slice(0, 40),
+      repeated: [...repeated].slice(0, 40),
+      unreadable: unreadableDates,
+    },
   };
 }
