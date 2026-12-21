@@ -69,3 +69,24 @@ test('an incomplete numbered transcript cannot pass on earlier safety grades', (
   }
   assert.equal(checkInternshipEligibility(partial, 'STAJ1').status, 'MANUAL_REVIEW');
 });
+
+test('separate OBS columns read ECTS between local credits and weighted scores, including S', () => {
+  const page = [
+    row([100,'(TRANSKRİPT)']), row([45,'Öğrenci No: 123456789']),
+    row([250,'2025-2026 Güz']),
+    row([41,'Ders Kodu'],[115,'Ders Adı'],[313,'Tekrar Durumu'],[384,'Kredi'],[412,'AKTS'],
+      [440,'Ağırlıklı Not'],[485,'Harf Notu'],[530,'Açıklama']),
+    row([41,'CSE101'],[115,'Introduction'],[397,'4'],[426,'6'],[474,'18'],[509,'BB']),
+    row([41,'CSE102'],[115,'In progress'],[397,'3'],[426,'5']),
+    row([41,'ENG300'],[115,'Summer Practice I'],[397,'0'],[426,'3'],[474,'0'],[513,'S']),
+    row([41,'ANO'],[115,'3,00'],[373,"Dönem AKTS'si"],[439,'9,00'],[496,'18,00']),
+    row([41,'AGNO'],[115,'3,00'],[239,'Tamamlanan AKTS :9'],[346,"Toplam Dönem AKTS'si"],[450,'9']),
+    row([292,'1 / 2']),
+  ];
+  const legend = [row([41,'Açıklama']), row([41,'Lisans Öğrenim Süresi'])];
+  const transcript = parseTranscriptRows([page,legend]);
+  assert.equal(transcript.courseListVerified, true);
+  assert.deepEqual(transcript.courses.map(c => c.ects), [6,5,3]);
+  page[7][3].text = '6,00';
+  assert.equal(parseTranscriptRows([page,legend]).courseListVerified, false);
+});

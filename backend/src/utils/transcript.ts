@@ -65,19 +65,29 @@ export function parseTranscriptRows(pages: Cell[][][]): Curriculum {
         credits = rowCount = 0;
         semesterCredits = undefined;
         const scale = (explanation.x - mergedHeader.x) / 45;
-        columns = { creditX: mergedHeader.x - 60 * scale, scale, code: 0, name: mergedHeader.x - 380 * scale, endName: mergedHeader.x - 185 * scale,
+        columns = { includePassCredits: false, creditX: mergedHeader.x - 60 * scale, scale, code: 0, name: mergedHeader.x - 380 * scale, endName: mergedHeader.x - 185 * scale,
           grade: mergedHeader.x, endGrade: explanation.x };
         continue;
       }
       const nameColumn = row.find(cell => cell.text === 'Ders Adı');
       const gradeColumn = row.find(cell => cell.text === 'Harf Notu');
       if (nameColumn && gradeColumn) {
-        verified = false; // This alternate layout has no verifiable semester credit band.
+        const ectsColumn = row.find(cell => cell.text === 'AKTS');
+        const weightColumn = row.find(cell => cell.text === 'Ağırlıklı Not');
+        const band = ectsColumn && weightColumn && ectsColumn.x > nameColumn.x &&
+          weightColumn.x > ectsColumn.x && weightColumn.x < gradeColumn.x
+          ? { creditX: (ectsColumn.x + weightColumn.x) / 2, scale: (weightColumn.x - ectsColumn.x) / 28 }
+          : undefined;
+        if (columns || !band) verified = false;
+        tables++;
+        credits = rowCount = 0;
+        semesterCredits = undefined;
         const codeColumn = row.find(cell => cell.text === 'Ders Kodu');
         const nextAfterName = row.find(cell => cell.x > nameColumn.x);
         const nextAfterGrade = row.find(cell => cell.x > gradeColumn.x);
         if (codeColumn && nextAfterName) {
           columns = {
+            includePassCredits: true, ...band,
             code: codeColumn.x,
             name: nameColumn.x,
             endName: nextAfterName.x,
@@ -92,9 +102,10 @@ export function parseTranscriptRows(pages: Cell[][][]): Curriculum {
         continue;
       }
       const semester = text.match(/(\d+)[,.]00\s*Dönem AKTS['’]si\s*ANO/u);
-      if (semester) {
+      const separateTotal = /^ANO\b.*?Dönem AKTS['’]si\s+(\d+)[,.]00(?:\s|$)/u.exec(text);
+      if (semester || separateTotal) {
         if (semesterCredits !== undefined) verified = false;
-        semesterCredits = Number(semester[1]);
+        semesterCredits = Number(semester?.[1] ?? separateTotal?.[1]);
         continue;
       }
 
@@ -114,8 +125,8 @@ export function parseTranscriptRows(pages: Cell[][][]): Curriculum {
         const credit = row.find(c => Math.abs(c.x - creditX) <= 12 * scale)?.text;
         if (credit && /^\d{1,2}$/.test(credit)) ects = Number(credit);
         if (ects === null || !name || semesterCredits !== undefined) verified = false;
-        // Pass/fail and transferred courses are excluded from the weighted semester total.
-        if (grade && !['S', 'U', 'EX'].includes(grade)) credits += ects ?? 0;
+        // The separate-column export includes successful pass/fail credits in ANO's ECTS field.
+        if (grade && (grade === 'S' ? columns.includePassCredits : !['U', 'EX'].includes(grade))) credits += ects ?? 0;
       }
       courses.push({ pendingRetake, code: (code[1] + code[2]).toUpperCase(), name, grade: grade || null, ects, readable: Boolean(grade) });
     }
