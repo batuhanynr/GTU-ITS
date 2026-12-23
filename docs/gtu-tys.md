@@ -10,9 +10,9 @@ Uygulamamız için aşağıdaki başlangıç ve dönüş adreslerinin (redirect_
 
 | Ortam | Başlangıç adresi | Dönüş adresi |
 | --- | --- | --- |
-| Yerel geliştirme | http://localhost:3001/api/auth/gtu/start | http://localhost:3001/api/auth/gtu/callback |
-| Test | https://gtu-its.com.tr/api/auth/gtu/start | https://gtu-its.com.tr/api/auth/gtu/callback |
-| Canlı | https://bmstaj.gtu.edu.tr/api/auth/gtu/start | https://bmstaj.gtu.edu.tr/api/auth/gtu/callback |
+| Yerel geliştirme | http://localhost:3001/api/oauth/giris | http://localhost:3001/api/oauth/donus |
+| Test | https://gtu-its.com.tr/api/oauth/giris | https://gtu-its.com.tr/api/oauth/donus |
+| Canlı | https://bmstaj.gtu.edu.tr/api/oauth/giris | https://bmstaj.gtu.edu.tr/api/oauth/donus |
 
 Mümkünse canlı ortam için ayrı bir istemci tanımlanmasını ve yerel geliştirme adresinin yalnızca test istemcisine eklenmesini rica ederim. Test için kullanabileceğimiz örnek hesaplar varsa erişim süreci hakkında bilgi verebilir misiniz? İstemci bilgilerinin (client_id ve client_secret) güvenli bir kanaldan iletilmesini rica ederim.
 

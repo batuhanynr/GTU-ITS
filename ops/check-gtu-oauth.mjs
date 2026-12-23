@@ -14,7 +14,7 @@ for (const [label, origin] of origins) {
   const row = rows.find(line => line.startsWith(`| ${label} |`));
   assert.ok(row, `TYS tablosunda eksik ortam: ${label}`);
   assert.deepEqual(row.split('|').map(cell => cell.trim()), [
-    '', label, `${origin}/api/auth/gtu/start`, `${origin}/api/auth/gtu/callback`, '',
+    '', label, `${origin}/api/oauth/giris`, `${origin}/api/oauth/donus`, '',
   ]);
   console.log(`${label} adresleri doğrulandı.`);
 }

@@ -3,10 +3,13 @@ import { ArrowLeft, LogOut, Plus } from 'lucide-react';
 import ReleaseNotes, { useEnvironment } from '../components/ReleaseNotes';
 import Ribbon from '../components/Ribbon';
 import Planner from './Planner';
-import Record from './Record';
+import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
+import Record, { documentLabels } from './Record';
 import { useSampleDocuments } from './SampleDocuments';
 import {
   signIn,
+  date,
+  openFile,
   client,
   session,
   errorText,
@@ -22,14 +25,21 @@ type Data = {
   applications: Application[];
   scenarios?: { id: string; label: string }[];
 };
-export default function Student() {
+const applicationPath = (id: string) => '/ogrenci/basvuru/' + encodeURIComponent(id);
+
+export default function Student({ view = 'detail' }: { view?: 'detail' | 'applications' | 'documents' }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const samples = useSampleDocuments();
   const environment = useEnvironment();
   const [data, set] = useState<Data>();
   const [busy, wait] = useState(false),
     [error, fail] = useState('');
-  const [selected, select] = useState('');
   const [creating, create] = useState(false);
+  useEffect(() => {
+    create(false);
+    fail('');
+  }, [view, id]);
   const load = async () => set((await client.get('/')).data);
   const run = async (action: () => Promise<unknown>) => {
     wait(true);
@@ -58,7 +68,7 @@ export default function Student() {
       window.removeEventListener('focus', refresh);
     };
   }, [data, busy, creating]);
-  const current = data?.applications.find((a) => a.id === selected) || data?.applications[0];
+  const current = id ? data?.applications.find((a) => a.id === id) : data?.applications[0];
   if (!data)
     return (
       <main className="entry">
@@ -103,7 +113,7 @@ export default function Student() {
                 Giriş yap
               </button>
             </form>
-            <a href="/">
+            <a href="/giris">
               <ArrowLeft size={17} /> Personel girişi
             </a>
           </div>
@@ -140,6 +150,11 @@ export default function Student() {
           <Ribbon />
         </section>
         <section className="pf">
+          <nav aria-label="Öğrenci menüsü" className="pf-row student-links">
+            <NavLink to="/ogrenci" end>Stajlarım</NavLink>
+            <NavLink to="/ogrenci/basvurularim">Başvurularım</NavLink>
+            <NavLink to="/ogrenci/belgelerim">Belgelerim</NavLink>
+          </nav>
           <div role="status" aria-live="polite">
             {data.applications
               .filter((a) => a.stage === 'REVIEW')
@@ -160,7 +175,7 @@ export default function Student() {
                   void run(async () => {
                     const response = await client.post('/demo-scenario', { id });
                     sessionStorage.setItem(session, response.data.key);
-                    select('');
+                    navigate('/ogrenci', { replace: true });
                     create(false);
                   });
                 }}
@@ -173,68 +188,96 @@ export default function Student() {
               </select>
             </label>
           )}
-          {current && (
-            <div className="pf-row">
-              <select
-                aria-label="Staj dosyası"
-                value={creating ? '' : current.id}
-                onChange={(e) => {
-                  select(e.target.value);
-                  create(false);
-                  fail('');
-                }}
-              >
-                {creating && (
-                  <option disabled value="">
-                    Başvurularım
-                  </option>
-                )}
-                {data.applications.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.company} · {stageNames[a.stage]}
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={() => {
-                  create(!creating);
-                  fail('');
-                }}
-              >
-                {creating ? (
-                  'Geri dön'
-                ) : (
-                  <>
-                    <Plus size={18} />
-                    Yeni başvuru
-                  </>
-                )}
-              </button>
-            </div>
-          )}
           {error && <p role="alert">{error}</p>}
-          <fieldset disabled={busy}>
-            {!current || creating ? (
-              <Planner
-                key={data.owner.id}
-                terms={data.terms}
-                samples={samples}
-                run={(fn) =>
-                  run(async () => {
-                    const response = (await fn()) as { data: Application };
-                    select(response.data.id);
-                    create(false);
-                  })
-                }
-              />
-            ) : (
-              <Record key={current.id} app={current} run={run} samples={samples} />
-            )}
-          </fieldset>
-          {current && !creating && (
-            <p className="pf-foot">
-              Bu portalda yapılan işlem Teams’e veya dekanlık sistemine otomatik iletilmez.
-            </p>
+          {view !== 'detail' ? (
+            <section>
+              <h2>{view === 'documents' ? 'Belgelerim' : 'Başvurularım'}</h2>
+              {!data.applications.length && <p>Henüz başvurunuz yok. <Link to="/ogrenci">Yeni başvuru</Link></p>}
+              {data.applications.map((app) => (
+                <article key={app.id}>
+                  <h3><Link to={applicationPath(app.id)}>{app.company} · {app.term.name}</Link></h3>
+                  {view === 'applications' ? (
+                    <p>{stageNames[app.stage]}</p>
+                  ) : app.documents.length === 0 ? (
+                    <p>Henüz belge yüklenmedi.</p>
+                  ) : app.documents.map((file) => (
+                    <div className="pf-row" key={file.id}>
+                      <span>{documentLabels[file.kind as keyof typeof documentLabels] ?? file.kind} · {date(file.createdAt)}</span>
+                      <button disabled={busy} onClick={() => run(() => openFile(file.id, false))}>
+                        PDF aç
+                      </button>
+                    </div>
+                  ))}
+                </article>
+              ))}
+            </section>
+          ) : id && !current ? (
+            <p role="alert">Başvuru bulunamadı. <Link to="/ogrenci/basvurularim">Başvurularıma dön</Link></p>
+          ) : (
+            <>
+              {current && (
+                <div className="pf-row">
+                  <select
+                    aria-label="Staj dosyası"
+                    value={creating ? '' : current.id}
+                    onChange={(e) => {
+                      navigate(applicationPath(e.target.value));
+                      create(false);
+                      fail('');
+                    }}
+                  >
+                    {creating && (
+                      <option disabled value="">
+                        Başvurularım
+                      </option>
+                    )}
+                    {data.applications.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.company} · {stageNames[a.stage]}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={() => {
+                      create(!creating);
+                      fail('');
+                    }}
+                  >
+                    {creating ? (
+                      'Geri dön'
+                    ) : (
+                      <>
+                        <Plus size={18} />
+                        Yeni başvuru
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+              <fieldset disabled={busy}>
+                {!current || creating ? (
+                  <Planner
+                    key={data.owner.id}
+                    terms={data.terms}
+                    samples={samples}
+                    run={(fn) =>
+                      run(async () => {
+                        const response = (await fn()) as { data: Application };
+                        navigate(applicationPath(response.data.id));
+                        create(false);
+                      })
+                    }
+                  />
+                ) : (
+                  <Record key={current.id} app={current} run={run} samples={samples} />
+                )}
+              </fieldset>
+              {current && !creating && (
+                <p className="pf-foot">
+                  Bu portalda yapılan işlem Teams’e veya dekanlık sistemine otomatik iletilmez.
+                </p>
+              )}
+            </>
           )}
         </section>
       </main>

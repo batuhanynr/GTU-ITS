@@ -120,7 +120,7 @@ export default function StudentPortal() {
             <div className="container">
                 <img src="/gtu-logo.png" className="gtu-logo" alt="Gebze Teknik Üniversitesi" />
                 <span className="brand-title">Öğrenci portalı</span>
-                <a href="/"><ArrowLeft size={18} /> Girişe dön</a>
+                <a href="/giris"><ArrowLeft size={18} /> Girişe dön</a>
             </div>
         </header>
         <main>

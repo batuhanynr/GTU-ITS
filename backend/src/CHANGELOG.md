@@ -4,6 +4,10 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 
 ## Yayına hazırlanan sürüm
 
+### Değişenler
+- Giriş, şifre ve yönetim sayfaları artık Türkçe adresler kullanıyor. Eski bağlantılar çalışmaya devam ediyor.
+- Öğrenciler başvurularına ve belgelerine ayrı bağlantılardan ulaşabilir.
+
 ## v1.0.0-rc.7
 
 ### Eklenenler

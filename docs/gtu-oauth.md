@@ -2,6 +2,18 @@
 
 [Habil Hoca’nın Talep Yönetim Sistemi (TYS) üzerinden iletebileceği metin](gtu-tys.md) proje amacını, servisleri ve kaydedilecek tam adresleri içeriyor. [BİDB sayfasındaki](https://www.gtu.edu.tr/kategori/1045/8/display.aspx) [OAuth kılavuzunun](https://www.gtu.edu.tr/fileman/Files/UserFiles/bim/OAuth/GTU_Oauth2_ServisleriV1_1.pdf) başlığında v1.2 yazıyor. Bölüm 2, başlangıç adresi ve redirect_uri istiyor. Başvuru öncesinde çalışan bir OAuth ekranı şartı belirtmiyor. Görüşmeye göre canlı adres sonradan da eklenebiliyor.
 
+## Adresler
+
+Kılavuzun 3. bölümündeki Türkçe adlandırmayı izliyoruz. Bu tercih bize ait. GTÜ, uygulama yollarının dilini belirlemiyor.
+
+| İşlem | Yöntem ve yol |
+| --- | --- |
+| Kampüs girişini başlatma | `GET /api/oauth/giris` |
+| Kampüs dönüşünü işleme | `GET /api/oauth/donus` |
+| ITS oturumunu kapatma | `POST /api/oauth/cikis` |
+
+Bu yollar entegrasyon planına aittir. Çıkış adresi TYS’ye kaydedilmez. Kampüs genelinde oturumu kapatan bir servis kılavuzda tanımlanmıyor.
+
 ## Başvuru öncesi
 
 - TYS tablosundaki yollar öneridir. Başlangıç, Kampüs’ten veya giriş düğmesinden tarayıcının açacağı GET adresidir. Dönüş, GTÜ’nün aynı tarayıcıyı göndereceği GET adresidir. Her ortam yalnızca kendi kayıtlı dönüş adresini yollar. Sondaki eğik çizgi, port ve alan adı dahil tam adresi koruyun.
