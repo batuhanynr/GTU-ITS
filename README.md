@@ -8,6 +8,8 @@ ITS is a full-stack application designed to track and manage student internships
 
 ## Guides
 
+- [GTÜ Kampüs OAuth2 hazırlığı ve TES başvurusu](docs/gtu-oauth.md)
+
 - **[LOCAL_DEMO.md](LOCAL_DEMO.md)** — step-by-step local setup plus a full feature walkthrough for showcasing the system.
 - **[DEPLOYMENT.md](DEPLOYMENT.md)** — production deployment guidelines and a security-hardening checklist.
 
