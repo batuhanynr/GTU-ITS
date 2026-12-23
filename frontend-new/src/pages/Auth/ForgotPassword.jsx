@@ -68,7 +68,7 @@ const ForgotPassword = () => {
             await authService.resetPasswordSecure(formData.email, formData.code, formData.newPassword);
             setSuccess(t('resetComplete'));
             setTimeout(() => {
-                navigate('/');
+                navigate('/giris');
             }, 3000);
         } catch (err) {
             console.error('Password reset error:', err);
@@ -79,7 +79,7 @@ const ForgotPassword = () => {
     };
 
     const handleBackToLogin = () => {
-        navigate('/');
+        navigate('/giris');
     };
 
     return (

@@ -14,13 +14,13 @@ test.each([
 ])('routes role %s with token %s and password change %s', (name, token, requiresPasswordChange, expected) => {
     if (token) localStorage.setItem('token', 'test');
     localStorage.setItem('user', JSON.stringify({ role: { name }, requiresPasswordChange }));
-    render(<MemoryRouter initialEntries={['/dashboard']}>
+    render(<MemoryRouter initialEntries={['/yonetim']}>
         <Routes>
-            <Route path="/dashboard" element={<ProtectedRoute requiredRole="General Admin">Admin controls</ProtectedRoute>} />
-            <Route path="/" element="Login" />
-            <Route path="/member-dashboard" element="Member" />
-            <Route path="/chair-dashboard" element="Chair" />
-            <Route path="/change-password" element="Change password" />
+            <Route path="/yonetim" element={<ProtectedRoute requiredRole="General Admin">Admin controls</ProtectedRoute>} />
+            <Route path="/giris" element="Login" />
+            <Route path="/komisyon/uye" element="Member" />
+            <Route path="/komisyon/baskan" element="Chair" />
+            <Route path="/sifre-degistir" element="Change password" />
         </Routes>
     </MemoryRouter>);
     expect(screen.getByText(expected)).toBeInTheDocument();

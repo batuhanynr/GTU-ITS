@@ -54,7 +54,7 @@ export default function DashboardLayout({ title, pages, isAdmin = false }: {
     const handleLogout = () => {
         if (!canLeave()) return;
         authService.logout();
-        navigate('/');
+        navigate('/giris');
     };
 
     const renderScreen = () => {

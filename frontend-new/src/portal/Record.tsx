@@ -9,7 +9,7 @@ import api from '../services/api';
 import { client, date, openFile, stageNames, version, type Application, type Stage, type Run } from './model';
 import './portal.css';
 
-const labels = { form: 'Staj başvuru formu', transcript: 'Transkript', report: 'Staj raporu' } as const;
+export const documentLabels = { form: 'Staj başvuru formu', transcript: 'Transkript', report: 'Staj raporu' } as const;
 export default function Record({
   app,
   staff = false,
@@ -100,7 +100,7 @@ export default function Record({
       {(['form', 'transcript', 'report'] as const).map((kind) => {
         const files = documents.filter((d) => d.kind === kind);
         if (kind === 'report' && !report && !files.length) return null;
-        const label = labels[kind];
+        const label = documentLabels[kind];
         const enabled = !staff && (kind === 'report' ? stage === 'APPROVED' : edit);
         const upload = (file: File) =>
           run(async () => {

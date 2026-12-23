@@ -4,9 +4,9 @@ import { Navigate } from 'react-router-dom';
 import authService from '../services/authService';
 
 const dashboards = new Map([
-    ['General Admin', '/dashboard'],
-    ['Commission Chair', '/chair-dashboard'],
-    ['Commission Member', '/member-dashboard'],
+    ['General Admin', '/yonetim'],
+    ['Commission Chair', '/komisyon/baskan'],
+    ['Commission Member', '/komisyon/uye'],
 ]);
 
 export default function ProtectedRoute({ requiredRole, passwordChange = false, children }: {
@@ -16,8 +16,8 @@ export default function ProtectedRoute({ requiredRole, passwordChange = false, c
 }) {
     const user = authService.getCurrentUser();
     const home = user && dashboards.get(user.role?.name);
-    if (!authService.getToken() || !home) return <Navigate to="/" replace />;
-    if (user.requiresPasswordChange && !passwordChange) return <Navigate to="/change-password" replace />;
+    if (!authService.getToken() || !home) return <Navigate to="/giris" replace />;
+    if (user.requiresPasswordChange && !passwordChange) return <Navigate to="/sifre-degistir" replace />;
     // `passwordChange` routes stay open for voluntary changes; only the role gate redirects.
     if (requiredRole && requiredRole !== user.role.name) {
         return <Navigate to={home} replace />;

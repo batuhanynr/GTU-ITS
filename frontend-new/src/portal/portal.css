@@ -358,3 +358,17 @@
   margin: 0 0 24px;
 }
 .pf .pf-petition { display: inline-flex; align-items: center; gap: 6px; color: #004a99; font-weight: 600; padding-block: 8px; }
+
+.pf .student-links {
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.student-links a {
+  color: inherit;
+  padding-block: 0.5rem;
+  text-underline-offset: 0.3em;
+}
+.student-links a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
