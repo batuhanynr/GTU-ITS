@@ -7,12 +7,12 @@ const origins = new Map([
   ['Canlı', 'https://bmstaj.gtu.edu.tr'],
 ]);
 
-const draft = await readFile(new URL('../docs/gtu-tes.md', import.meta.url), 'utf8');
+const draft = await readFile(new URL('../docs/gtu-tys.md', import.meta.url), 'utf8');
 const rows = draft.split('\n').filter(line => line.startsWith('|')).slice(2);
-assert.equal(rows.length, origins.size, 'TES ortam sayısı hatalı');
+assert.equal(rows.length, origins.size, 'TYS ortam sayısı hatalı');
 for (const [label, origin] of origins) {
   const row = rows.find(line => line.startsWith(`| ${label} |`));
-  assert.ok(row, `TES tablosunda eksik ortam: ${label}`);
+  assert.ok(row, `TYS tablosunda eksik ortam: ${label}`);
   assert.deepEqual(row.split('|').map(cell => cell.trim()), [
     '', label, `${origin}/api/auth/gtu/start`, `${origin}/api/auth/gtu/callback`, '',
   ]);

@@ -1,10 +1,10 @@
 # Kampüs girişi için hazırlık
 
-[Habil Hoca’nın TES üzerinden iletebileceği metin](gtu-tes.md) proje amacını, servisleri ve kaydedilecek tam adresleri içeriyor. [BİDB sayfasındaki](https://www.gtu.edu.tr/kategori/1045/8/display.aspx) [OAuth kılavuzunun](https://www.gtu.edu.tr/fileman/Files/UserFiles/bim/OAuth/GTU_Oauth2_ServisleriV1_1.pdf) başlığında v1.2 yazıyor. Bölüm 2, başlangıç adresi ve redirect_uri istiyor. Başvuru öncesinde çalışan bir OAuth ekranı şartı belirtmiyor. Görüşmeye göre canlı adres sonradan da eklenebiliyor.
+[Habil Hoca’nın Talep Yönetim Sistemi (TYS) üzerinden iletebileceği metin](gtu-tys.md) proje amacını, servisleri ve kaydedilecek tam adresleri içeriyor. [BİDB sayfasındaki](https://www.gtu.edu.tr/kategori/1045/8/display.aspx) [OAuth kılavuzunun](https://www.gtu.edu.tr/fileman/Files/UserFiles/bim/OAuth/GTU_Oauth2_ServisleriV1_1.pdf) başlığında v1.2 yazıyor. Bölüm 2, başlangıç adresi ve redirect_uri istiyor. Başvuru öncesinde çalışan bir OAuth ekranı şartı belirtmiyor. Görüşmeye göre canlı adres sonradan da eklenebiliyor.
 
 ## Başvuru öncesi
 
-- TES tablosundaki yollar öneridir. Başlangıç, Kampüs’ten veya giriş düğmesinden tarayıcının açacağı GET adresidir. Dönüş, GTÜ’nün aynı tarayıcıyı göndereceği GET adresidir. Her ortam yalnızca kendi kayıtlı dönüş adresini yollar. Sondaki eğik çizgi, port ve alan adı dahil tam adresi koruyun.
+- TYS tablosundaki yollar öneridir. Başlangıç, Kampüs’ten veya giriş düğmesinden tarayıcının açacağı GET adresidir. Dönüş, GTÜ’nün aynı tarayıcıyı göndereceği GET adresidir. Her ortam yalnızca kendi kayıtlı dönüş adresini yollar. Sondaki eğik çizgi, port ve alan adı dahil tam adresi koruyun.
 - Vite varsayılan olarak 3000 portunda çalışıyor. OAuth isteklerini doğrudan Express’e (3001) gönderelim. Yerelde iki uygulamayı da localhost ile açalım. BİDB yalnızca 3000 kabul ederse iki yolu da Vite üzerinden Express’e yönlendirip başvuruyu ve yapılandırmayı birlikte güncelleyelim.
 - 23 Aralık 2026 kontrolünde iki alan adı da HTTPS üzerinden ana sayfayı ve sağlıklı API yanıtını döndürdü. Bu kontrol OAuth kaydını veya yolların yayında olduğunu göstermez. Tekrar kontrol için depo kökünde `node ops/check-gtu-oauth.mjs --online` çalıştırın. Bayraksız komut yalnızca başvuru tablosunu denetler.
 - GENEL içindeki `kimlik_no_unique_id` kişiye özel bir koddur. TCKN biçiminde saklamayın. TCKN gerektiren belirli bir resmi işlem çıkarsa Habil Hoca gerekçesiyle ayrıca `TC_KIMLIK_NO` isteyebilir. Görüşmede bu iznin verileceği kesinleşmedi.
