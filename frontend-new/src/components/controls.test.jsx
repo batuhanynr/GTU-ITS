@@ -23,6 +23,10 @@ test('a date can be typed or picked and always shows dd.mm.yyyy', () => {
     render(<Form />);
     const field = screen.getByLabelText('Başlangıç');
     expect(field).toHaveValue('06.07.2026');
+    // A length limit would silently ignore what someone types into a filled field.
+    expect(field).not.toHaveAttribute('maxlength');
+    fireEvent.mouseDown(field);
+    expect(field.selectionEnd - field.selectionStart).toBe(10);
     fireEvent.change(field, { target: { value: '31.02.2026' } });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     expect(screen.queryByRole('alert')).toBeNull();
