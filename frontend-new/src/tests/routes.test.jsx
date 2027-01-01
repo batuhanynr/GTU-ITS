@@ -57,7 +57,8 @@ function openPortal(path) {
 test('opens a specific application and links to the student lists', async () => {
   openPortal('/ogrenci/basvuru/1');
   expect(await screen.findByRole('heading', { name: 'Second' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('link', { name: 'Belgelerim' }));
+  fireEvent.click(screen.getByRole('link', { name: 'Belgeler ve formlar' }));
+  expect(screen.getByRole('link', { name: 'FR-0069 formunu indir' })).toHaveAttribute('href', expect.stringContaining('FR-0069_Staj_Defteri_Kapak.docx'));
   expect(screen.getAllByRole('button', { name: 'PDF aç' })).toHaveLength(2);
   fireEvent.click(screen.getByRole('link', { name: 'Başvurularım' }));
   expect(location.pathname).toBe('/ogrenci/basvurularim');

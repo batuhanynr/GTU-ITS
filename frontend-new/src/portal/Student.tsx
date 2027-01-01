@@ -3,6 +3,7 @@ import { ArrowLeft, LogOut, Plus } from 'lucide-react';
 import ReleaseNotes, { useEnvironment } from '../components/ReleaseNotes';
 import Ribbon from '../components/Ribbon';
 import Planner from './Planner';
+import Forms from './Forms';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 import Record, { documentLabels } from './Record';
 import { useSampleDocuments } from './SampleDocuments';
@@ -153,7 +154,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
           <nav aria-label="Öğrenci menüsü" className="pf-row student-links">
             <NavLink to="/ogrenci" end>Stajlarım</NavLink>
             <NavLink to="/ogrenci/basvurularim">Başvurularım</NavLink>
-            <NavLink to="/ogrenci/belgelerim">Belgelerim</NavLink>
+            <NavLink to="/ogrenci/belgelerim">Belgeler ve formlar</NavLink>
           </nav>
           <div role="status" aria-live="polite">
             {data.applications
@@ -191,7 +192,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
           {error && <p role="alert">{error}</p>}
           {view !== 'detail' ? (
             <section>
-              <h2>{view === 'documents' ? 'Belgelerim' : 'Başvurularım'}</h2>
+              <h2>{view === 'documents' ? 'Yüklediğim belgeler' : 'Başvurularım'}</h2>
               {!data.applications.length && <p>Henüz başvurunuz yok. <Link to="/ogrenci">Yeni başvuru</Link></p>}
               {data.applications.map((app) => (
                 <article key={app.id}>
@@ -210,6 +211,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
                   ))}
                 </article>
               ))}
+              {view === 'documents' && <Forms />}
             </section>
           ) : id && !current ? (
             <p role="alert">Başvuru bulunamadı. <Link to="/ogrenci/basvurularim">Başvurularıma dön</Link></p>
