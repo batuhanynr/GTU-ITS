@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import api from '../services/api';
 import { CurrentUser } from '../services/currentUser';
-import { errorText, stageNames, type Application } from './model';
+import { errorText, stageNames, stageTones, type Application } from './model';
 import Record from './Record';
 
 export default function Queue() {
@@ -53,11 +54,16 @@ export default function Queue() {
             </div>
             {visible.map((a) => (
               <button className="pf-item" key={a.id} onClick={() => select(a.id)}>
-                <strong>
-                  {a.owner.name} · {a.owner.number}
-                </strong>
-                <span>{a.company}</span>
-                <span>{stageNames[a.stage]} →</span>
+                <span>
+                  <strong>{a.owner.name}</strong>
+                  <small>{a.owner.number}</small>
+                </span>
+                <span>
+                  {a.company}
+                  <small>{a.order === 'STAJ1' ? 'Staj 1' : 'Staj 2'} · {a.term.name}</small>
+                </span>
+                <span className="pill" data-tone={stageTones[a.stage]}>{stageNames[a.stage]}</span>
+                <ChevronRight size={18} aria-hidden="true" />
               </button>
             ))}
             {!visible.length && !busy && !error && <p>Bu listede başvuru yok.</p>}
