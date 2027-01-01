@@ -45,7 +45,7 @@ export default function InternshipActions({ internship, onSaved }) {
             <button disabled={busy} onClick={open}>{t('edit')}</button>
             {canDelete && <button disabled={busy} onClick={remove}>{t('remove')}</button>}
         </div>
-        {editing && <div className="internship-edit-overlay"><form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}
+        {editing && <div className="internship-edit-overlay" role="dialog" aria-modal="true" aria-label={t('editInternship')}><form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}
             onKeyDown={event => { if (event.key === 'Escape' && !busy) setEditing(false); }}>
             <h3>{t('editInternship')}</h3>
             <label>{t('company')}<input autoFocus required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
