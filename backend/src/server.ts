@@ -78,7 +78,7 @@ app.use("/api/portal", portal);
 app.use("/api/demo", demo);
 app.use('/api/tutanak', tutanak);
 app.use('/api/aktarim', aktarim);
-app.use('/api/ogrenci', staj);
+app.use('/api', staj);
 app.use("/api", changelog);
 app.use('/api', authRoutes);
 app.use('/api', userRoutes);

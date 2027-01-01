@@ -114,7 +114,11 @@ aktarim.post('/', async (req: Request, res: Response) => {
           update: {},
         });
         await tx.internship.create({
-          data: { ...common, studentId: String(row.ogrenciNo), applicationNo: row.basvuruNo! },
+          // A new internship starts waiting for its logbook; a re-import keeps the stage.
+          data: {
+            ...common, studentId: String(row.ogrenciNo), applicationNo: row.basvuruNo!,
+            asama: 'DEFTER_BEKLENIYOR',
+          },
         });
         added++;
       }
