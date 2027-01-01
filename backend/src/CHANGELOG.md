@@ -7,6 +7,7 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 ### Eklenenler
 - Komisyon, değerlendirme tutanağını fakülte şablonuyla PDF olarak önizleyebilir, indirebilir ve yazdırabilir. Word olarak indirme de sürüyor.
 - Tutanakta toplantı tarihi seçilir, başkan ve üyeler komisyon kaydından gelir.
+- Öğrenciler boş staj formlarını Belgeler ve formlar sayfasından indirebilir.
 
 ### Değişenler
 - Tutanağa yalnızca notlandırılmış stajlar girer. Önizleme kayıtları değiştirmez.

@@ -372,3 +372,10 @@
   font-weight: 700;
   text-decoration-thickness: 2px;
 }
+.pf .form-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+}
