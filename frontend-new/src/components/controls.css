@@ -113,6 +113,7 @@
 .row-open td:last-child { width: 18px; color: var(--muted); }
 .content-area .access-form summary { padding: 0; }
 .styled-table .dates { white-space: nowrap; }
+.styled-table td:has(+ td + .dates) { min-width: 150px; }
 .styled-table .dates .date-warning { display: block; font-size: .87rem; }
 
 /* Phones: filters become one scrolling line and every row becomes a card. */
@@ -126,7 +127,8 @@
     .styled-table.stack .row-open td:last-child { display: none; }
 }
 @media (max-width: 900px) {
-    .content-area .styled-table:is(.stack, .grading-table) thead { display: block; }
+    .content-area .styled-table.stack thead:not(:has(button, input)) { display: none; }
+    .content-area .styled-table:is(.stack, .grading-table) thead:has(button, input) { display: block; }
     .content-area .styled-table:is(.stack, .grading-table) thead tr { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; overflow-x: auto; border-bottom: 1px solid #c5cedb; }
     .content-area .styled-table:is(.stack, .grading-table) th { flex: none; padding: 0; border: 0; }
     .content-area .styled-table:is(.stack, .grading-table) th:not(:has(button, input)) { display: none; }

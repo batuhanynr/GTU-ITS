@@ -10,6 +10,9 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 - Öğrenciler boş staj formlarını Belgeler ve formlar sayfasından indirebilir.
 
 ### Değişenler
+- Öğrenci tabloları sütun başlığından sıralanabilir ve filtrelenebilir. Başvurular da artık tabloda listelenir.
+- Seçim listeleri, tarih alanları ve dosya seçici her tarayıcıda aynı görünür. Tarihler gg.aa.yyyy biçiminde yazılır.
+- Personel ekranları /personel, öğrenci ekranları /ogrenci adresinde açılır. Eski bağlantılar çalışmaya devam eder.
 - Komisyon, yönetici ve öğrenci ekranlarının görünümü yenilendi. Öğrenci stajının hangi aşamada olduğunu görebilir.
 - Tutanağa yalnızca notlandırılmış stajlar girer. Önizleme kayıtları değiştirmez.
 - Giriş, şifre ve yönetim sayfaları artık Türkçe adresler kullanıyor. Eski bağlantılar çalışmaya devam ediyor.

@@ -362,7 +362,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 
 /* Headings, counts and row actions line up on every page. */
 .content-area h2:not(:has(+ p)) { margin-bottom: 18px !important; }
-.content-area .table-header-info { min-height: 36px; margin-bottom: 10px; gap: 12px; }
+.content-area .table-header-info { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 10px; gap: 12px; }
 .content-area :is(.table-header-info, .table-container-card, .form-container-card) h3 { margin: 0; padding: 0; border: 0; font-size: 1.08rem; font-weight: 620; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
 .content-area :is(.table-container-card, .form-container-card) h3 + p { margin: 4px 0 14px; color: var(--muted); font-size: .92rem; }
 .content-area .table-header-info h3 + p { margin-bottom: 0; }
@@ -373,3 +373,5 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .table-footer > [role=status] { margin-right: auto; color: var(--muted); }
 .content-area .btn-export { min-height: 44px; border-radius: 7px; font-size: .95rem; font-weight: 600; }
 .content-area .card { padding: 20px; }
+.content-area .card .btn-settings { margin-top: 12px; }
+.content-area .internship-upload .btn-add-term { font-size: .95rem; white-space: nowrap; }
