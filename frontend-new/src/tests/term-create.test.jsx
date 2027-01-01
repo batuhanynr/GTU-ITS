@@ -7,9 +7,9 @@ beforeEach(() => { vi.clearAllMocks(); api.get.mockResolvedValue({ data: [] }); 
 async function fill() {
     render(<Upload />);
     fireEvent.click(screen.getByText('Dönem Ekle'));
-    fireEvent.change(screen.getByLabelText('Dönem Adı:'), { target: { value: 'Summer 2027' } });
-    fireEvent.change(screen.getByLabelText('Başlangıç Tarihi:'), { target: { value: '2027-06-01' } });
-    fireEvent.change(screen.getByLabelText('Bitiş Tarihi:'), { target: { value: '2027-09-01' } });
+    fireEvent.change(screen.getByLabelText('Dönem Adı'), { target: { value: 'Summer 2027' } });
+    fireEvent.change(screen.getByLabelText('Başlangıç Tarihi'), { target: { value: '2027-06-01' } });
+    fireEvent.change(screen.getByLabelText('Bitiş Tarihi'), { target: { value: '2027-09-01' } });
     fireEvent.click(screen.getAllByText('Dönem Ekle')[1]);
 }
 test('selects the server-created term after a successful save', async () => {
@@ -23,6 +23,6 @@ test('keeps input open when saving fails and does not show success', async () =>
     api.post.mockRejectedValue({ response: { data: { error: 'Duplicate term' } } });
     await fill();
     await screen.findByText('Duplicate term');
-    expect(screen.getByLabelText('Dönem Adı:')).toHaveValue('Summer 2027');
+    expect(screen.getByLabelText('Dönem Adı')).toHaveValue('Summer 2027');
     expect(screen.queryByText('Dönem başarıyla eklendi!')).not.toBeInTheDocument();
 });
