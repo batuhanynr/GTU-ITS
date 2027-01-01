@@ -178,7 +178,8 @@ const EarlyEvaluation = () => {
 
     if (savedInternships.length) return <>
         <div className="success-banner" role="status"><i className="fa-solid fa-circle-check"></i>{t('evaluationSaved')}</div>
-        <button className="btn-modal-cancel" onClick={() => setSavedInternships([])}>{t('backToEvaluation')}</button>
+        <button className="minutes-back" onClick={() => setSavedInternships([])}>
+            <i className="fa-solid fa-arrow-left"></i> {t('backToEvaluation')}</button>
         <Tutanak termId={selectedTerm} internshipIds={savedInternships} />
     </>;
 
