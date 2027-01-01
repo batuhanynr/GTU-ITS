@@ -22,8 +22,8 @@ export default function Popup({ anchor, close, className = '', children }: {
             const below = innerHeight - box.bottom - gap - edge, above = box.top - gap - edge;
             node.style.minWidth = `${box.width}px`;
             node.style.maxHeight = '';
-            // Open upwards only when the panel does not fit below and there is more room above.
-            const up = node.offsetHeight > below && above > below;
+            // Open upwards only when there is little room below and more above.
+            const up = node.offsetHeight > below && below < 300 && above > below;
             node.style.maxHeight = `${up ? above : below}px`;
             node.style.top = `${up ? box.top - gap - node.offsetHeight : box.bottom + gap}px`;
             node.style.left = `${Math.max(edge, Math.min(box.left, innerWidth - node.offsetWidth - edge))}px`;

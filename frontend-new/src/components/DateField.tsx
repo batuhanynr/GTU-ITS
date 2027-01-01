@@ -63,8 +63,15 @@ export default function DateField({ id, className = '', ref, disabled, 'aria-lab
     const wrong = left && Boolean(draft) && !value;
 
     return <span className={'date-field ' + className}>
-        <input ref={field} id={id} type="text" inputMode="numeric" autoComplete="off" placeholder="gg.aa.yyyy" maxLength={10}
+        <input ref={field} id={id} type="text" inputMode="numeric" autoComplete="off" placeholder="gg.aa.yyyy"
             aria-label={label} aria-invalid={wrong || undefined} disabled={disabled} value={draft ?? toText(value)}
+            // The first click selects the old date, so typing replaces it.
+            onMouseDown={event => {
+                if (document.activeElement === field.current) return;
+                event.preventDefault();
+                field.current!.focus();
+                field.current!.select();
+            }}
             onChange={event => type(event.target.value)} aria-describedby={wrong ? message : undefined}
             onBlur={() => { setLeft(true); if (!draft || value) setDraft(null); }}
             onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }} />
