@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import Popup from './Popup';
 import { setNativeValue } from './setNativeValue';
 
@@ -34,6 +34,8 @@ export default function DateField({ id, className = '', ref, disabled, 'aria-lab
     const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState<string | null>(null);
     const [own, setOwn] = useState('');
+    const [left, setLeft] = useState(false);
+    const message = useId();
     useImperativeHandle(ref, () => native.current!);
     // Uncontrolled fields can be changed from outside, so read the real value after every render.
     useLayoutEffect(() => setOwn(native.current!.value));
@@ -46,6 +48,7 @@ export default function DateField({ id, className = '', ref, disabled, 'aria-lab
     const type = (text: string) => {
         const iso = parseDate(text);
         setDraft(text);
+        setLeft(false);
         field.current!.setCustomValidity(text && !iso ? 'Tarihi gg.aa.yyyy biçiminde yazın.' : '');
         set(iso);
     };
@@ -56,17 +59,20 @@ export default function DateField({ id, className = '', ref, disabled, 'aria-lab
         setOpen(false);
         field.current!.focus();
     };
-    const wrong = draft !== null && draft !== '' && !value;
+    // Wait until the person leaves the field, so a half-typed date is not called wrong.
+    const wrong = left && Boolean(draft) && !value;
 
     return <span className={'date-field ' + className}>
         <input ref={field} id={id} type="text" inputMode="numeric" autoComplete="off" placeholder="gg.aa.yyyy" maxLength={10}
             aria-label={label} aria-invalid={wrong || undefined} disabled={disabled} value={draft ?? toText(value)}
-            onChange={event => type(event.target.value)} onBlur={() => { if (!wrong) setDraft(null); }}
+            onChange={event => type(event.target.value)} aria-describedby={wrong ? message : undefined}
+            onBlur={() => { setLeft(true); if (!draft || value) setDraft(null); }}
             onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }} />
         <button type="button" className="control" aria-label="Takvimi aç" aria-expanded={open} disabled={disabled}
             onClick={() => setOpen(!open)}><CalendarDays size={18} aria-hidden="true" /></button>
         <input {...props} ref={native} type="date" disabled={disabled} className="native-field" tabIndex={-1} aria-hidden="true"
             onFocus={() => field.current?.focus()} />
+        {wrong && <span id={message} role="alert" className="date-error">Geçerli bir tarih yazın (gg.aa.yyyy).</span>}
         {open && <Popup anchor={field} close={() => setOpen(false)} className="calendar">
             <Calendar value={value} min={String(props.min ?? '')} max={String(props.max ?? '')} pick={pick} />
         </Popup>}

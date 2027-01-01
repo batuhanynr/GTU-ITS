@@ -25,7 +25,10 @@ test('a date can be typed or picked and always shows dd.mm.yyyy', () => {
     expect(field).toHaveValue('06.07.2026');
     fireEvent.change(field, { target: { value: '31.02.2026' } });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    expect(field).toBeInvalid();
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.blur(field);
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Geçerli bir tarih yazın');
     fireEvent.change(field, { target: { value: '9.7.2026' } });
     fireEvent.blur(field);
     expect(field).toHaveValue('09.07.2026');
