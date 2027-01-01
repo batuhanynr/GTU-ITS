@@ -47,5 +47,5 @@ test('a failed PDF shows the server message and keeps the selection', async () =
 test('a missing commission member is shown before printing', async () => {
     mock({ ...list, chair: null });
     render(<Tutanak />);
-    expect(await screen.findByText(/imza alanı boş kalır/)).toBeInTheDocument();
+    expect(await screen.findByText(/alanı boş kalır/)).toBeInTheDocument();
 });

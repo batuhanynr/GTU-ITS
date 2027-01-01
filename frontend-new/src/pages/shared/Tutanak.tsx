@@ -101,7 +101,7 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
             <div><dt>Komisyon başkanı</dt><dd>{data.chair ?? 'Tanımlı değil'}</dd></div>
             <div><dt>Üyeler</dt><dd>{data.members.join(', ') || 'Tanımlı değil'}</dd></div>
         </dl>}
-        {missing && <p className="minutes-warning" role="status">Komisyonda bir başkan ve iki üye olmalı. Eksik isimlerin imza alanı boş kalır.</p>}
+        {missing && <p className="minutes-warning" role="status">Tutanakta bir başkan ve iki üye için imza alanı var. Eksik isimlerin alanı boş kalır, ikiden sonraki üyeler yazılmaz.</p>}
 
         <div className="table-container-card">
             <table className="styled-table">
