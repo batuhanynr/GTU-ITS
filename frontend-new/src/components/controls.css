@@ -149,3 +149,12 @@
 .file-field:hover { border-color: var(--blue); background: #edf3fc; }
 .file-field:focus-within { outline: 2px solid #3073c8; outline-offset: 1px; }
 .App .content-area .file-field input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+/* Small laptops: dates take two lines, so the table fits without scrolling. The title never scrolls away. */
+.content-area .table-header-info { position: sticky; left: 0; }
+@media (min-width: 901px) and (max-width: 1380px) {
+    .styled-table .dates { white-space: normal; width: 96px; }
+    .content-area .styled-table td { padding-inline: 8px; }
+    .content-area .styled-table .filter-head { padding-inline: 8px; }
+    .styled-table td:has(+ td + .dates) { min-width: 130px; }
+}
