@@ -46,7 +46,7 @@ function openPortal(path) {
   vi.spyOn(client, 'get').mockResolvedValue({ data: {
     owner: { id: 'test' },
     applications: ['First', 'Second'].map((company, index) => ({
-      id: String(index), company, term: { name: 'Fall' }, stage: 'DRAFT',
+      id: String(index), company, term: { name: 'Fall' }, stage: 'DRAFT', plan: { start: '2026-07-01', end: '2026-07-28' },
       documents: [{ id: String(index), kind: 'form', createdAt: '2026-12-23' }],
     })),
   } });
