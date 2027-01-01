@@ -25,6 +25,6 @@ export default function OriginalDocument({ internship }: { internship: Internshi
         } catch { setError(t('documentFailed')); }
         finally { setBusy(false); }
     };
-    if (!internship.hasOriginalDocument) return <span>{t('pdfMissing')}</span>;
+    if (!internship.hasOriginalDocument) return <span className="no-data">{t('pdfMissing')}</span>;
     return <><button disabled={busy} onClick={download}>{t('downloadPdf')}</button>{error && <span role="alert">{error}</span>}</>;
 }

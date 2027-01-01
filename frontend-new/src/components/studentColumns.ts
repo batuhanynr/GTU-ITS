@@ -4,7 +4,7 @@ import { gradeName } from './GradePill';
 
 const month = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const typeName = (order: string) => order === 'STAJ1' ? 'Staj 1' : 'Staj 2';
-export const dateRange = (...dates: string[]) => dates.map(date => date ? new Date(date).toLocaleDateString('tr-TR') : '—').join(' – ');
+export const dateRange = (...dates: string[]) => dates.map(date => date ? new Date(date).toLocaleDateString('tr-TR') : '—').join('\u00a0– ');
 
 /** Filterable columns shared by every table that lists students. */
 export const studentColumns: Record<'student' | 'company' | 'type' | 'dates' | 'previous' | 'grade', Column<Student>> = {
@@ -17,6 +17,6 @@ export const studentColumns: Record<'student' | 'company' | 'type' | 'dates' | '
         value: row => row.currentInternship.startDate ? month.format(new Date(row.currentInternship.startDate)) : 'Yok',
         sort: row => row.currentInternship.startDate ?? '',
     },
-    previous: { label: 'Önceki staj yeri', value: row => row.previousInternship?.company || 'Yok' },
+    previous: { label: 'Önceki staj', value: row => row.previousInternship?.company || 'Yok' },
     grade: { label: 'Not', value: row => gradeName(row.currentInternship.grade) },
 };

@@ -153,8 +153,9 @@
 /* Small laptops: dates take two lines, so the table fits without scrolling. The title never scrolls away. */
 .content-area .table-header-info { position: sticky; left: 0; }
 @media (min-width: 901px) and (max-width: 1380px) {
-    .styled-table .dates { white-space: normal; width: 96px; }
+    .styled-table .dates { white-space: normal; width: 104px; }
     .content-area .styled-table td { padding-inline: 8px; }
     .content-area .styled-table .filter-head { padding-inline: 8px; }
     .styled-table td:has(+ td + .dates) { min-width: 130px; }
 }
+.content-area .styled-table .no-data { color: var(--muted); }
