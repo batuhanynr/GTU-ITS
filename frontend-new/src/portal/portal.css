@@ -264,6 +264,7 @@
 }
 .pf-plan .pf-grid label {
   margin: 0;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
 }
 .App .pf .pf-plan .pf-grid input:not(.native-field) {
