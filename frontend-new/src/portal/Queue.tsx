@@ -1,9 +1,23 @@
 import { useContext, useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
+import FilterHead, { TableCount, useTableFilters, type Column } from '../components/FilterHead';
+import SearchField from '../components/SearchField';
+import { typeName } from '../components/studentColumns';
+import { matchesStudent } from '../services/matchesStudent';
 import api from '../services/api';
 import { CurrentUser } from '../services/currentUser';
-import { errorText, stageNames, stageTones, type Application } from './model';
+import { date, errorText, stageNames, stageTones, type Application } from './model';
 import Record from './Record';
+
+const lastChange = (app: Application) => app.events.map((event) => event.createdAt).sort().at(-1) ?? '';
+const columns: Record<string, Column<Application>> = {
+  student: { label: 'Öğrenci', value: (app) => `${app.owner.name} · ${app.owner.number}` },
+  company: { label: 'Staj yeri', value: (app) => app.company },
+  type: { label: 'Tür', value: (app) => typeName(app.order) },
+  term: { label: 'Dönem', value: (app) => app.term.name },
+  stage: { label: 'Durum', value: (app) => stageNames[app.stage] },
+  changed: { label: 'Son işlem', value: (app) => date(lastChange(app)) || 'Yok', sort: lastChange },
+};
 
 export default function Queue() {
   const chair = useContext(CurrentUser)?.role.name === 'Commission Chair';
@@ -29,46 +43,77 @@ export default function Queue() {
     void run();
   }, []);
   const pending = apps.filter((a) => ['REVIEW', 'SUBMITTED', 'REPORT'].includes(a.stage));
-  const visible = filter === 'pending' ? pending : apps;
+  const [query, search] = useState('');
+  const listed = filter === 'pending' ? pending : apps;
+  const table = useTableFilters(
+    listed.filter((a) => matchesStudent({ id: a.owner.number, name: a.owner.name }, query)),
+    columns,
+  );
   const current = apps.find((a) => a.id === selected);
   return (
-    <div className="pf">
-      <h2>Öğrenci başvuruları</h2>
-      {error && <p role="alert">{error}</p>}
-      <fieldset disabled={busy}>
+    <div>
+      {!current && <h2>Öğrenci başvuruları</h2>}
+      {!current && <p>Bir başvuruyu açmak için satırına tıklayın. Sütun başlıklarından sıralayıp filtreleyebilirsiniz.</p>}
+      {error && <p className="error-message" role="alert">{error}</p>}
+      <fieldset className="plain-fieldset" disabled={busy}>
         {current ? (
-          <>
+          <div className="pf">
             <button onClick={() => select('')}>Listeye dön</button>
             <Record app={current} key={current.version} staff run={run} />
-          </>
+          </div>
         ) : (
           <>
-            <div className="pf-row">
-              <button aria-pressed={filter === 'pending'} onClick={() => change('pending')}>
-                Bekleyenler ({pending.length})
+            <div className="filters-card filter-row">
+              <div className="filter-group segments" role="group" aria-label="Başvurular">
+                <button aria-pressed={filter === 'pending'} onClick={() => change('pending')}>
+                  Bekleyenler ({pending.length})
+                </button>
+                <button aria-pressed={filter === 'all'} onClick={() => change('all')}>
+                  Tümü ({apps.length})
+                </button>
+              </div>
+              <SearchField value={query} onChange={search} />
+              <button className="action" onClick={() => run()}>
+                <RefreshCw size={17} aria-hidden="true" /> Yenile
               </button>
-              <button aria-pressed={filter === 'all'} onClick={() => change('all')}>
-                Tümü ({apps.length})
-              </button>
-              <button onClick={() => run()}>Yenile</button>
             </div>
-            {visible.map((a) => (
-              <button className="pf-item" key={a.id} onClick={() => select(a.id)}>
-                <span>
-                  <strong>{a.owner.name}</strong>
-                  <small>{a.owner.number}</small>
-                </span>
-                <span>
-                  {a.company}
-                  <small>{a.order === 'STAJ1' ? 'Staj 1' : 'Staj 2'} · {a.term.name}</small>
-                </span>
-                <span className="pill" data-tone={stageTones[a.stage]}>{stageNames[a.stage]}</span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            ))}
-            {!visible.length && !busy && !error && <p>Bu listede başvuru yok.</p>}
+            <div className="table-container-card">
+              <div className="table-header-info">
+                <h3>{filter === 'pending' ? 'İnceleme bekleyenler' : 'Tüm başvurular'}</h3>
+                <TableCount shown={table.visible.length} total={listed.length} noun="başvuru" filtered={table.filtered} clear={table.clear} />
+              </div>
+              <table className="styled-table stack">
+                <thead>
+                  <tr>
+                    {Object.keys(columns).map((key) => <FilterHead key={key} {...table.head(key)} />)}
+                    <th aria-label="Başvuruyu aç" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.visible.map((a) => (
+                    <tr key={a.id} className="row-open">
+                      <td>
+                        <button className="row-link" onClick={() => select(a.id)}>{a.owner.name}</button>
+                        <small>{a.owner.number}</small>
+                      </td>
+                      <td>{a.company}</td>
+                      <td>{typeName(a.order)}</td>
+                      <td>{a.term.name}</td>
+                      <td><span className="pill" data-tone={stageTones[a.stage]}>{stageNames[a.stage]}</span></td>
+                      <td>{date(lastChange(a)) || '—'}</td>
+                      <td><ChevronRight size={18} aria-hidden="true" /></td>
+                    </tr>
+                  ))}
+                  {!table.visible.length && (
+                    <tr>
+                      <td colSpan={7}>{busy ? 'Yükleniyor…' : listed.length ? 'Filtrelere uyan başvuru yok.' : 'Bu listede başvuru yok.'}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
             {chair && (
-              <details
+              <details className="pf access-form"
                 onToggle={(e) => {
                   if (!e.currentTarget.open) show('');
                 }}
