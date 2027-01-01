@@ -24,7 +24,7 @@ export default function Forms() {
             </div>
             <a className="form-download" href={folder + form.file} target="_blank" rel="noopener noreferrer"
               aria-label={`${form.code} formunu indir`}>
-              <Download size={18} /> Formu indir
+              <Download size={18} /> Formu indir (Word)
             </a>
           </div>
         </article>
