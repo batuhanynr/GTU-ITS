@@ -1,11 +1,12 @@
 :root {
     --ink: #102642;
-    --muted: #4a6079;
-    --line: #d7e0eb;
-    --blue: #193c89;
+    --muted: #55637a;
+    --line: #e1e5ec;
+    --blue: #1b459c;
+    --navy: #0c2650;
     --orange: #ff7110;
     --red: #cc0b3c;
-    --paper: #f5f8fc;
+    --paper: #f5f6f8;
     font-size: 16px;
 }
 body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: var(--ink); }
@@ -52,39 +53,38 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 
 /* Ortak çalışma alanı */
 .gtu-header { box-shadow: none; border-bottom: 1px solid var(--line); }
-.gtu-header .container { align-items: center; padding: 12px 26px; }
-.gtu-logo { height: 56px; }
-.brand-title { padding-left: 20px; border-left: 1px solid var(--line); font-size: 1.28rem; font-weight: 650; letter-spacing: -.02em; color: var(--ink); margin-right: auto; }
+.gtu-header .container { align-items: center; padding: 8px 24px; }
+.gtu-logo { height: 42px; }
+.brand-title { padding-left: 20px; border-left: 1px solid var(--line); font-size: 1.05rem; font-weight: 620; letter-spacing: -.01em; color: var(--ink); margin-right: auto; }
 .gtu-header::after {
     content: "";
     display: block;
-    height: 8px;
-    background: linear-gradient(var(--orange) 0 2px, white 2px 3px, var(--red) 3px 5px, white 5px 6px, var(--blue) 6px);
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange) 0 33%, var(--red) 33% 66%, var(--blue) 66%);
 }
-.header-profile, .header-logout { font-size: 1rem; min-height: 44px; color: var(--ink); }
+.header-profile, .header-logout { font-size: .94rem; min-height: 44px; color: var(--ink); }
 .header-logout { background: white; border: 1px solid var(--line); padding: 8px 15px; border-radius: 8px; }
-.header-logout:hover, .sidebar-toggle:hover { color: var(--blue); background: #edf4ff; }
+.header-logout:hover { color: var(--blue); background: #edf4ff; }
+.sidebar .sidebar-toggle:hover { color: white; background: #1d3c70; }
 .mobile-menu { display: none; }
 .dashboard-body { height: 100dvh; }
-.dashboard-container .sidebar { background: white; border-right: 1px solid var(--line); color: var(--ink); }
-.dashboard-container .sidebar-header { padding: 18px 14px 18px 24px; border-bottom: 1px solid var(--line); text-align: left; }
-.sidebar .sidebar-header h3 { font-size: 1rem; color: var(--ink); }
-.sidebar-toggle { color: var(--muted); width: 40px; height: 40px; flex-shrink: 0; }
-.task-nav { display: grid; gap: 5px; padding: 24px 12px; }
-.task-nav + .task-nav { border-top: 1px solid var(--line); }
-.task-nav h4 { margin: 0 12px 8px; color: var(--muted); font-size: .94rem; font-weight: 550; }
+.dashboard-container .sidebar { background: var(--navy); border: 0; color: white; }
+.dashboard-container .sidebar-header { padding: 16px 12px 8px 24px; border: 0; text-align: left; }
+.sidebar .sidebar-header h3 { font-size: .94rem; font-weight: 600; color: white; }
+.sidebar .sidebar-toggle { color: #b9c8e2; width: 40px; height: 40px; flex-shrink: 0; }
+.task-nav { display: grid; gap: 2px; padding: 16px 12px; }
+.task-nav h4 { margin: 0 12px 6px; color: #9fb2d3; font-size: .86rem; font-weight: 500; }
 .task-nav button, .mobile-menu { color: var(--ink); background: white; border: 0; font-size: 1rem; font-weight: 520; cursor: pointer; }
-.task-nav button { display: flex; align-items: center; gap: 13px; padding: 12px; min-height: 50px; text-align: left; border-radius: 8px; }
-.task-nav i { min-width: 20px; text-align: center; color: var(--blue); }
-.task-nav button:hover { background: #eef4fb; }
-.task-nav button[aria-current] { background: var(--blue); color: white; }
-.task-nav button[aria-current] i { color: white; }
-.dashboard-container .content-area { background: var(--paper); padding: clamp(20px, 3vw, 52px); color: var(--ink); }
+.task-nav button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 44px; font-size: .95rem; text-align: left; border-radius: 7px; color: #dbe5f5; background: transparent; }
+.task-nav i { min-width: 20px; text-align: center; color: #8fa8d1; }
+.task-nav button[aria-current] { background: white; color: var(--navy); font-weight: 600; }
+.task-nav button[aria-current] i { color: var(--blue); }
+.dashboard-container .content-area { background: var(--paper); padding: clamp(20px, 3vw, 40px); color: var(--ink); }
 .content-area > * { max-width: 1440px; margin-inline: auto; }
-.App .content-area h2, .portal h1 { font-size: clamp(1.65rem, 2.4vw, 2.25rem); line-height: 1.2; letter-spacing: -.03em; margin: 0 0 10px; }
-.content-area h2 + p { color: var(--muted); margin: 0 0 26px; font-size: 1.05rem; }
+.App .content-area h2, .portal h1 { font-size: clamp(1.4rem, 2vw, 1.7rem); font-weight: 650; line-height: 1.25; letter-spacing: -.02em; margin: 0 0 6px; }
+.content-area h2 + p { color: var(--muted); margin: 0 0 22px; font-size: .97rem; max-width: 75ch; }
 .content-area :is(.card,.filters-card,.table-container-card,.form-container-card) {
-    background: white; box-shadow: none; border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 20px;
+    background: white; box-shadow: none; border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px;
 }
 .content-area .card-container { flex-wrap: wrap; gap: 16px; }
 .content-area .card { min-width: min(290px,100%); overflow-wrap: anywhere; }
@@ -118,7 +118,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     display: inline-flex; align-items: center; justify-content: center; background: var(--blue);
     color: white; border: none; padding: 12px 20px; min-height: 48px; font-size: 1rem; border-radius: 8px;
 }
-.content-area :is(.btn-save-grades,.btn-settings,.btn-generate-report):hover, .portal .primary:hover { background: #073569; }
+.content-area :is(.btn-save-grades,.btn-settings,.btn-generate-report):hover, .portal .primary:hover { background: var(--navy); }
 .App button:disabled { opacity: .62; cursor: not-allowed; }
 @media(min-width: 901px) {
     .collapsed .task-nav :is(h4,span) { display: none; }
@@ -271,7 +271,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .App :is(input,select,textarea):not(:disabled):not([aria-invalid=true]):hover { border-color: #3962a1; }
     .App :is(.pilot-links,.portal) :is(button,a):not(:disabled):hover, .App .action:hover { border-color: var(--blue); }
     .portal a:where(:not(.portal-pages a)):hover, .portal summary:hover, .portal .guide-link:hover { color: #091f55; text-decoration: underline; text-underline-offset: 4px; }
-    .task-nav button:not([aria-current]):hover { background: #e5eeff; color: #0e3279; }
+    .task-nav button:not([aria-current]):hover { background: #1d3c70; color: white; }
     .grade-options button[value=S][aria-pressed=false]:hover { background: #e3f5ee; border-color: #086144; color: #07583e; }
     .grade-options button[value=U][aria-pressed=false]:hover { background: #ffefee; border-color: #aa332b; color: #94211d; }
     .document-row:has(.file-actions button:hover) > svg { color: var(--blue); }
@@ -351,3 +351,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .document-help { scroll-margin-top: 12px; }
 }
 .rule-form label { display: grid; gap: 6px; }
+
+/* Keep the keyboard ring visible on the navy sidebar. */
+.App .sidebar :is(button, a):focus-visible { outline-color: #9cc2ff; outline-offset: -3px; }
