@@ -22,7 +22,7 @@
 
 /* Export Button */
 .btn-export {
-    background-color: #28a745;
+    background-color: var(--blue);
     color: white;
     border: none;
     padding: 8px 16px;
@@ -34,7 +34,7 @@
 }
 
 .btn-export:hover {
-    background-color: #218838;
+    background-color: var(--navy);
 }
 
 .btn-export i {
@@ -63,7 +63,7 @@
 }
 
 .styled-table tbody tr:last-of-type td {
-    border-bottom: 2px solid #004A99;
+    border-bottom: 2px solid var(--blue);
 }
 
 .styled-table tbody tr:hover {
@@ -74,7 +74,7 @@
 .info-bar {
     background-color: #e6f7ff;
     border: 1px solid #b3e0ff;
-    color: #003875;
+    color: var(--navy);
     padding: 10px 15px;
     border-radius: 5px;
     margin-bottom: 20px;

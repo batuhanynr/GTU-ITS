@@ -381,3 +381,8 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .card p strong { display: block; color: var(--muted); font-size: .86rem; font-weight: 500; }
 .grade-options button[aria-pressed=false] svg { display: none; }
 .grade-options button { padding-inline: 12px; }
+.admin-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.admin-home h2 { grid-column: 1 / -1; }
+.admin-home .action { justify-content: flex-start; min-height: 76px; padding: 18px 20px; border-color: var(--line); border-radius: 10px; color: var(--ink); }
+.admin-home .action i { color: var(--blue); }
+.admin-home .action svg { margin-left: auto; color: var(--muted); }

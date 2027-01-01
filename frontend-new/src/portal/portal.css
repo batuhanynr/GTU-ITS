@@ -138,7 +138,11 @@
   margin: 0;
 }
 .pf .pf-file strong {
-  margin-right: auto;
+  flex: 1 1 120px;
+}
+.pf .pf-file button {
+  flex: none;
+  white-space: nowrap;
 }
 .App .pf .pf-help {
   padding: 8px;
