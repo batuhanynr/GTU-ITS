@@ -41,7 +41,8 @@ export async function minutesDocx(minutes: Minutes): Promise<Buffer> {
   })).join('');
   const [before, after] = xml.split(row);
   const shared = {
-    BOLUM: minutes.department.toLocaleUpperCase('tr-TR'),
+    // The faculty template prints the department without its teaching language.
+    BOLUM: minutes.department.replace(/\s*\(İngilizce\)$/, '').toLocaleUpperCase('tr-TR'),
     TARIH: day(minutes.meetingDate),
     BASKAN: minutes.chair ?? '',
     UYE1: minutes.members[0] ?? '',

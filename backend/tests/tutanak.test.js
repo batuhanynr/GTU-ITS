@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import { minutesDocx, minutesPdf } from '../src/tutanak/document.js';
 
 const minutes = count => ({
-  department: 'Bilgisayar Mühendisliği',
+  department: 'Bilgisayar Mühendisliği (İngilizce)',
   meetingDate: new Date('2027-01-04'),
   chair: 'Işıl Örnek',
   members: ['Çağrı Deneme', 'Gülşen Test'],
@@ -25,7 +25,7 @@ test('the faculty template is filled without leaving fields behind', async () =>
   for (const text of ['BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ', '04.01.2027', 'Işıl Örnek', 'Çağrı Deneme', 'Gülşen Test',
     '990000000001', 'Ğ &amp; &lt;Uluslararası&gt; Yazılım Araştırma ve Geliştirme Anonim Şirketi $&amp;', '01.07.2026', '28.07.2026', 'Staj 2'])
     assert.ok(xml.includes(text), 'missing ' + text);
-  assert.ok(!xml.includes('{{'));
+  assert.ok(!xml.includes('{{') && !xml.includes('İNGİLİZCE'));
   const table = xml.match(/<w:tbl>[\s\S]*?<\/w:tbl>/)[0];
   assert.equal(table.match(/<w:gridCol /g).length, 8);
   assert.equal(table.match(/<w:tr /g).length, 3);
