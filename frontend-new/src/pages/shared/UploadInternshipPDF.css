@@ -10,10 +10,9 @@
 .internship-upload .form-container-card h3 {
     margin-top: 0;
     margin-bottom: 15px;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 10px;
-    font-size: 1.1em;
-    color: #333;
+    font-size: 1.08rem;
+    font-weight: 620;
+    color: var(--ink);
 }
 
 .internship-upload .upload-error,
@@ -81,12 +80,12 @@
     border: 1px solid #ced4da;
     border-radius: 4px;
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
     color: #495057;
 }
 
 .internship-upload .formatted-form .form-group select:focus {
-    border-color: #004A99;
+    border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
@@ -104,8 +103,8 @@
 
 /* Dönem Ekle Butonu */
 .internship-upload .btn-add-term {
-    font-family: 'Poppins', sans-serif;
-    background-color: #004A99;
+    font-family: inherit;
+    background-color: var(--blue);
     color: white;
     border: none;
     padding: 0 12px;
@@ -118,12 +117,12 @@
 }
 
 .internship-upload .btn-add-term:hover {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 /* Custom File Input */
 .internship-upload .custom-file-input {
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
     font-size: 0.85em;
     color: #495057;
     padding: 7px 9px;
@@ -134,8 +133,8 @@
 }
 
 .internship-upload .custom-file-input::file-selector-button {
-    font-family: 'Poppins', sans-serif;
-    background-color: #004A99;
+    font-family: inherit;
+    background-color: var(--blue);
     color: white;
     border: none;
     padding: 5px 10px;
@@ -147,7 +146,7 @@
 }
 
 .internship-upload .custom-file-input::file-selector-button:hover {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 /* Uploaded Files List */
@@ -166,7 +165,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background-color: #004A99;
+    background-color: var(--blue);
     color: white;
     padding: 4px 10px;
     border-radius: 12px;
@@ -184,7 +183,7 @@
     width: 100%;
     padding: 10px;
     font-size: 0.88em;
-    background-color: #004A99;
+    background-color: var(--blue);
     color: white;
     border: none;
     border-radius: 4px;
@@ -194,7 +193,7 @@
 }
 
 .internship-upload .btn-submit:hover:not(:disabled) {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 .internship-upload .btn-submit:disabled {
@@ -245,7 +244,7 @@
 }
 
 .internship-upload .student-counter {
-    background-color: #004A99;
+    background-color: var(--blue);
     color: white;
     padding: 6px 12px;
     border-radius: 15px;
@@ -409,8 +408,8 @@
     margin-top: 0;
     margin-bottom: 12px;
     font-size: 1em;
-    color: #004A99;
-    border-bottom: 2px solid #004A99;
+    color: var(--blue);
+    border-bottom: 2px solid var(--blue);
     padding-bottom: 6px;
 }
 
@@ -435,13 +434,13 @@
     border: 1px solid #ced4da;
     border-radius: 4px;
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
     color: #495057;
 }
 
 .internship-upload .compact-form-group input:focus,
 .internship-upload .compact-form-group select:focus {
-    border-color: #004A99;
+    border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
@@ -487,11 +486,11 @@
 
 /* Button Variants */
 .internship-upload .btn-primary {
-    background-color: #004A99;
+    background-color: var(--blue);
 }
 
 .internship-upload .btn-primary:hover {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 .internship-upload .btn-success {
@@ -613,12 +612,12 @@
     border: 1px solid #ced4da;
     border-radius: 4px;
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
     color: #495057;
 }
 
 .internship-upload .modal-form-group input:focus {
-    border-color: #004A99;
+    border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
@@ -641,7 +640,7 @@
     border-radius: 4px;
     cursor: pointer;
     transition: background-color 0.3s;
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
 }
 
 .internship-upload .btn-modal-cancel {
@@ -730,11 +729,11 @@
 }
 
 .internship-upload .toast-info {
-    border-left: 4px solid #004A99;
+    border-left: 4px solid var(--blue);
 }
 
 .internship-upload .toast-info .toast-content i {
-    color: #004A99;
+    color: var(--blue);
 }
 
 .internship-upload .toast-content span {

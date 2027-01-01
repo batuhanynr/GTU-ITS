@@ -217,7 +217,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .grade-options button { gap: 4px; padding-inline: 7px 11px; }
 .grade-options button[aria-pressed=true] { background: #086144; color: white; border-color: transparent; }
 .grade-options button[value=U][aria-pressed=true] { background: #a32821; }
-.grade-options button[aria-pressed=false] svg { visibility: hidden; }
 .review .grading-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .date-warning { color: #9f2622; }
 .review .table-container-card { overflow: visible; }
@@ -366,3 +365,18 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 
 /* Keep the keyboard ring visible on the navy sidebar. */
 .App .sidebar :is(button, a):focus-visible { outline-color: #9cc2ff; outline-offset: -3px; }
+
+/* Forms: label above the field, one control height, one primary button. */
+.content-area .formatted-form .form-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 16px; }
+.content-area .formatted-form .form-group label { font-size: .88rem; color: var(--muted); font-weight: 550; }
+.content-area .formatted-form .form-group :is(input, select) { width: 100%; font-size: .96rem; border-radius: 7px; }
+.content-area .formatted-form { max-width: 620px; }
+.content-area .btn-submit:not(.btn-success, .btn-danger, .btn-secondary), .content-area .btn-add-term { min-height: 44px; border-radius: 7px; font-size: .95rem; font-weight: 600; background: var(--blue); }
+.content-area .btn-submit:not(.btn-success, .btn-danger, .btn-secondary):hover:not(:disabled), .content-area .btn-add-term:hover { background: var(--navy); }
+.content-area .content-layout .styled-table { min-width: 0; }
+.content-area .content-layout :is(.form-container-card, .table-container-card) { min-width: min(100%, 320px); }
+.content-area .card h3 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 620; }
+.content-area .card p { font-size: .94rem; line-height: 1.5; }
+.content-area .card p strong { display: block; color: var(--muted); font-size: .86rem; font-weight: 500; }
+.grade-options button[aria-pressed=false] svg { display: none; }
+.grade-options button { padding-inline: 12px; }
