@@ -4,6 +4,9 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 
 ## Yayına hazırlanan sürüm
 
+### Eklenenler
+- Öğrenciler boş staj formlarını Belgeler ve formlar sayfasından indirebilir.
+
 ### Değişenler
 - Giriş, şifre ve yönetim sayfaları artık Türkçe adresler kullanıyor. Eski bağlantılar çalışmaya devam ediyor.
 - Öğrenciler başvurularına ve belgelerine ayrı bağlantılardan ulaşabilir.
