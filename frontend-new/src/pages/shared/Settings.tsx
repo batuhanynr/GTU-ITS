@@ -18,7 +18,7 @@ export default function Settings({ user }: { user: User }) {
                 <div className="card">
                     <h3>{t('security')}</h3>
                     <p>{t('changePasswordHint')}</p>
-                    <button type="button" className="btn-settings" onClick={() => navigate('/sifre-degistir')}>
+                    <button type="button" className="btn-settings" onClick={() => navigate('/personel/sifre-degistir')}>
                         <i className="fa-solid fa-key"></i> {t('changePasswordAction')}
                     </button>
                 </div>

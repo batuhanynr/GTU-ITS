@@ -14,13 +14,20 @@ const StudentPortal = import.meta.env.DEV && import.meta.env.VITE_PILOT === 'tru
   ? lazy(() => import('./pages/StudentPortal'))
   : null;
 
+// Staff pages live under /personel and student pages under /ogrenci. Old links keep working.
 const redirects = {
-  '/': '/giris',
-  '/forgot-password': '/sifremi-unuttum',
-  '/change-password': '/sifre-degistir',
-  '/dashboard': '/yonetim',
-  '/chair-dashboard': '/komisyon/baskan',
-  '/member-dashboard': '/komisyon/uye',
+  '/': '/personel',
+  '/giris': '/personel',
+  '/sifremi-unuttum': '/personel/sifremi-unuttum',
+  '/sifre-degistir': '/personel/sifre-degistir',
+  '/yonetim': '/personel/yonetim',
+  '/komisyon/baskan': '/personel/baskan',
+  '/komisyon/uye': '/personel/uye',
+  '/forgot-password': '/personel/sifremi-unuttum',
+  '/change-password': '/personel/sifre-degistir',
+  '/dashboard': '/personel/yonetim',
+  '/chair-dashboard': '/personel/baskan',
+  '/member-dashboard': '/personel/uye',
 };
 
 function LegacyRedirect({ pathname }: { pathname: string }) {
@@ -42,13 +49,14 @@ function App() {
             <Route path="/ogrenci/belgelerim" element={<Portal view="documents" />} />
             <Route path="/ogrenci/basvuru/:id" element={<Portal />} />
             {StudentPortal && <Route path="/pilot" element={<StudentPortal />} />}
-            <Route path="/giris" element={<Login />} />
-            <Route path="/sifremi-unuttum" element={<ForgotPassword />} />
-            <Route path="/sifre-degistir" element={<ProtectedRoute passwordChange><ChangePassword /></ProtectedRoute>} />
-            <Route path="/yonetim" element={<ProtectedRoute requiredRole="General Admin"><AdminDashboard /></ProtectedRoute>} />
-            <Route path="/komisyon/baskan" element={<ProtectedRoute requiredRole="Commission Chair"><ChairDashboard /></ProtectedRoute>} />
-            <Route path="/komisyon/uye" element={<ProtectedRoute requiredRole="Commission Member"><MemberDashboard /></ProtectedRoute>} />
-            <Route path="*" element={<Navigate to="/giris" replace />} />
+            <Route path="/personel" element={<Login />} />
+            <Route path="/personel/sifremi-unuttum" element={<ForgotPassword />} />
+            <Route path="/personel/sifre-degistir" element={<ProtectedRoute passwordChange><ChangePassword /></ProtectedRoute>} />
+            <Route path="/personel/yonetim" element={<ProtectedRoute requiredRole="General Admin"><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/personel/baskan" element={<ProtectedRoute requiredRole="Commission Chair"><ChairDashboard /></ProtectedRoute>} />
+            <Route path="/personel/uye" element={<ProtectedRoute requiredRole="Commission Member"><MemberDashboard /></ProtectedRoute>} />
+            <Route path="/ogrenci/*" element={<Navigate to="/ogrenci" replace />} />
+            <Route path="*" element={<Navigate to="/personel" replace />} />
           </Routes>
         </Suspense>
       </div>

@@ -23,7 +23,7 @@ api.interceptors.response.use(response => response, error => {
         error.config?.headers?.Authorization === `Bearer ${token}`) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        if (window.location.pathname !== '/' && window.location.pathname !== '/giris') window.location.replace('/giris');
+        if (window.location.pathname !== '/' && window.location.pathname !== '/personel') window.location.replace('/personel');
     }
     return Promise.reject(error);
 });

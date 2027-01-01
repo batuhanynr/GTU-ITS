@@ -34,15 +34,15 @@ const Login = () => {
             
             // Check if user needs to change password
             if (response.user.requiresPasswordChange) {
-                navigate('/sifre-degistir');
+                navigate('/personel/sifre-degistir');
             } else {
                 // Redirect based on role
                 if (response.user.role?.name === 'Commission Chair') {
-                    navigate('/komisyon/baskan');
+                    navigate('/personel/baskan');
                 } else if (response.user.role?.name === 'Commission Member') {
-                    navigate('/komisyon/uye');
+                    navigate('/personel/uye');
                 } else {
-                    navigate('/yonetim');
+                    navigate('/personel/yonetim');
                 }
             }
         } catch (err) {
@@ -108,7 +108,7 @@ const Login = () => {
                             {errors.password && <span role="alert">{errors.password.message}</span>}
                         </div>
                         <div className="forgot-password">
-                            <a href="/sifremi-unuttum">{t('forgotPassword')}</a>
+                            <a href="/personel/sifremi-unuttum">{t('forgotPassword')}</a>
                         </div>
                         <button
                             type="submit"
