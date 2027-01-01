@@ -10,7 +10,7 @@
     font-size: 16px;
 }
 body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: var(--ink); }
-.App :is(input, button, select, textarea) { font-family: inherit; }
+.App :is(input, button, textarea) { font-family: inherit; }
 .App :focus-visible { outline: 3px solid #126ace; outline-offset: 3px; }
 .App input::placeholder { color: #607086; opacity: 1; }
 .entry { min-height: 100dvh; display: grid; grid-template-columns: 51% 1fr; background: white; }
@@ -91,7 +91,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .filter-row { gap: 16px; margin-bottom: 16px; }
 .content-area .filter-group { min-width: min(180px,100%); }
 .content-area .filter-group label, .content-area .form-group label { color: var(--muted); font-size: .88rem; font-weight: 550; }
-.content-area :is(select,input:not([type=checkbox],[type=radio]),textarea), .find-student {
+.content-area :is(input:not([type=checkbox],[type=radio],.native-field),textarea), .find-student {
     border: 1px solid #b4bfce; background-color: white; border-radius: 7px; padding: 8px 12px;
     font-size: .96rem; min-height: 44px; color: var(--ink); max-width: 100%;
 }
@@ -121,7 +121,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .review .grade-scroll { overflow-x: auto; }
 .review .grading-table { table-layout: auto; }
 .review .grading-table :is(th,td) { width: auto; text-align: left; }
-.review .grade-select { min-width: 145px; }
 .review .note-input { min-width: 125px; }
 .review .table-footer, .admin-home { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .review .table-footer { justify-content: space-between; }
@@ -159,7 +158,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .review .grading-table thead { display: none; }
     .review .grading-table tr { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; border-top: 1px solid var(--line); }
     .review .grading-table td { grid-column: 1/-1; padding: 5px 2px; border: none; white-space: normal; }
-    .review .grading-table :is(input,select), .review .btn-save-grades { width: 100%; }
+    .review .grading-table input, .review .btn-save-grades { width: 100%; }
 }
 
 .portal { color: var(--ink); background: var(--paper); min-height: 100dvh; }
@@ -230,7 +229,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .review .filter-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
     .review .filter-group { min-width: 0; }
     .review .filter-group label { font-size: .94rem; }
-    .review .filter-group select { padding-inline: 5px; }
     .review .filter-group:first-child { grid-column: 1/-1; }
 }
 .review .table-footer[hidden] { display: none; }
@@ -239,7 +237,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .content-area .rules { margin-inline: 0; max-width: 650px; }
 .rules, .rule-form { display: grid; gap: 12px; font-weight: 550; }
 .rule-form { margin-top: 14px; }
-.rules select { min-width: 0; width: 100%; }
 .rule-form input, .rule-form button { justify-self: start; }
 .rule-form p { color: #126046; margin: 0; }
 .review .search-bar label { display: none; }
@@ -247,7 +244,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .review .filters-card { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: end; }
     .review .filter-row { margin: 0; display: grid; align-items: end; grid-template-columns: 1.45fr 1fr 1fr; }
     .review .filter-group { min-width: 0; }
-    .review .filter-group select { width: 100%; }
     .review .search-bar label { display: block; font-weight: 550; position: absolute; bottom: calc(100% + 8px); }
 }
 @media(max-width: 900px) {
@@ -270,16 +266,16 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .portal .document-row .file-actions button { white-space: nowrap; }
 .portal .document-row a, .portal .document-row .guide-link { text-underline-offset: 4px; }
 .portal .document-row .guide-link { min-height: 36px; }
-.App :is(button, a, input, select, textarea, summary) {
+.App :is(button, a, input, textarea, summary) {
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 .App :is(button,a,summary):focus-visible { outline: 3px solid #135ec1; outline-offset: 3px; }
-.App :is(input,select,textarea):focus-visible { border-color: var(--blue); outline: 2px solid #3073c8; outline-offset: 1px; box-shadow: none; }
+.App :is(input,textarea):focus-visible { border-color: var(--blue); outline: 2px solid #3073c8; outline-offset: 1px; box-shadow: none; }
 .entry [aria-invalid=true] { border-color: #ae2739; }
 .entry .input-group [role=alert] { display: block; margin-top: 7px; }
 .App button:not(:disabled):active, .pilot-links a:active { box-shadow: inset 0 0 0 2px currentColor; }
 @media (hover: hover) {
-    .App :is(input,select,textarea):not(:disabled):not([aria-invalid=true]):hover { border-color: #3962a1; }
+    .App :is(input,textarea):not(:disabled):not([aria-invalid=true]):hover { border-color: #3962a1; }
     .App :is(.pilot-links,.portal) :is(button,a):not(:disabled):hover, .App .action:hover { border-color: var(--blue); }
     .portal a:where(:not(.portal-pages a)):hover, .portal summary:hover, .portal .guide-link:hover { color: #091f55; text-decoration: underline; text-underline-offset: 4px; }
     .task-nav button:not([aria-current]):hover { background: #1d3c70; color: white; }
@@ -369,7 +365,7 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 /* Forms: label above the field, one control height, one primary button. */
 .content-area .formatted-form .form-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 16px; }
 .content-area .formatted-form .form-group label { font-size: .88rem; color: var(--muted); font-weight: 550; }
-.content-area .formatted-form .form-group :is(input, select) { width: 100%; font-size: .96rem; border-radius: 7px; }
+.content-area .formatted-form .form-group input { width: 100%; font-size: .96rem; border-radius: 7px; }
 .content-area .formatted-form { max-width: 620px; }
 .content-area .internship-upload .formatted-form .form-group { display: grid; gap: 6px; }
 .content-area .btn-submit:not(.btn-success, .btn-danger, .btn-secondary), .content-area .btn-add-term { min-height: 44px; border-radius: 7px; font-size: .95rem; font-weight: 600; background: var(--blue); }

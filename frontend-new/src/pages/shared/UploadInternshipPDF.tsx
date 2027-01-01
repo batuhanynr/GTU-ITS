@@ -1,3 +1,5 @@
+import Select from '../../components/Select';
+import DateField from '../../components/DateField';
 import { SampleDocuments, useSampleDocuments, formSamples, transcriptSamples } from '../../portal/SampleDocuments';
 import type { ChangeEvent } from 'react';
 import type { FieldPath } from 'react-hook-form';
@@ -397,7 +399,7 @@ const UploadInternshipPDF = () => {
                         <div className="form-group">
                             <label htmlFor="donem">{t('termSelection')}</label>
                             <div className="input-group-with-button">
-                                <select 
+                                <Select 
                                     id="donem"
                                     value={selectedTermId}
                                     onChange={(e) => setSelectedTermId(e.target.value)}
@@ -406,7 +408,7 @@ const UploadInternshipPDF = () => {
                                     {terms.map(term => (
                                         <option key={term.id} value={term.id}>{term.name}</option>
                                     ))}
-                                </select>
+                                </Select>
                                 {['General Admin', 'Commission Chair'].includes(authService.getCurrentUser()?.role?.name ?? '') && <button className="btn-add-term" onClick={() => setShowAddTermModal(true)}>
                                     <i className="fa-solid fa-plus" aria-hidden="true"></i>{t('addTerm')}</button>}
                             </div>
@@ -523,25 +525,23 @@ const UploadInternshipPDF = () => {
                             <h4 className="card-title">{t('currentInternship')}</h4>
                             <div className="compact-form-group">
                                 <label htmlFor="internship-type">{t('internshipType')}</label>
-                                <select id="internship-type"
+                                <Select id="internship-type"
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.type`, { onChange: resetTranscriptReview })}
                                 >
                                     <option value="STAJ1">{t('internshipOne')}</option>
                                     <option value="STAJ2">{t('internshipTwo')}</option>
-                                </select>
+                                </Select>
                             </div>
                             <div className="compact-form-group">
                                 <label htmlFor="internship-start">{t('start')}</label>
-                                <input id="internship-start"
-                                    type="date" 
+                                <DateField id="internship-start" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.startDate`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.startDate.message}</span>}
                             </div>
                             <div className="compact-form-group">
                                 <label htmlFor="internship-end">{t('end')}</label>
-                                <input id="internship-end"
-                                    type="date" 
+                                <DateField id="internship-end" 
                                     {...review.register(`students.${currentStudentIndex}.internshipInfo.endDate`)}
                                 />
                                 {review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate && <span role="alert">{review.formState.errors.students?.[currentStudentIndex]?.internshipInfo?.endDate.message}</span>}
@@ -673,8 +673,7 @@ const UploadInternshipPDF = () => {
                             
                             <div className="modal-form-group">
                                 <label htmlFor="new-term-start">{t('startLabel')}</label>
-                                <input 
-                                    type="date"
+                                <DateField
                                     id="new-term-start"
                                     {...termForm.register('startDate')}
                                 />
@@ -683,8 +682,7 @@ const UploadInternshipPDF = () => {
                             
                             <div className="modal-form-group">
                                 <label htmlFor="new-term-end">{t('endLabel')}</label>
-                                <input 
-                                    type="date"
+                                <DateField
                                     id="new-term-end"
                                     {...termForm.register('endDate')}
                                 />

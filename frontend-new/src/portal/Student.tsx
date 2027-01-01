@@ -1,3 +1,4 @@
+import Select from '../components/Select';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, LogOut, Plus } from 'lucide-react';
 import ReleaseNotes, { useEnvironment } from '../components/ReleaseNotes';
@@ -169,7 +170,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
           {data.scenarios && (
             <label className="pf-scenario">
               Test senaryosu
-              <select
+              <Select
                 value={data.owner.id}
                 disabled={busy}
                 onChange={(e) => {
@@ -187,7 +188,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
                     {scenario.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {error && <p role="alert">{error}</p>}
@@ -223,7 +224,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
             <>
               {current && (
                 <div className="pf-row">
-                  <select
+                  <Select
                     aria-label="Staj dosyası"
                     value={creating ? '' : current.id}
                     onChange={(e) => {
@@ -242,7 +243,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
                         {a.company} · {stageNames[a.stage]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <button
                     onClick={() => {
                       create(!creating);

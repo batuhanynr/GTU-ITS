@@ -1,5 +1,5 @@
 import React from 'react';
-import {render,screen,fireEvent,waitFor,within,act} from './render';
+import {render,screen,fireEvent,waitFor,within,act,choose} from './render';
 import ChairGrade from '../pages/shared/GradeInternship';
 import MemberGrade from '../pages/shared/GradeInternship';
 import ChairEarly from '../pages/shared/EarlyEvaluation';
@@ -37,11 +37,11 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[student]}));
   api.post.mockResolvedValue({data:{successCount:0,errorCount:1,errors:[{internshipId:101,error:'Conflict: comment was changed by someone else'}]}});
   render(<Component/>);await screen.findByText('Alice');
-  fireEvent.change(screen.getByLabelText('Not durumu'),{target:{value:'all'}});
+  choose(screen.getByLabelText('Not durumu'),'all');
   await waitFor(()=>expect(screen.getAllByRole('checkbox')).toHaveLength(2));
   fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');
-  fireEvent.change(within(modal).getByRole('combobox'),{target:{value:'S'}});
+  choose(within(modal).getByRole('combobox'),'S');
   fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Stale reason'}});
   fireEvent.click(document.querySelector('.btn-modal-confirm'));
   await waitFor(()=>expect(document.querySelector('.btn-modal-confirm')).not.toBeDisabled());
@@ -53,7 +53,7 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[row('Alice',101)]}));
   api.post.mockResolvedValue({data:{successCount:0,errorCount:1,errors:[{internshipId:101,error:'Test failure'}]}});
   render(<Component/>);await screen.findByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
-  const modal=document.querySelector('.evaluation-item');fireEvent.change(within(modal).getByRole('combobox'),{target:{value:'S'}});fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
+  const modal=document.querySelector('.evaluation-item');choose(within(modal).getByRole('combobox'),'S');fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
   await waitFor(()=>expect(api.post).toHaveBeenCalled());expect(api.post.mock.calls[0][1].grades[0]).toHaveProperty('expectedGrade',null);
  });
 });
@@ -64,7 +64,7 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s seçili staj tu
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:url.startsWith('/tutanak')?minutes:[first,second]}));
   api.post.mockImplementation(async url=>url==='/tutanak'?{data:new Blob(['pdf'])}:{data:{successCount:1,errorCount:0,errors:[]}});
   render(<Component/>);await screen.findAllByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
-  const modal=document.querySelector('.evaluation-item');fireEvent.change(within(modal).getByRole('combobox'),{target:{value:'S'}});fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
+  const modal=document.querySelector('.evaluation-item');choose(within(modal).getByRole('combobox'),'S');fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
   await screen.findByText('1 staj seçildi');fireEvent.click(screen.getByText('PDF indir'));
   await waitFor(()=>expect(api.post.mock.calls.find(([url])=>url==='/tutanak')).toBeTruthy());
   expect(api.post.mock.calls.find(([url])=>url==='/tutanak')[1]).toMatchObject({internshipIds:[101],preview:false,format:'pdf'});

@@ -51,7 +51,7 @@
   margin: 6px 0;
   min-width: 0;
 }
-.App .pf :is(select, input:not([hidden]), textarea) {
+.App .pf :is(input:not([hidden], [type='checkbox'], .native-field), textarea) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -62,12 +62,12 @@
   border: 1px solid #9aafc5;
   border-radius: 8px;
   padding: 10px;
-  min-height: 46px;
+  min-height: 44px;
   box-sizing: border-box;
   background: white;
 }
-.App .pf .pf-row select {
-  width: auto;
+.pf .pf-row .select {
+  width: 300px;
   max-width: 100%;
 }
 .pf summary {
@@ -80,7 +80,7 @@
   border-top: 1px solid var(--line);
   margin-top: 14px;
 }
-.App .pf button:not(.login-button, .close-help) {
+.App .pf button:not(.login-button, .close-help, .control) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +96,7 @@
   cursor: pointer;
   transition: background 0.14s;
 }
-.App .pf button:not(:disabled):hover {
+.App .pf button:not(:disabled, .control):hover {
   background: #edf4ff;
 }
 .App .pf button:is(.primary, [aria-pressed='true']),
@@ -264,30 +264,13 @@
 }
 .pf-plan .pf-grid label {
   margin: 0;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
 }
-.App .pf .pf-plan .pf-grid :is(input, select) {
-  height: 48px;
+.App .pf .pf-plan .pf-grid input:not(.native-field) {
   margin: 0;
   padding: 0 12px;
   line-height: normal;
-}
-.App .pf .pf-plan .pf-grid select {
-  appearance: none;
-  padding-right: 40px;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.pf-plan .pf-select {
-  position: relative;
-  min-width: 0;
-}
-.pf-plan .pf-select svg {
-  position: absolute;
-  top: 15px;
-  right: 12px;
-  pointer-events: none;
-  color: var(--muted);
 }
 .pf-plan input::placeholder {
   color: var(--muted);
@@ -380,7 +363,7 @@
   gap: 8px;
   margin: 12px 0;
 }
-.App .pf .pf-samples select {
+.pf .pf-samples .select {
   flex: 1 1 200px;
   max-width: 360px;
 }

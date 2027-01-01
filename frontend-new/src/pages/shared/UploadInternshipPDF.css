@@ -69,25 +69,8 @@
     margin: 0;
 }
 
-.internship-upload .formatted-form .form-group select,
 .internship-upload .formatted-form .form-group input[type="file"] {
     flex-basis: 72%;
-}
-
-.internship-upload .formatted-form .form-group select {
-    padding: 8px 10px;
-    font-size: 0.88em;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    box-sizing: border-box;
-    font-family: inherit;
-    color: #495057;
-}
-
-.internship-upload .formatted-form .form-group select:focus {
-    border-color: var(--blue);
-    outline: none;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
 /* Input Group with Button */
@@ -96,11 +79,6 @@
     display: flex;
     gap: 10px;
 }
-
-.internship-upload .input-group-with-button select {
-    flex-grow: 1;
-}
-
 /* Dönem Ekle Butonu */
 .internship-upload .btn-add-term {
     font-family: inherit;
@@ -350,8 +328,7 @@
     gap: 8px;
 }
 
-.internship-upload .formatted-form .input-group-with-button,
-.internship-upload .formatted-form .input-group-with-button select {
+.internship-upload .formatted-form .input-group-with-button {
     min-width: 0;
 }
 
@@ -426,8 +403,7 @@
     margin-bottom: 4px;
 }
 
-.internship-upload .compact-form-group input,
-.internship-upload .compact-form-group select {
+.internship-upload .compact-form-group input {
     width: 100%;
     padding: 7px 9px;
     font-size: 0.85em;
@@ -438,8 +414,7 @@
     color: #495057;
 }
 
-.internship-upload .compact-form-group input:focus,
-.internship-upload .compact-form-group select:focus {
+.internship-upload .compact-form-group input:focus {
     border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
@@ -827,7 +802,7 @@
     background-color: #c40410;
 }
 
-.internship-upload :is(button, input, select):focus-visible {
+.internship-upload :is(button, input):focus-visible {
     outline: 2px solid #1b5fc5;
     outline-offset: 2px;
 }

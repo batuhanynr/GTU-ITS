@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import type { User } from '../../services/models';
 import { t } from '../../i18n';
 import { useNavigate } from 'react-router-dom';
@@ -24,10 +25,10 @@ export default function Settings({ user }: { user: User }) {
                 </div>
                 <div className="card">
                     <h3>{t('language')}</h3>
-                    <select aria-label={t('language')} className="settings-select" defaultValue="tr">
+                    <Select aria-label={t('language')} className="settings-select" defaultValue="tr">
                         <option value="tr">{t('turkish')}</option>
                         <option value="en" disabled>{t('englishSoon')}</option>
-                    </select>
+                    </Select>
                 </div>
             </div>
         </div>

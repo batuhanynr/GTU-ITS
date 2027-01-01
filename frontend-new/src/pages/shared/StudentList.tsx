@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { matchesStudent } from '../../services/matchesStudent';
 import { t } from '../../i18n';
 import { useTerms } from '../../hooks/useTerms';
@@ -55,7 +56,7 @@ const StudentList = () => {
                 <div className="filter-row">
                     <div className="filter-group">
                         <label htmlFor="term-select">{t('selectTerm')}</label>
-                        <select 
+                        <Select 
                             id="term-select"
                             value={selectedTerm}
                             onChange={(e) => setSelectedTerm(e.target.value)}
@@ -70,12 +71,12 @@ const StudentList = () => {
                                     </option>
                                 ))
                             )}
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="grade-filter">{t('filterGrade')}</label>
-                        <select 
+                        <Select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => setGradeFilter(e.target.value)}
@@ -85,12 +86,12 @@ const StudentList = () => {
                             <option value="S">{t('passed')}</option>
                             <option value="U">{t('failed')}</option>
                             <option value="ungraded">{t('ungraded')}</option>
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <select 
+                        <Select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => setStudentTypeFilter(e.target.value)}
@@ -99,7 +100,7 @@ const StudentList = () => {
                             <option value="all">{t('all')}</option>
                             <option value="first">{t('internshipOne')}</option>
                             <option value="second">{t('internshipTwo')}</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
             </div>

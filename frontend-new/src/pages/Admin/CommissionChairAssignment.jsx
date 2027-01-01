@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { t } from '../../i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../../hooks/useToast';
@@ -140,7 +141,7 @@ const CommissionChairAssignment = () => {
                     <form className="formatted-form" onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label htmlFor="departmentId">{t('selectDepartment')}</label>
-                            <select
+                            <Select
                                 id="departmentId"
                                 name="departmentId"
                                 value={formData.departmentId}
@@ -154,7 +155,7 @@ const CommissionChairAssignment = () => {
                                         {dept.name}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </div>
 
                         <div className="form-group">

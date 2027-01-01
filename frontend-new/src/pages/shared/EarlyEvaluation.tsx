@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
@@ -197,7 +198,7 @@ const EarlyEvaluation = () => {
                 <div className="filter-row">
                     <div className="filter-group">
                         <label htmlFor="term-select">{t('selectTerm')}</label>
-                        <select 
+                        <Select 
                             id="term-select"
                             value={selectedTerm}
                             onChange={(e) => setSelectedTerm(e.target.value)}
@@ -212,12 +213,12 @@ const EarlyEvaluation = () => {
                                     </option>
                                 ))
                             )}
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="grade-filter">{t('filterGrade')}</label>
-                        <select 
+                        <Select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => setGradeFilter(e.target.value)}
@@ -227,12 +228,12 @@ const EarlyEvaluation = () => {
                             <option value="S">{t('passed')}</option>
                             <option value="U">{t('failed')}</option>
                             <option value="ungraded">{t('ungraded')}</option>
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <select 
+                        <Select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => setStudentTypeFilter(e.target.value)}
@@ -241,7 +242,7 @@ const EarlyEvaluation = () => {
                             <option value="all">{t('all')}</option>
                             <option value="first">{t('internshipOne')}</option>
                             <option value="second">{t('internshipTwo')}</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 
@@ -384,14 +385,14 @@ const EarlyEvaluation = () => {
                                         <div className="evaluation-inputs">
                                             <div className="eval-input-group">
                                                 <label>{t('gradeLabel')}</label>
-                                                <select
+                                                <Select
                                                     value={evaluationData[student.currentInternship.id]?.grade || ''}
                                                     onChange={(e) => handleEvaluationChange(student.currentInternship.id, 'grade', e.target.value)}
                                                 >
                                                     <option value="">{t('chooseOption')}</option>
                                                     <option value="S">{t('passOption')}</option>
                                                     <option value="U">{t('failOption')}</option>
-                                                </select>
+                                                </Select>
                                             </div>
 
                                             <div className="eval-input-group">

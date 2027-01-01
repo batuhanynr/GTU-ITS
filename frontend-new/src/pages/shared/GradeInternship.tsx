@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { Check, X } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import type { GradeUpdate, Student } from '../../services/models';
@@ -246,7 +247,7 @@ const GradeInternship = () => {
                 <div className="filter-row">
                     <div className="filter-group">
                         <label htmlFor="term-select">{t('selectTerm')}</label>
-                        <select 
+                        <Select 
                             id="term-select"
                             value={selectedTermId}
                             onChange={(e) => { const v = e.target.value; changeFilter(setSelectedTermId, v); }}
@@ -255,12 +256,12 @@ const GradeInternship = () => {
                             {terms.map(term => (
                                 <option key={term.id} value={term.id}>{term.name}</option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="grade-filter">{t('filterGrade')}</label>
-                        <select 
+                        <Select 
                             id="grade-filter"
                             value={gradeFilter}
                             onChange={(e) => { const v = e.target.value; changeFilter(setGradeFilter, v); }}
@@ -270,12 +271,12 @@ const GradeInternship = () => {
                             <option value="S">{t('passed')}</option>
                             <option value="U">{t('failed')}</option>
                             <option value="ungraded">{t('ungraded')}</option>
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="filter-group">
                         <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <select 
+                        <Select 
                             id="type-filter"
                             value={studentTypeFilter}
                             onChange={(e) => { const v = e.target.value; changeFilter(setStudentTypeFilter, v); }}
@@ -284,7 +285,7 @@ const GradeInternship = () => {
                             <option value="all">{t('all')}</option>
                             <option value="first">{t('internshipOne')}</option>
                             <option value="second">{t('internshipTwo')}</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

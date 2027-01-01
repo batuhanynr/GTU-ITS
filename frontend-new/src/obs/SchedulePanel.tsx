@@ -1,3 +1,4 @@
+import Select from '../components/Select';
 import { CalendarDays, CheckCircle2, CircleAlert } from 'lucide-react';
 import './obs.css';
 import { type Group, weekdays, conflictDates } from './schedule';
@@ -17,13 +18,13 @@ export default function SchedulePanel({ groups, change, locked }: {
             const codes = [...new Set(lessons.map(item => item.code))].join(' · ');
             return <li className="obs-group" key={index}>
                 <label htmlFor={'day-' + index}>{codes}</label>
-                <select id={'day-' + index} value={day} disabled={locked}
+                <Select id={'day-' + index} value={day} disabled={locked}
                     onChange={event => change(groups.map((group, i) => i === index ?
                         { ...group, day: event.target.value } : group))}>
                     <option value="">Gün seçin</option>
                     {weekdays.map(name => <option key={name} disabled={groups.some((item, i) =>
                         i !== index && item.day === name)}>{name}</option>)}
-                </select>
+                </Select>
                 <details><summary>{lessons.length} ders saati</summary>
                     {lessons.map(({ code, start, end }, i) => <small key={i}>{code} · {start} – {end}</small>)}
                 </details>

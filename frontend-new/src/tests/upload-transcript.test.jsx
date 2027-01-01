@@ -32,7 +32,7 @@ test('the current student and internship type control the transcript result and 
         return { data: { success: true } };
     });
     render(<Upload />);
-    await screen.findByText('Summer');
+    await screen.findByText('Summer', { selector: 'option' });
     fireEvent.change(screen.getByLabelText('Staj Fişlerini Yükle'), { target: { files: [file('staj.pdf')] } });
     await screen.findByDisplayValue('Test Student');
     const input = screen.getByLabelText('Öğrencinin transkript PDF’si');
