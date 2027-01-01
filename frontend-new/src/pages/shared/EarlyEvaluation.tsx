@@ -4,6 +4,7 @@ import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useState } from 'react';
+import GradePill from '../../components/GradePill';
 import Tutanak from './Tutanak';
 import './EarlyEvaluation.css';
 
@@ -336,9 +337,7 @@ const EarlyEvaluation = () => {
                                         <td>{new Date(student.currentInternship.startDate).toLocaleDateString('tr-TR')}</td>
                                         <td>{new Date(student.currentInternship.endDate).toLocaleDateString('tr-TR')}</td>
                                         <td>
-                                            <span className={`grade-badge ${student.currentInternship.grade ? `grade-${student.currentInternship.grade.toLowerCase()}` : 'grade-ungraded'}`}>
-                                                {student.currentInternship.grade || '-'}
-                                            </span>
+                                            <GradePill grade={student.currentInternship.grade} />
                                         </td>
                                     </tr>
                                 );
