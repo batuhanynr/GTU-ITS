@@ -124,6 +124,21 @@ model MinutesRecord {
   @@index([departmentId, termId])
 }
 
+// Bölüm ve staj türüne göre indirilecek/yüklenecek form kataloğu; yalnızca admin düzenler.
+model FormKatalog {
+  kod       String   @id
+  ad        String
+  baglanti  String
+  surum     String
+  zorunlu   Boolean
+  teslim    String
+  dolduran  String
+  yonerge   String
+  bolumId   Int
+  stajTuru  String
+  updatedAt DateTime @updatedAt
+}
+
 // Her MF Dilekçe aktarımının özeti (eklenen/güncellenen sayıları, beklemeye alınan satırlar).
 model ImportRun {
   id        Int      @id @default(autoincrement())
