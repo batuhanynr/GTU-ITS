@@ -23,12 +23,16 @@ afterEach(() => {
 });
 
 test.each([
-  ['/', '/giris', 'Login'],
-  ['/forgot-password', '/sifremi-unuttum', 'Reset'],
-  ['/change-password', '/sifre-degistir', 'Change', 'General Admin'],
-  ['/dashboard', '/yonetim', 'Admin', 'General Admin'],
-  ['/chair-dashboard', '/komisyon/baskan', 'Chair', 'Commission Chair'],
-  ['/member-dashboard', '/komisyon/uye', 'Member', 'Commission Member'],
+  ['/', '/personel', 'Login'],
+  ['/giris', '/personel', 'Login'],
+  ['/yonetim', '/personel/yonetim', 'Admin', 'General Admin'],
+  ['/komisyon/baskan', '/personel/baskan', 'Chair', 'Commission Chair'],
+  ['/komisyon/uye', '/personel/uye', 'Member', 'Commission Member'],
+  ['/forgot-password', '/personel/sifremi-unuttum', 'Reset'],
+  ['/change-password', '/personel/sifre-degistir', 'Change', 'General Admin'],
+  ['/dashboard', '/personel/yonetim', 'Admin', 'General Admin'],
+  ['/chair-dashboard', '/personel/baskan', 'Chair', 'Commission Chair'],
+  ['/member-dashboard', '/personel/uye', 'Member', 'Commission Member'],
 ])('redirects %s while preserving the query and fragment', async (oldPath, path, title, role) => {
   if (role) {
     localStorage.setItem('token', 'test');

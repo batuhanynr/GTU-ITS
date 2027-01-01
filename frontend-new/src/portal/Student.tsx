@@ -115,7 +115,7 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
                 Giriş yap
               </button>
             </form>
-            <a href="/giris">
+            <a href="/personel">
               <ArrowLeft size={17} /> Personel girişi
             </a>
           </div>

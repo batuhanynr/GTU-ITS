@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('a rejected sign-in can be retried and a temporary password must be changed', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/giris$/);
+    await expect(page).toHaveURL(/\/personel$/);
     await page.getByRole('textbox', { name: 'E-posta' }).fill(process.env.BOOTSTRAP_ADMIN_EMAIL);
     const password = page.getByLabel('Şifre', { exact: true });
     const submit = page.getByRole('button', { name: 'Giriş', exact: true });

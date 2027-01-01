@@ -45,11 +45,11 @@ const ChangePassword = () => {
             showToast(t('passwordChanged'), 'success');
             setTimeout(() => {
                 if (user.role?.name === 'Commission Chair') {
-                    navigate('/komisyon/baskan');
+                    navigate('/personel/baskan');
                 } else if (user.role?.name === 'Commission Member') {
-                    navigate('/komisyon/uye');
+                    navigate('/personel/uye');
                 } else {
-                    navigate('/yonetim');
+                    navigate('/personel/yonetim');
                 }
             }, 1500);
         } catch (err) {
