@@ -1,6 +1,5 @@
 /* Stretch keeps the fields on one edge when the row becomes a column on phones. */
 .minutes .filters-card { align-items: stretch; }
-.minutes :is(input[type=date], select) { width: 100%; height: 48px; box-sizing: border-box; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
 .minutes input[type=checkbox] { width: 20px; height: 20px; }
 .minutes-commission { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 18px 0; }
 .minutes-commission dt { color: #334962; }

@@ -1,3 +1,4 @@
+import DateField from './DateField';
 import { t } from '../i18n';
 import React, { useState } from 'react';
 import api from '../services/api';
@@ -46,8 +47,8 @@ export default function InternshipActions({ internship, onSaved }) {
         </div>
         {editing && <form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}>
             <label>{t('company')}<input required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
-            <label>{t('start')}<input required type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
-            <label>{t('end')}<input required type="date" min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
+            <label>{t('start')}<DateField required value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
+            <label>{t('end')}<DateField required min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
             <label>{t('workDays')}<input required type="number" min="1" value={form.durationDays} onChange={e => setForm({ ...form, durationDays: e.target.value })} /></label>
             <div className="internship-edit-buttons">
                 <button disabled={busy} type="submit">{t('save')}</button>

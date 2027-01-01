@@ -26,23 +26,6 @@
     color: #444;
     margin-bottom: 8px;
 }
-
-.filter-group select {
-    padding: 10px 12px;
-    font-size: 0.95em;
-    border: 1px solid #ced4da;
-    border-radius: 5px;
-    font-family: 'Poppins', sans-serif;
-    color: #495057;
-    background-color: white;
-}
-
-.filter-group select:focus {
-    border-color: #004A99;
-    outline: none;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
 /* Table Container Card */
 .table-container-card {
     background-color: #fff;

@@ -1,5 +1,7 @@
+import Select from '../components/Select';
+import DateField from '../components/DateField';
 import { useState, useEffect, useMemo } from 'react';
-import { CalendarDays, CircleHelp, Upload, ArrowRight, ChevronDown } from 'lucide-react';
+import { CalendarDays, CircleHelp, Upload, ArrowRight } from 'lucide-react';
 import { SampleDocuments } from './SampleDocuments';
 import DocumentHelp from '../pages/DocumentHelp';
 import { readTimetable, weekdays } from '../obs/schedule';
@@ -95,13 +97,10 @@ export default function Planner({
       <div className="pf-grid">
         <label>
           Staj
-          <span className="pf-select">
-            <select name="order">
+            <Select name="order">
               <option value="STAJ1">1. Staj</option>
               <option value="STAJ2">2. Staj</option>
-            </select>
-            <ChevronDown size={18} aria-hidden="true" />
-          </span>
+            </Select>
         </label>
         <label>
           Firma
@@ -109,8 +108,7 @@ export default function Planner({
         </label>
         <label>
           Dönem
-          <span className="pf-select">
-            <select
+            <Select
               value={termId}
               onChange={(e) => {
                 choose(+e.target.value);
@@ -123,28 +121,22 @@ export default function Planner({
                   {t.name}
                 </option>
               ))}
-            </select>
-            <ChevronDown size={18} aria-hidden="true" />
-          </span>
+            </Select>
         </label>
         <label>
           Çalışma düzeni
-          <span className="pf-select">
-            <select value={mode} onChange={(e) => change(e.target.value)}>
+            <Select value={mode} onChange={(e) => change(e.target.value)}>
               <option value="BREAK">Tatilde · hafta içi</option>
               <option value="TERM">Dönem içinde · OBS ile</option>
-            </select>
-            <ChevronDown size={18} aria-hidden="true" />
-          </span>
+            </Select>
         </label>
         <label>
           Başlangıç
-          <input type="date" required {...bounds} value={start} onChange={(e) => from(e.target.value)} />
+          <DateField required {...bounds} value={start} onChange={(e) => from(e.target.value)} />
         </label>
         <label>
           Bitiş
-          <input
-            type="date"
+          <DateField
             required
             {...bounds}
             min={start || bounds.min}
@@ -204,7 +196,7 @@ export default function Planner({
               {groups.map((g, i) => (
                 <label key={i} className="pf-row">
                   {input.classes[i].codes.join(', ')}
-                  <select
+                  <Select
                     value={g.day}
                     onChange={(e) => {
                       exclude([]);
@@ -217,7 +209,7 @@ export default function Planner({
                         {d}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               ))}
             </>

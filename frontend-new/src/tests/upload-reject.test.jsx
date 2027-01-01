@@ -27,7 +27,7 @@ async function upload(Component, failSecond = false) {
         return { data: { success: true } };
     });
     render(<Component />);
-    await screen.findByText('Summer');
+    await screen.findByText('Summer', { selector: 'option' });
     fireEvent.change(screen.getByLabelText('Staj Fişlerini Yükle'), { target: { files: [
         new File(['%PDF'], 'one.pdf', { type: 'application/pdf' }), new File(['%PDF'], 'two.pdf', { type: 'application/pdf' })
     ] } });

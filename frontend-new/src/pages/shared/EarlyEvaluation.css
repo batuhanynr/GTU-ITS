@@ -57,23 +57,6 @@
     color: #444;
     margin-bottom: 8px;
 }
-
-.filter-group select {
-    padding: 10px 12px;
-    font-size: 0.95em;
-    border: 1px solid #ced4da;
-    border-radius: 5px;
-    font-family: 'Poppins', sans-serif;
-    color: #495057;
-    background-color: white;
-}
-
-.filter-group select:focus {
-    border-color: #004A99;
-    outline: none;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
 /* Search Bar */
 .search-bar {
     display: flex;
@@ -411,7 +394,6 @@
     color: #555;
 }
 
-.eval-input-group select,
 .eval-input-group input {
     padding: 8px 10px;
     font-size: 0.9em;
@@ -420,8 +402,6 @@
     font-family: 'Poppins', sans-serif;
     color: #495057;
 }
-
-.eval-input-group select:focus,
 .eval-input-group input:focus {
     border-color: #004A99;
     outline: none;

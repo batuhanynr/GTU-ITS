@@ -1,0 +1,57 @@
+/* Dropdowns, date fields and their floating panels. */
+.select, .date-field { display: block; position: relative; width: 100%; min-width: 0; }
+.select > .control {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px;
+    padding: 8px 12px; border: 1px solid #b4bfce; border-radius: 7px; background: white; color: var(--ink);
+    font-size: .96rem; font-weight: 450; line-height: 1.4; text-align: left; cursor: pointer;
+}
+.select > .control > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select > .control > svg { flex: none; color: var(--muted); transition: transform 140ms ease; }
+.select > .control[aria-expanded=true] { border-color: var(--blue); }
+.select > .control[aria-expanded=true] > svg { transform: rotate(180deg); }
+.select > .control:not(:disabled):hover { border-color: #3962a1; }
+.date-field > input[type=text] { width: 100%; padding-right: 46px; font-variant-numeric: tabular-nums; }
+.date-field > input[aria-invalid] { border-color: #ae2739; }
+.date-field > .control {
+    position: absolute; inset: 2px 2px 2px auto; width: 40px; display: grid; place-items: center; padding: 0;
+    border: 0; border-radius: 6px; background: none; color: var(--blue); cursor: pointer;
+}
+.date-field > .control:not(:disabled):hover { background: #edf4ff; }
+/* Kept focusable and in place, so the browser can point its own error message at it. */
+.App .native-field.native-field.native-field {
+    position: absolute; inset: auto 0 0; width: 100%; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0;
+    opacity: 0; pointer-events: none;
+}
+
+.popup {
+    position: fixed; inset: auto; margin: 0; padding: 6px; box-sizing: border-box; overflow: auto;
+    max-width: calc(100vw - 16px); border: 1px solid #cbd4e0; border-radius: 10px; background: white; color: var(--ink);
+    font: 450 .95rem/1.4 'Geist Variable', sans-serif; box-shadow: 0 12px 32px -8px rgb(12 38 80 / .28);
+}
+.popup :is(button, input) { font: inherit; color: inherit; }
+.popup button { cursor: pointer; }
+.popup :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.popup-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+.popup-list [role=option] {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 10px;
+    box-sizing: border-box; border-radius: 6px; cursor: pointer;
+}
+.popup-list [role=option][data-active=true] { background: #edf3fc; }
+.popup-list [role=option][aria-selected=true] { color: var(--blue); font-weight: 600; }
+.popup-list [role=option][aria-disabled=true] { color: #7b8799; cursor: default; }
+.popup-list svg { flex: none; }
+
+.popup.calendar { padding: 12px; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.calendar-head strong { font-weight: 620; }
+.calendar button { min-height: 40px; border: 0; border-radius: 7px; background: none; }
+.calendar-head button { width: 40px; display: grid; place-items: center; color: var(--blue); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 40px); justify-content: center; text-align: center; font-variant-numeric: tabular-nums; }
+.calendar-grid span { padding: 4px 0; color: var(--muted); font-size: .84rem; }
+.calendar-grid button { padding: 0; }
+.calendar-grid [data-outside=true] { color: #66748a; }
+.calendar-grid [aria-current=date] { box-shadow: inset 0 0 0 1px #9db4dc; }
+.calendar button:not(:disabled):hover { background: #edf3fc; }
+.calendar button:disabled { color: #a3adbb; cursor: default; text-decoration: line-through; }
+.calendar-grid button[aria-pressed=true], .calendar-grid button[aria-pressed=true]:hover { background: var(--blue); color: white; font-weight: 600; }
+.calendar .calendar-today { width: 100%; margin-top: 8px; color: var(--blue); font-weight: 600; }

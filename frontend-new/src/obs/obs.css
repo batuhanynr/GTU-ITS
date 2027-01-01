@@ -22,7 +22,6 @@
 .portal .obs-links a { padding-block: 10px; }
 .portal .schedule .obs-group { display: grid; gap: 10px; padding-block: 16px; }
 .obs-group label { font-weight: 600; overflow-wrap: anywhere; }
-.obs-group select { width: 100%; padding: 10px; font-size: 1rem; min-height: 46px; border: 1px solid #8ba0b7; border-radius: 8px; color: var(--ink); background: white; }
 .obs-group summary { cursor: pointer; color: var(--blue); padding: 8px 0; }
 .obs-group small { display: block; font-size: .95rem; margin-bottom: 6px; }
 .portal .document-row .guide-link { padding: 0; border: 0; justify-content: start; text-align: left; text-decoration: underline; }

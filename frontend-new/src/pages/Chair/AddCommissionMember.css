@@ -78,7 +78,6 @@
     margin: 0;
 }
 
-.formatted-form .form-group select,
 .formatted-form .form-group input[type="text"],
 .formatted-form .form-group input[type="email"],
 .formatted-form .form-group input[type="password"] {
@@ -91,8 +90,6 @@
     font-family: inherit;
     color: #495057;
 }
-
-.formatted-form .form-group select:focus,
 .formatted-form .form-group input:focus {
     border-color: var(--blue);
     outline: none;

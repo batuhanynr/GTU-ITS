@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import api from '../../services/api';
@@ -57,13 +58,13 @@ export default function DepartmentRules() {
         {isLoading ? <p>Yükleniyor…</p> : isError || !selected ? <p role="alert">Bölümler alınamadı.</p> :
             <div className="filters-card rules">
                 <label htmlFor="rule-department">Bölüm</label>
-                <select id="rule-department" value={selected.id} onChange={event => {
+                <Select id="rule-department" value={selected.id} onChange={event => {
                     if (document.querySelector('.rule-form[data-unsaved=true]') &&
                         !window.confirm('Kaydedilmemiş değişikliklerden vazgeçilsin mi?')) return;
                     setChoice(event.target.value);
                 }}>
                     {data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </select>
+                </Select>
                 <RuleForm key={selected.id} department={selected} />
             </div>}
     </section>;

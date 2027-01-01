@@ -1,3 +1,4 @@
+import Select from '../components/Select';
 import { useEffect, useState } from 'react';
 import { API_URL } from '../services/config';
 
@@ -56,7 +57,7 @@ export function SampleDocuments({
   }
   return (
     <div className="pf-samples">
-      <select
+      <Select
         aria-label="Örnek belge seçin"
         value={selected}
         onChange={(e) => select(e.target.value)}
@@ -68,7 +69,7 @@ export function SampleDocuments({
             {label}
           </option>
         ))}
-      </select>
+      </Select>
       <button type="button" disabled={!selected || disabled || loading} onClick={() => void upload(selected)}>
         {loading ? 'Açılıyor…' : 'Örneği kullan'}
       </button>

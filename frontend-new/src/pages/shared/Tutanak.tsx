@@ -1,3 +1,5 @@
+import Select from '../../components/Select';
+import DateField from '../../components/DateField';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import GradePill from '../../components/GradePill';
@@ -86,14 +88,14 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
         <div className="filters-card filter-row">
             {!termId && <div className="filter-group">
                 <label htmlFor="minutes-term">Dönem</label>
-                <select id="minutes-term" value={term} disabled={busy}
+                <Select id="minutes-term" value={term} disabled={busy}
                     onChange={event => { setSelectedTerm(event.target.value); setChoice(undefined); setPreview(null); }}>
                     {terms.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </select>
+                </Select>
             </div>}
             <div className="filter-group">
                 <label htmlFor="minutes-date">Toplantı tarihi</label>
-                <input id="minutes-date" type="date" value={meetingDate} disabled={busy}
+                <DateField id="minutes-date" value={meetingDate} disabled={busy}
                     onChange={event => { setMeetingDate(event.target.value); setPreview(null); }} />
             </div>
         </div>
