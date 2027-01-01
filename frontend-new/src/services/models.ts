@@ -51,12 +51,3 @@ export interface BulkGradeResult {
     errorCount: number;
     errors: { internshipId?: number; studentId?: string; error: string }[];
 }
-
-export interface ReportRequest {
-    termId: number;
-    departmentId: number;
-    gradeFilter: string | null;
-    studentTypeFilter: string | null;
-    includeReported?: boolean;
-    internshipIds?: number[];
-}

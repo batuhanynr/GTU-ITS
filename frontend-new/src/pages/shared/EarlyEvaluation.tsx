@@ -1,22 +1,16 @@
-import type { ReportRequest } from '../../services/models';
 import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
-import { useMutation } from '@tanstack/react-query';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useState } from 'react';
-import api from '../../services/api';
-import authService from '../../services/authService';
+import Tutanak from './Tutanak';
 import './EarlyEvaluation.css';
 
 
 type Evaluation = Record<number, { grade: string; reason: string }>;
 
 const EarlyEvaluation = () => {
-    const { mutateAsync: generateReport } = useMutation({
-        mutationFn: (data: ReportRequest) => api.post<Blob>('/internship/generate-report', data, { responseType: 'blob' }),
-    });
     const saveGrades = useBulkGradeSave();
     const [gradeFilter, setGradeFilter] = useState('ungraded'); // Default: Puanlanmamış
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
@@ -24,7 +18,7 @@ const EarlyEvaluation = () => {
     const [selectedStudents, setSelectedStudents] = useState<number[]>([]);
     const [showEvaluationModal, setShowEvaluationModal] = useState(false);
     const [evaluationData, setEvaluationData] = useState<Evaluation>({});
-    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [savedInternships, setSavedInternships] = useState<number[]>([]);
     const [busy, setLoading] = useState(false);
     const [actionError, setError] = useState('');
 
@@ -129,9 +123,6 @@ const EarlyEvaluation = () => {
         try {
             setLoading(true);
             setError('');
-            const user = authService.getCurrentUser();
-            if (!user?.department) throw new Error(t('noDepartment'));
-
             // Prepare bulk grade data keyed by internship id (selectedStudents holds internship ids).
             const grades = selectedStudents.map(internshipId => {
                 const student = students.find(s => s.currentInternship.id === internshipId);
@@ -152,7 +143,7 @@ const EarlyEvaluation = () => {
 
             console.log('Grades saved:', gradeResponse.data);
 
-            // Stop before creating the report if any grade failed, and show which students failed.
+            // Stop before opening the minutes if any grade failed, and show which students failed.
             if (gradeResponse.data.errorCount > 0) {
                 const failed = gradeResponse.data.errors.map(e => {
                     const s = students.find(st => st.currentInternship?.id === e.internshipId);
@@ -163,43 +154,14 @@ const EarlyEvaluation = () => {
                 return;
             }
 
-            // Generate the report for exactly the selected internships (not all of the student's).
-            const reportResponse = await generateReport({
-                    termId: parseInt(selectedTerm),
-                    departmentId: user.department.id,
-                    gradeFilter: null,
-                    studentTypeFilter: null,
-                    internshipIds: selectedStudents
-                });
-
-            // Create download link
-            const url = window.URL.createObjectURL(new Blob([reportResponse.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            
-            const termName = terms.find(t => t.id.toString() === selectedTerm)?.name || 'Donem';
-            link.setAttribute('download', `Erken_Degerlendirme_Tutanagi_${termName.replace(/\s/g, '_')}.docx`);
-            
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(url);
-            
-            // Close modal and show success
+            // Continue with the minutes for exactly the selected internships.
+            setSavedInternships(selectedStudents);
             setShowEvaluationModal(false);
-            setShowSuccessMessage(true);
             setSelectedStudents([]);
             setEvaluationData({});
-
-            // Refresh student list
             fetchStudents();
-
-            // Hide success message after 3 seconds
-            setTimeout(() => {
-                setShowSuccessMessage(false);
-            }, 3000);
         } catch (error) {
-            console.error('Error creating report:', error);
+            console.error('Error saving evaluation:', error);
 
             setError(await reportError(error, t('evaluationFailed')));
         } finally {
@@ -214,6 +176,12 @@ const EarlyEvaluation = () => {
         ).filter(s => s !== undefined);
     };
 
+    if (savedInternships.length) return <>
+        <div className="success-banner" role="status"><i className="fa-solid fa-circle-check"></i>{t('evaluationSaved')}</div>
+        <button className="btn-modal-cancel" onClick={() => setSavedInternships([])}>{t('backToEvaluation')}</button>
+        <Tutanak termId={selectedTerm} internshipIds={savedInternships} />
+    </>;
+
     return (
         <div>
             <h2>{t('earlyEvaluation')}</h2>
@@ -221,12 +189,6 @@ const EarlyEvaluation = () => {
 
             {/* Error Message */}
             {error && <div className="error-message" style={{ marginBottom: '20px' }}>{error}</div>}
-
-            {/* Success Message */}
-            {showSuccessMessage && (
-                <div className="success-banner">
-                    <i className="fa-solid fa-circle-check"></i>{t('reportReady')}</div>
-            )}
 
             {/* Filtreler ve Arama */}
             <div className="filters-card">
