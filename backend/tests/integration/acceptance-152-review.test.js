@@ -4,7 +4,7 @@ import { department, importedInternship, journal, prisma } from '../helpers/acce
 after(() => prisma.$disconnect());
 
 // Remove `todo` from a test in the pull request that implements it. CI then blocks on it.
-const todo = '#119 and #152';
+const todo = undefined;
 const blocked = result => assert.ok([403, 404].includes(result.status), 'expected 403 or 404, got ' + result.status);
 
 test('a logbook goes through correction, grading and an answered appeal on one record', { todo, timeout: 30000 }, async t => {
@@ -91,7 +91,7 @@ test('a file that is not a PDF is rejected', { todo, timeout: 30000 }, async t =
     assert.equal((await student('/ogrenci/stajlar')).data[0].belgeler.length, 0);
 });
 
-test('physical receipt is recorded apart from the upload', { todo: '#122', timeout: 30000 }, async t => {
+test('physical receipt is recorded apart from the upload', { timeout: 30000 }, async t => {
     const d = await department(t);
     const { student, internship } = await importedInternship(d);
     const own = async () => (await student('/ogrenci/stajlar')).data[0];

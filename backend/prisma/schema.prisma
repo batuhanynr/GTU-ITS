@@ -30,6 +30,15 @@ enum InternshipOrderType {
   STAJ2
 }
 
+/// Aktarılan stajın komisyon değerlendirme aşaması
+enum StajAsama {
+  DEFTER_BEKLENIYOR
+  INCELEMEDE
+  DUZELTME
+  ITIRAZ
+  TUTANAGA_HAZIR
+}
+
 // ------------------------
 // Users & Roles
 // ------------------------
@@ -210,6 +219,18 @@ model Internship {
   /// MF Dilekçe başvuru numarası (aktarım eşleme anahtarı)
   applicationNo String? @unique
 
+  /// Komisyon değerlendirme aşaması (yalnızca aktarılan stajlarda dolu)
+  asama StajAsama?
+  /// Öğrenciye gösterilen son gerekçe (düzeltme veya not gerekçesi)
+  gerekce String?
+  /// Yalnızca komisyona özel, öğrenciye gösterilmeyen not
+  ozelNot String?
+  /// Defterin fiziksel (elden) teslim alındığı an
+  fizikselTeslim DateTime?
+  belgeler  StajBelge[]
+  itirazlar StajItiraz[]
+  olaylar   StajOlay[]
+
   /// Staj raporu PDF'inin URL'si
   reportUrl   String?
   /// Staj fişi PDF'inin URL'si
@@ -238,6 +259,45 @@ model InternshipDocument {
   internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   name String
   data Bytes
+}
+
+// Öğrencinin bir staja yüklediği belge; her yeni yükleme yeni bir sürümdür.
+model StajBelge {
+  id           Int        @id @default(autoincrement())
+  internshipId Int
+  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  tur          String
+  surum        Int
+  data         Bytes
+  createdAt    DateTime   @default(now())
+
+  @@index([internshipId])
+}
+
+// Öğrencinin nota itirazı ve komisyonun yanıtı.
+model StajItiraz {
+  id           Int        @id @default(autoincrement())
+  internshipId Int
+  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  gerekce      String
+  yanit        String?
+  createdAt    DateTime   @default(now())
+
+  @@index([internshipId])
+}
+
+// Staj kaydının zaman çizelgesi: düzeltme, not, itiraz yanıtı gibi olaylar ve o anki not.
+model StajOlay {
+  id           Int        @id @default(autoincrement())
+  internshipId Int
+  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  tur          String
+  not          String?
+  gerekce      String?
+  yanit        String?
+  createdAt    DateTime   @default(now())
+
+  @@index([internshipId])
 }
 
 // Provisioned independently of staff. A portal session cannot authorize a staff API.
