@@ -84,6 +84,30 @@ model Department {
   rules    Json?
   users    User[]
   students Student[]
+  commissioners ImportedCommissioner[]
+}
+
+// MF Dilekçe'den aktarılan bölüm staj komisyonu (isimler unvansız saklanır).
+model ImportedCommissioner {
+  id           Int        @id @default(autoincrement())
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  email        String
+  /// 'Başkan' veya 'Üye'
+  role         String
+
+  @@index([departmentId])
+}
+
+// Her MF Dilekçe aktarımının özeti (eklenen/güncellenen sayıları, beklemeye alınan satırlar).
+model ImportRun {
+  id        Int      @id @default(autoincrement())
+  added     Int
+  updated   Int
+  /// İncelemeye alınan satırlar: [{ basvuruNo, ogrenciNo, adSoyad, sebep }]
+  review    Json
+  createdAt DateTime @default(now())
 }
 
 // ------------------------
@@ -168,6 +192,9 @@ model Internship {
   gradeComment String?
   createdAt DateTime @default(now())
   
+  /// MF Dilekçe başvuru numarası (aktarım eşleme anahtarı)
+  applicationNo String? @unique
+
   /// Staj raporu PDF'inin URL'si
   reportUrl   String?
   /// Staj fişi PDF'inin URL'si
