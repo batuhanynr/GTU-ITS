@@ -18,6 +18,17 @@ const input = scope.extend({
 });
 
 async function commission(departmentId: number) {
+  // Prefer the commission imported from MF Dilekçe; fall back to local staff users.
+  const imported = await prisma.importedCommissioner.findMany({
+    where: { departmentId },
+    select: { name: true, role: true },
+    orderBy: { id: 'asc' },
+  });
+  if (imported.length)
+    return {
+      chair: imported.find(person => person.role === 'Başkan')?.name ?? null,
+      members: imported.filter(person => person.role === 'Üye').map(person => person.name),
+    };
   const users = await prisma.user.findMany({
     where: { departmentId, role: { name: { in: ['Commission Chair', 'Commission Member'] } } },
     select: { name: true, role: { select: { name: true } } },

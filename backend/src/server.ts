@@ -2,6 +2,8 @@ import { changelog } from './changelog.js';
 import { demo, demoEnabled } from './portal/demo.js';
 import portal from "./portal/router.js";
 import tutanak from './tutanak/router.js';
+import aktarim from './aktarim/router.js';
+import staj from './staj/router.js';
 import { pilotDelivery } from './routes/pilotDelivery.js';
 import express from 'express';
 import cors from 'cors';
@@ -75,6 +77,8 @@ if (process.env.NODE_ENV !== 'production' && process.env.HOST === '127.0.0.1' &&
 app.use("/api/portal", portal);
 app.use("/api/demo", demo);
 app.use('/api/tutanak', tutanak);
+app.use('/api/aktarim', aktarim);
+app.use('/api/ogrenci', staj);
 app.use("/api", changelog);
 app.use('/api', authRoutes);
 app.use('/api', userRoutes);

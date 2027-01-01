@@ -4,7 +4,7 @@ import { department, prisma } from '../helpers/acceptance.js';
 after(() => prisma.$disconnect());
 
 // Remove `todo` from a test in the pull request that implements it. CI then blocks on it.
-const todo = '#151';
+const todo = undefined;
 
 test('a second import updates the record and keeps its grade', { todo, timeout: 30000 }, async t => {
     const d = await department(t);
