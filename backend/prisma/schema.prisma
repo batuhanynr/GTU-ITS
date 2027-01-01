@@ -100,6 +100,21 @@ model ImportedCommissioner {
   @@index([departmentId])
 }
 
+// Üretilen her tutanağın komisyon kopyası: üyelik sonradan değişse de eski tutanak bozulmaz.
+// Snapshot olduğu için bölüm/dönem yabancı anahtarla bağlanmaz; isimler burada saklanır.
+model MinutesRecord {
+  id            Int      @id @default(autoincrement())
+  departmentId  Int
+  termId        Int
+  meetingDate   DateTime
+  chair         String?
+  members       String[]
+  internshipIds Int[]
+  createdAt     DateTime @default(now())
+
+  @@index([departmentId, termId])
+}
+
 // Her MF Dilekçe aktarımının özeti (eklenen/güncellenen sayıları, beklemeye alınan satırlar).
 model ImportRun {
   id        Int      @id @default(autoincrement())

@@ -89,7 +89,13 @@ tutanak.post('/', async (req: Request, res: Response) => {
     })),
   });
   const file = format === 'pdf' ? await minutesPdf(docx) : docx;
-  if (!preview) await prisma.internship.updateMany({ where: { id: { in: ids } }, data: { isReported: true } });
+  if (!preview) {
+    await prisma.internship.updateMany({ where: { id: { in: ids } }, data: { isReported: true } });
+    // Snapshot the signatures so a later commission change leaves these minutes untouched.
+    await prisma.minutesRecord.create({
+      data: { departmentId, termId, meetingDate, chair, members, internshipIds: ids },
+    });
+  }
   res.set('Cache-Control', 'no-store')
     .type(format)
     .attachment('Staj_Tutanak_' + body.data.meetingDate + '.' + format)
