@@ -1,7 +1,6 @@
 .internship-actions-buttons {
     display: flex;
     gap: 6px;
-    flex-wrap: wrap;
 }
 
 .internship-actions-buttons button {
@@ -83,16 +82,16 @@
 }
 
 .internship-edit-buttons button[type="button"] {
-    background: #6c757d;
-    color: #fff;
-    border: none;
+    background: white;
+    color: var(--blue);
+    border: 1px solid #c3cddb;
     border-radius: 5px;
     padding: 8px 16px;
     cursor: pointer;
 }
 
 .internship-edit-buttons button[type="button"]:hover:not(:disabled) {
-    background: #5a6268;
+    background: #edf4ff;
 }
 
 .internship-edit-error {

@@ -188,7 +188,7 @@ const AddCommissionMember = () => {
                         <div className="info-bar">
                             <i className="fa-solid fa-circle-info"></i>{t('noMembers')}</div>
                     ) : (
-                        <table className="styled-table">
+                        <table className="styled-table stack">
                             <thead>
                                 <tr>
                                     <th>{t('fullName')}</th>
@@ -199,7 +199,7 @@ const AddCommissionMember = () => {
                             <tbody>
                                 {currentMembers.map(member => (
                                     <tr key={member.id}>
-                                        <td>{member.name}</td>
+                                        <td><strong>{member.name}</strong></td>
                                         <td>{member.email}</td>
                                         <td>
                                             <button 

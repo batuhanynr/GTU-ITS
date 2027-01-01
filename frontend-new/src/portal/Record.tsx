@@ -78,7 +78,7 @@ export default function Record({
       )}
       {last?.note && (
         <p className="pf-info">
-          <strong>Komisyon notu</strong> · {last.note}
+          <strong>Son not</strong> · {last.note}
         </p>
       )}
       <details open={staff && plan.mode === 'TERM'}>

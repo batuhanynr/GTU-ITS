@@ -239,7 +239,7 @@ const CommissionChairAssignment = () => {
                         <div className="info-bar">
                             <i className="fa-solid fa-circle-info"></i>{t('selectDepartmentFirst')}</div>
                     ) : currentChair ? (
-                        <table className="styled-table">
+                        <table className="styled-table stack">
                             <thead>
                                 <tr>
                                     <th>{t('fullName')}</th>

@@ -88,16 +88,11 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 }
 .content-area .card-container { flex-wrap: wrap; gap: 16px; }
 .content-area .card { min-width: min(290px,100%); overflow-wrap: anywhere; }
-.content-area .filter-row { gap: 16px; margin-bottom: 16px; }
-.content-area .filter-group { min-width: min(180px,100%); }
 .content-area .filter-group label, .content-area .form-group label { color: var(--muted); font-size: .88rem; font-weight: 550; }
-.content-area :is(input:not([type=checkbox],[type=radio],.native-field),textarea), .find-student {
+.content-area :is(input:not([type=checkbox],[type=radio],.native-field),textarea) {
     border: 1px solid #b4bfce; background-color: white; border-radius: 7px; padding: 8px 12px;
     font-size: .96rem; min-height: 44px; color: var(--ink); max-width: 100%;
 }
-.content-area .search-bar { max-width: none; width: 100%; margin: 0; }
-.content-area .search-bar input { padding-inline: 44px; width: 100%; }
-.find-student { width: 100%; margin-bottom: 18px; }
 .content-area .table-container-card { overflow-x: auto; }
 .content-area .styled-table { font-size: .94rem; color: var(--ink); min-width: 760px; margin: 0; }
 .content-area .styled-table :is(td,th) { font-size: .94rem; padding: 10px; border: none; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -151,8 +146,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .dashboard-container .main-content { min-height: 0; }
     .dashboard-container .content-area { padding: 20px 14px; }
     .content-area :is(.filters-card,.table-container-card,.form-container-card) { padding: 14px; }
-    .content-area .filter-row { gap: 12px; }
-    .content-area .filter-group { min-width: min(145px,100%); }
     .content-area .table-header-info { flex-wrap: wrap; gap: 8px; }
     .review .grading-table, .review .grading-table tbody { display: block; min-width: 0; }
     .review .grading-table thead { display: none; }
@@ -200,10 +193,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .document-row > div { max-width: calc(100% - 36px); }
     .document-row .file-actions { margin-left: 35px; max-width: 100%; flex-wrap: wrap; }
 }
-.content-area .search-bar { padding: 0; border: 0; background: white; position: relative; }
-.content-area .search-bar > i { position: absolute; left: 15px; }
-.content-area .search-bar input { padding-right: 34px; min-width: 0; }
-.content-area .clear-search { position: absolute; right: 5px; }
 .content-area .btn-add-term { min-height: 44px; flex-shrink: 0; padding-inline: 14px; }
 .content-area .styled-table td > button, .grade-options button {
     display: inline-flex; align-items: center; justify-content: center; padding: 9px 12px;
@@ -226,10 +215,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
     .grade-options button { flex: 1; }
     .review .table-footer { gap: 8px; padding: 10px 0; }
     .review .table-footer span { font-size: .93rem; }
-    .review .filter-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .review .filter-group { min-width: 0; }
-    .review .filter-group label { font-size: .94rem; }
-    .review .filter-group:first-child { grid-column: 1/-1; }
 }
 .review .table-footer[hidden] { display: none; }
 .review .table-footer { padding-bottom: 12px; }
@@ -239,13 +224,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .rule-form { margin-top: 14px; }
 .rule-form input, .rule-form button { justify-self: start; }
 .rule-form p { color: #126046; margin: 0; }
-.review .search-bar label { display: none; }
-@media(min-width: 1250px) {
-    .review .filters-card { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: end; }
-    .review .filter-row { margin: 0; display: grid; align-items: end; grid-template-columns: 1.45fr 1fr 1fr; }
-    .review .filter-group { min-width: 0; }
-    .review .search-bar label { display: block; font-weight: 550; position: absolute; bottom: calc(100% + 8px); }
-}
 @media(max-width: 900px) {
 
     .review .table-footer { position: sticky; bottom: 0; flex-wrap: nowrap; }
@@ -286,7 +264,6 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 @media (prefers-reduced-motion: reduce) {
     .App *, .App *::before, .App *::after { transition: none !important; animation: none !important; }
 }
-.App .content-area .search-bar input::placeholder { color: #596d85; }
 .content-area .review .grade-options button:focus-visible { outline-offset: 2px; }
 .content-area .review .table-footer { scroll-margin-bottom: 84px; }
 .content-area:has(.review[data-unsaved=true]) { scroll-padding-bottom: 96px; }
@@ -382,3 +359,17 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .admin-home .action { justify-content: flex-start; min-height: 76px; padding: 18px 20px; border-color: var(--line); border-radius: 10px; color: var(--ink); }
 .admin-home .action i { color: var(--blue); }
 .admin-home .action svg { margin-left: auto; color: var(--muted); }
+
+/* Headings, counts and row actions line up on every page. */
+.content-area h2:not(:has(+ p)) { margin-bottom: 18px !important; }
+.content-area .table-header-info { min-height: 36px; margin-bottom: 10px; gap: 12px; }
+.content-area :is(.table-header-info, .table-container-card, .form-container-card) h3 { margin: 0; padding: 0; border: 0; font-size: 1.08rem; font-weight: 620; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
+.content-area :is(.table-container-card, .form-container-card) h3 + p { margin: 4px 0 14px; color: var(--muted); font-size: .92rem; }
+.content-area .table-header-info h3 + p { margin-bottom: 0; }
+.content-area .form-container-card h3:not(:has(+ p)) { margin-bottom: 16px; }
+.content-area .styled-table .btn-sil { color: #a1221d; border-color: #e6c6c4; }
+.content-area .styled-table .btn-sil:hover { background: #fdf1f0; }
+.content-area .styled-table .btn-sil i { color: inherit; }
+.content-area .table-footer > [role=status] { margin-right: auto; color: var(--muted); }
+.content-area .btn-export { min-height: 44px; border-radius: 7px; font-size: .95rem; font-weight: 600; }
+.content-area .card { padding: 20px; }

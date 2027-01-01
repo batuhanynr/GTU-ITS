@@ -25,7 +25,7 @@ export default function Settings({ user }: { user: User }) {
                 </div>
                 <div className="card">
                     <h3>{t('language')}</h3>
-                    <Select aria-label={t('language')} className="settings-select" defaultValue="tr">
+                    <Select aria-label={t('language')} defaultValue="tr">
                         <option value="tr">{t('turkish')}</option>
                         <option value="en" disabled>{t('englishSoon')}</option>
                     </Select>
