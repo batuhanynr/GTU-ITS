@@ -7,8 +7,7 @@ import {
   createInternship,
   getInternships,
   updateInternship,
-  deleteInternship,
-  generateCommissionReport
+  deleteInternship
 } from '../controllers/internshipController.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
 import { validatePdfSignature } from '../middlewares/pdfUpload.js';
@@ -67,8 +66,5 @@ router.put('/internship/:id', authenticateToken, requireRole(['Commission Chair'
 
 // Delete internship
 router.delete('/internship/:id', authenticateToken, requireRole(['Commission Chair', 'General Admin']), asyncHandler(deleteInternship));
-
-// Generate commission evaluation report
-router.post('/internship/generate-report', authenticateToken, requireRole(['Commission Chair', 'Commission Member', 'General Admin']), asyncHandler(generateCommissionReport));
 
 export default router;

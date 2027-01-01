@@ -4,8 +4,6 @@ import ChairGrade from '../pages/shared/GradeInternship';
 import MemberGrade from '../pages/shared/GradeInternship';
 import ChairEarly from '../pages/shared/EarlyEvaluation';
 import MemberEarly from '../pages/shared/EarlyEvaluation';
-import ChairList from '../pages/shared/StudentList';
-import MemberList from '../pages/shared/StudentList';
 import api from '../services/api';
 vi.mock('../services/api', () => ({ default: { put: vi.fn(), delete: vi.fn(),  get: vi.fn(), post: vi.fn() } }));
 vi.mock('../services/authService', () => ({ default: { getCurrentUser: () => ({ department: { id: 1 }, role: { name: 'Commission Chair' } }), getToken: () => 'review-token' } }));
@@ -16,16 +14,16 @@ const same=[row('1001','Alice Test',101),row('1001','Alice Test',102,'STAJ2')];
 beforeEach(()=>{
  vi.clearAllMocks();
  api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:separate}));
- api.post.mockImplementation(async url=>url.endsWith('generate-report')?{data:new Blob(['test'])}:{data:{successCount:2,errorCount:0,errors:[]}});
+ api.post.mockImplementation(async url=>url==='/tutanak'?{data:new Blob(['test'])}:{data:{successCount:2,errorCount:0,errors:[]}});
  vi.spyOn(window,'confirm').mockReturnValue(false);
  window.URL.createObjectURL=vi.fn(()=> 'blob:review');window.URL.revokeObjectURL=vi.fn();
  vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
 });
 afterEach(()=>vi.restoreAllMocks());
-async function mount(Component,rows=separate){api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:rows}));const result=render(<Component/>);await screen.findAllByText('Alice Test');return result;}
+async function mount(Component,rows=separate){api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:url.startsWith('/tutanak')?{chair:null,members:[],internships:[]}:rows}));const result=render(<Component/>);await screen.findAllByText('Alice Test');return result;}
 function grade(name,value){fireEvent.click(within(screen.getByText(name).closest('tr')).getByRole('button', {name: value === 'S' ? 'Başarılı' : 'Başarısız'}));}
 const gradeCall=()=>api.post.mock.calls.find(([url])=>url.endsWith('grade-internships-bulk'));
-const reportCall=()=>api.post.mock.calls.find(([url])=>url.endsWith('generate-report'));
+const reportCall=()=>api.post.mock.calls.find(([url])=>url==='/tutanak');
 async function early(Component,errors=false){
  const view=await mount(Component,same);
  fireEvent.click(screen.getAllByRole('checkbox')[1]);
@@ -33,7 +31,7 @@ async function early(Component,errors=false){
  const modal=document.querySelector('.evaluation-item');
  fireEvent.change(within(modal).getByRole('combobox'),{target:{value:'S'}});
  fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review reason'}});
- if(errors)api.post.mockImplementation(async url=>url.endsWith('generate-report')?{data:new Blob(['test'])}:{data:{successCount:0,errorCount:1,errors:[{internshipId:101,studentId:'1001',error:'Test failure'}]}});
+ if(errors)api.post.mockImplementation(async url=>url==='/tutanak'?{data:new Blob(['test'])}:{data:{successCount:0,errorCount:1,errors:[{internshipId:101,studentId:'1001',error:'Test failure'}]}});
  fireEvent.click(document.querySelector('.btn-modal-confirm'));
  await waitFor(()=>expect(gradeCall()).toBeTruthy());
  await waitFor(()=>expect(document.querySelector('.btn-modal-confirm')?.disabled ?? false).toBe(false));
@@ -49,9 +47,5 @@ test('Başkan kısmi kayıt hatasından sonra filtre uyarısını korur',async()
 describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlendirme',(_,Component)=>{
  test('Bir staj seçildiğinde yalnız bir satır seçilir',async()=>{await mount(Component,same);fireEvent.click(screen.getAllByRole('checkbox')[1]);expect(screen.getAllByRole('checkbox').slice(1).filter(box=>box.checked)).toHaveLength(1);});
  test('Not isteği doğru staj IDsi taşır',async()=>{await early(Component);expect(gradeCall()[1].grades[0].internshipId).toBe(101);});
- test('Not kaydı hata verince tutanak isteği gönderilmez',async()=>{await early(Component,true);expect(reportCall()).toBeUndefined();});
-});
-describe.each([['Başkan',ChairList],['Üye',MemberList]])('%s tutanak ekranı',(_,Component)=>{
- test('Normal tutanak isteği JSON olarak gönderilebilir',async()=>{await mount(Component);fireEvent.click(screen.getByText('Komisyon Değerlendirme Tutanağı Oluştur'));await waitFor(()=>expect(reportCall()).toBeTruthy());expect(()=>JSON.stringify(reportCall()[1])).not.toThrow();expect(reportCall()[1].includeReported??false).toBe(false);});
- test('Tutanağı yeniden oluşturma düğmesi vardır',async()=>{await mount(Component);expect(screen.getByText('Tutanağı Yeniden Oluştur')).toBeInTheDocument();});
+ test('Not kaydı hata verince tutanak isteği gönderilmez',async()=>{await early(Component,true);expect(screen.queryByText('Değerlendirme tutanağı')).not.toBeInTheDocument();expect(reportCall()).toBeUndefined();});
 });

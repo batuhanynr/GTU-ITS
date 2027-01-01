@@ -1,33 +1,22 @@
 import { matchesStudent } from '../../services/matchesStudent';
-import type { ReportRequest } from '../../services/models';
-import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
-import { useMutation } from '@tanstack/react-query';
 import { useTerms } from '../../hooks/useTerms';
 import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useState } from 'react';
-import api from '../../services/api';
-import authService from '../../services/authService';
 import './StudentList.css';
 import OriginalDocument from '../../components/OriginalDocument';
 import InternshipActions from '../../components/InternshipActions';
 
 
 const StudentList = () => {
-    const { mutateAsync: generateReport } = useMutation({
-        mutationFn: (data: ReportRequest) => api.post<Blob>('/internship/generate-report', data, { responseType: 'blob' }),
-    });
     const [query, setQuery] = useState('');
     const [gradeFilter, setGradeFilter] = useState('all');
     const [studentTypeFilter, setStudentTypeFilter] = useState('all');
-    const [busy, setLoading] = useState(false);
-    const [actionError, setError] = useState('');
 
     const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
-    const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
+    const { students = [], fetchStudents, fetching: loading, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
     const visible = students.filter(student => matchesStudent(student, query));
-    const loading = busy || fetching;
-    const error = actionError || termsError || studentsError;
+    const error = termsError || studentsError;
 
     // Get term dates for the selected term
     const getSelectedTermDates = () => {
@@ -61,48 +50,6 @@ const StudentList = () => {
         if (grade === 'S') return 'S';
         if (grade === 'U') return 'U';
         return '-';
-    };
-
-    const handleGenerateReport = async (includeReported = false) => {
-        try {
-            const user = authService.getCurrentUser();
-            if (!user || !user.department) {
-                setError(t('noDepartment'));
-                return;
-            }
-
-            setLoading(true);
-            setError('');
-
-            const response = await generateReport({
-                    termId: parseInt(selectedTerm),
-                    departmentId: user.department.id,
-                    gradeFilter: gradeFilter === 'all' ? null : gradeFilter,
-                    studentTypeFilter: studentTypeFilter === 'all' ? null : studentTypeFilter,
-                    // When regenerating, include already-reported internships too.
-                    includeReported
-                });
-
-            // Create download link
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            
-            const termName = terms.find(t => t.id.toString() === selectedTerm)?.name || 'Donem';
-            link.setAttribute('download', `Komisyon_Degerlendirme_Tutanagi_${termName.replace(/\s/g, '_')}.docx`);
-            
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(url);
-
-        } catch (error) {
-            console.error('Error generating report:', error);
-
-            setError(await reportError(error, t('reportFailed')));
-        } finally {
-            setLoading(false);
-        }
     };
 
     return (
@@ -242,23 +189,6 @@ const StudentList = () => {
                         )}
                     </tbody>
                 </table>
-                
-                {query && <p>Arama yalnızca listeyi daraltır. Rapor, seçili dönem ve filtrelere göre hazırlanır.</p>}
-                <div className="table-footer">
-                    <button
-                        className="btn-generate-report"
-                        onClick={() => handleGenerateReport(false)}
-                        disabled={loading || students.length === 0}
-                    >
-                        <i className="fa-solid fa-file-signature"></i>{t('generateReport')}</button>
-                    {/* Regenerate includes already-reported internships, e.g. after a lost file or grade fix. */}
-                    <button
-                        className="btn-generate-report"
-                        onClick={() => handleGenerateReport(true)}
-                        disabled={loading || students.length === 0}
-                    >
-                        <i className="fa-solid fa-rotate-right"></i>{t('regenerateReport')}</button>
-                </div>
             </div>
         </div>
     );
