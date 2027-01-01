@@ -15,12 +15,12 @@ export default function Forms() {
       <h2>Boş formlar</h2>
       <p>Form indirmek teslim etmek sayılmaz. Hangi formların zorunlu olduğunu ve nasıl teslim edileceğini bölümünüzün staj komisyonundan öğrenin.</p>
       {forms.map((form) => (
-        <article key={form.code}>
+        <article className="student-item" key={form.code}>
           <div className="pf-row">
             <div>
               <h3>{form.name}</h3>
-              <p>{form.code} · Dolduran: {form.filledBy}</p>
               <p>{form.purpose}</p>
+              <small>{form.code} · {form.filledBy} doldurur</small>
             </div>
             <a className="form-download" href={folder + form.file} target="_blank" rel="noopener noreferrer"
               aria-label={`${form.code} formunu indir`}>

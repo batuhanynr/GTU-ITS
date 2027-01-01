@@ -15,6 +15,7 @@ import {
   session,
   errorText,
   stageNames,
+  stageTones,
   type Account,
   type Application,
   type Term,
@@ -142,20 +143,20 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
           </button>
         </div>
       </header>
+      <nav aria-label="Öğrenci menüsü" className="student-tabs">
+        <NavLink to="/ogrenci" end>Stajlarım</NavLink>
+        <NavLink to="/ogrenci/basvurularim">Başvurularım</NavLink>
+        <NavLink to="/ogrenci/belgelerim">Belgeler ve formlar</NavLink>
+      </nav>
       <main>
-        <section className="student-heading">
-          <h1>Stajlarım</h1>
+        <section className={view === 'detail' ? 'student-heading' : 'student-heading plain'}>
+          <h1>{{ detail: 'Stajlarım', applications: 'Başvurularım', documents: 'Belgeler ve formlar' }[view]}</h1>
           <p>
             {data.owner.name} · {data.owner.number}
           </p>
-          <Ribbon />
+          {view === 'detail' && <Ribbon />}
         </section>
         <section className="pf">
-          <nav aria-label="Öğrenci menüsü" className="pf-row student-links">
-            <NavLink to="/ogrenci" end>Stajlarım</NavLink>
-            <NavLink to="/ogrenci/basvurularim">Başvurularım</NavLink>
-            <NavLink to="/ogrenci/belgelerim">Belgeler ve formlar</NavLink>
-          </nav>
           <div role="status" aria-live="polite">
             {data.applications
               .filter((a) => a.stage === 'REVIEW')
@@ -192,17 +193,20 @@ export default function Student({ view = 'detail' }: { view?: 'detail' | 'applic
           {error && <p role="alert">{error}</p>}
           {view !== 'detail' ? (
             <section>
-              <h2>{view === 'documents' ? 'Yüklediğim belgeler' : 'Başvurularım'}</h2>
+              {view === 'documents' && <h2>Yüklediğim belgeler</h2>}
               {!data.applications.length && <p>Henüz başvurunuz yok. <Link to="/ogrenci">Yeni başvuru</Link></p>}
               {data.applications.map((app) => (
-                <article key={app.id}>
+                <article className="student-item" key={app.id}>
                   <h3><Link to={applicationPath(app.id)}>{app.company} · {app.term.name}</Link></h3>
                   {view === 'applications' ? (
-                    <p>{stageNames[app.stage]}</p>
+                    <>
+                      <p>{app.order === 'STAJ1' ? 'Staj 1' : 'Staj 2'} · {date(app.plan.start)} – {date(app.plan.end)}</p>
+                      <span className="pill" data-tone={stageTones[app.stage]}>{stageNames[app.stage]}</span>
+                    </>
                   ) : app.documents.length === 0 ? (
                     <p>Henüz belge yüklenmedi.</p>
                   ) : app.documents.map((file) => (
-                    <div className="pf-row" key={file.id}>
+                    <div className="pf-row pf-file" key={file.id}>
                       <span>{documentLabels[file.kind as keyof typeof documentLabels] ?? file.kind} · {date(file.createdAt)}</span>
                       <button disabled={busy} onClick={() => run(() => openFile(file.id, false))}>
                         PDF aç

@@ -166,14 +166,14 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .portal a { color: var(--blue); font-weight: 550; }
 .portal header a, .portal h2, .portal h3 { display: flex; align-items: center; gap: 8px; }
 .portal header a { text-decoration: none; }
-.portal main { max-width: 1210px; margin: 0 auto; padding: 36px 28px; }
-.student-heading { position: relative; padding: 32px; background: #e3efff; border-radius: 16px; overflow: hidden; }
+.portal main { max-width: 1040px; margin: 0 auto; padding: 28px; }
+.student-heading { position: relative; padding: 26px 28px; background: #e6effc; border-radius: 10px; overflow: hidden; }
 .student-heading p { margin: 0 0 16px; font-size: 1.08rem; }
 .student-heading .ribbon { mask-image: linear-gradient(to right, transparent, black 20%); left: 52%; width: 48%; height: 100%; }
 .portal .notice { color: var(--muted); margin: 20px 0 26px; line-height: 1.55; }
 .student-grid { display: grid; grid-template-columns: 1.9fr 1fr; gap: 24px; align-items: start; }
 .documents, .schedule { padding: 26px; background: white; border: 1px solid var(--line); border-radius: 14px; }
-.portal h2 { margin: 0 0 18px; font-size: 1.4rem; letter-spacing: -.025em; }
+.portal h2 { margin: 0 0 14px; font-size: 1.2rem; letter-spacing: -.015em; }
 .document-row, .submission, .schedule li { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding: 20px 0; }
 .document-row > svg { color: var(--blue); flex-shrink: 0; }
 .document-row > div { display: grid; gap: 5px; overflow-wrap: anywhere; }
@@ -191,11 +191,11 @@ body, .App .content-area h2 { font-family: 'Geist Variable', sans-serif; color: 
 .schedule h3:last-of-type { color: #126046; }
 @media(max-width: 980px) {
     .student-grid { grid-template-columns: 1fr; }
-    .portal .student-heading { padding-bottom: 98px; }
+    .portal .student-heading:not(.plain) { padding-bottom: 88px; }
     .student-heading .ribbon { left: 0; width: 100%; height: 90px; mask-image: none; }
 }
 @media(max-width: 600px) {
-    .portal main, .documents, .schedule, .student-heading { padding: 18px; }
+    .portal main, .documents, .schedule, .student-heading:not(.plain) { padding: 18px; }
     .portal header a { font-size: .95rem; flex-shrink: 0; }
     .document-row { flex-wrap: wrap; gap: 10px; }
     .document-row > div { max-width: calc(100% - 36px); }
