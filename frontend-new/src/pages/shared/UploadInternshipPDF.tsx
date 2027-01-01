@@ -1,3 +1,4 @@
+import FileField from '../../components/FileField';
 import Select from '../../components/Select';
 import DateField from '../../components/DateField';
 import { SampleDocuments, useSampleDocuments, formSamples, transcriptSamples } from '../../portal/SampleDocuments';
@@ -417,10 +418,7 @@ const UploadInternshipPDF = () => {
                         <div className="form-group">
                             <label htmlFor="staj-fisi">{t('uploadForms')}</label>
                             <div className="upload-file-field">
-                                <input 
-                                    type="file" 
-                                    id="staj-fisi" 
-                                    className="custom-file-input"
+                                <FileField hint="PDF, birden fazla olabilir" id="staj-fisi"
                                     multiple
                                     accept=".pdf"
                                     onChange={handleFileUpload}
@@ -581,7 +579,7 @@ const UploadInternshipPDF = () => {
                             <h4 className="card-title" id="transcript-heading">{t('transcriptHeading')}</h4>
                             <div className="compact-form-group">
                                 <label htmlFor="transcript-upload">{t('transcriptFile')}</label>
-                                <input id="transcript-upload" className="custom-file-input" type="file"
+                                <FileField hint="PDF" id="transcript-upload"
                                     accept="application/pdf,.pdf" onChange={handleTranscriptUpload} disabled={loading} />
                                 {samples && <SampleDocuments samples={transcriptSamples} disabled={loading}
                                     useFile={parseTranscript} onError={(e) => setError(e.message)} />}

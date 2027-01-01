@@ -23,7 +23,7 @@ const CommissionStatus = () => {
             <h2>{t('commissionStatus')}</h2>
 
             <div className="table-container-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                <div className="table-header-info">
                     <div>
                         <h3>{t('allCommissions')}</h3>
                         <p>{t('commissionSummary')}</p>
@@ -38,7 +38,7 @@ const CommissionStatus = () => {
                     <div className="info-bar">
                         <i className="fa-solid fa-circle-info"></i>{t('noCommissions')}</div>
                 ) : (
-                    <table className="styled-table">
+                    <table className="styled-table stack">
                         <thead>
                             <tr>
                                 <th>{t('department')}</th>
@@ -50,7 +50,7 @@ const CommissionStatus = () => {
                         <tbody>
                             {commissionData.map((item, index) => (
                                 <tr key={index}>
-                                    <td>{item.departmentName}</td>
+                                    <td><strong>{item.departmentName}</strong></td>
                                     <td>{item.chairName || '-'}</td>
                                     <td>{item.member1 || '-'}</td>
                                     <td>{item.member2 || '-'}</td>

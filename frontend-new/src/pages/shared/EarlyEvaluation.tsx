@@ -1,4 +1,8 @@
 import Select from '../../components/Select';
+import FilterHead, { TableCount, useTableFilters } from '../../components/FilterHead';
+import SearchField from '../../components/SearchField';
+import { dateRange, studentColumns, typeName } from '../../components/studentColumns';
+import { matchesStudent } from '../../services/matchesStudent';
 import { reportError } from '../../services/reportError';
 import { t } from '../../i18n';
 import { gradeBaseline, useBulkGradeSave } from '../../hooks/useBulkGradeSave';
@@ -15,7 +19,6 @@ type Evaluation = Record<number, { grade: string; reason: string }>;
 const EarlyEvaluation = () => {
     const saveGrades = useBulkGradeSave();
     const [gradeFilter, setGradeFilter] = useState('ungraded'); // Default: Puanlanmamış
-    const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedStudents, setSelectedStudents] = useState<number[]>([]);
     const [showEvaluationModal, setShowEvaluationModal] = useState(false);
@@ -25,7 +28,7 @@ const EarlyEvaluation = () => {
     const [actionError, setError] = useState('');
 
     const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
-    const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
+    const { students = [], fetchStudents, fetching, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, 'all');
     const loading = busy || fetching;
     const error = actionError || termsError || studentsError;
 
@@ -51,18 +54,11 @@ const EarlyEvaluation = () => {
         return start < termDates.start || end > termDates.end;
     };
 
-    // Filtreleme
-    const filteredStudents = students.filter(student => {
-        // İsim araması
-        if (searchQuery.trim() !== '') {
-            const query = searchQuery.toLowerCase();
-            if (!student.name.toLowerCase().includes(query) && 
-                !student.studentNumber.includes(query)) {
-                return false;
-            }
-        }
-        return true;
-    });
+    const found = students.filter(student => student.currentInternship && matchesStudent(student, searchQuery));
+    const table = useTableFilters(found, studentColumns, selectedTerm);
+    const visibleIds = table.visible.map(student => student.currentInternship.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every(id => selectedStudents.includes(id));
+    const hiddenCount = selectedStudents.filter(id => !visibleIds.includes(id)).length;
 
     // Selection is keyed by internship id so two internships of one student stay independent.
     const handleSelectStudent = (internshipId: number) => {
@@ -75,13 +71,10 @@ const EarlyEvaluation = () => {
         });
     };
 
-    const handleSelectAll = () => {
-        if (selectedStudents.length === filteredStudents.length) {
-            setSelectedStudents([]);
-        } else {
-            setSelectedStudents(filteredStudents.map(s => s.currentInternship.id));
-        }
-    };
+    // Only the rows on screen change; selections hidden by a filter stay as they are.
+    const handleSelectAll = () => setSelectedStudents(allSelected
+        ? selectedStudents.filter(id => !visibleIds.includes(id))
+        : [...new Set([...selectedStudents, ...visibleIds])]);
 
     const handleOpenEvaluationModal = () => {
         if (selectedStudents.length === 0) {
@@ -230,88 +223,44 @@ const EarlyEvaluation = () => {
                             <option value="ungraded">{t('ungraded')}</option>
                         </Select>
                     </div>
+                    <SearchField value={searchQuery} onChange={setSearchQuery} />
 
-                    <div className="filter-group">
-                        <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <Select 
-                            id="type-filter"
-                            value={studentTypeFilter}
-                            onChange={(e) => setStudentTypeFilter(e.target.value)}
-                            disabled={loading}
-                        >
-                            <option value="all">{t('all')}</option>
-                            <option value="first">{t('internshipOne')}</option>
-                            <option value="second">{t('internshipTwo')}</option>
-                        </Select>
-                    </div>
                 </div>
 
-                {/* Arama Çubuğu */}
-                <div className="search-bar">
-                    <i className="fa-solid fa-search"></i>
-                    <input 
-                        type="text"
-                        placeholder={t('studentSearch')}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                    {searchQuery && (
-                        <button className="clear-search" onClick={() => setSearchQuery('')}>
-                            <i className="fa-solid fa-times"></i>
-                        </button>
-                    )}
-                </div>
             </div>
 
             {/* Öğrenci Listesi Tablosu */}
             <div className="table-container-card">
                 <div className="table-header-info">
                     <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || t('selectedTerm')}{t('earlyTerm')}</h3>
-                    <span className="student-count">
-                        {loading ? t('loading') : t('studentCount', { length: filteredStudents.length })}
-                    </span>
+                    {!loading && <TableCount shown={table.visible.length} total={students.length} noun="öğrenci" filtered={table.filtered} clear={table.clear} />}
                 </div>
                 
-                {selectedStudents.length > 0 && (
-                    <div className="selection-info">
-                        <i className="fa-solid fa-check-circle"></i>
-                        {selectedStudents.length}{t('selectedCount')}</div>
-                )}
 
-                <table className="styled-table">
+                <table className="styled-table stack">
                     <thead>
                         <tr>
-                            <th style={{width: '4%'}}>
-                                <input 
-                                    type="checkbox"
-                                    checked={filteredStudents.length > 0 && selectedStudents.length === filteredStudents.length}
-                                    onChange={handleSelectAll}
-                                />
+                            <th>
+                                <input type="checkbox" aria-label="Listedeki tüm stajları seç" disabled={!visibleIds.length}
+                                    checked={allSelected} onChange={handleSelectAll} />
                             </th>
-                            <th style={{width: '10%'}}>{t('number')}</th>
-                            <th style={{width: '13%'}}>{t('name')}</th>
-                            <th style={{width: '15%'}}>{t('previousCompany')}</th>
-                            <th style={{width: '15%'}}>{t('currentCompany')}</th>
-                            <th style={{width: '12%'}}>{t('start')}</th>
-                            <th style={{width: '12%'}}>{t('end')}</th>
-                            <th style={{width: '10%'}}>{t('grade')}</th>
+                            {(['student', 'company', 'type', 'dates', 'previous', 'grade'] as const).map(key =>
+                                <FilterHead key={key} {...table.head(key)} />)}
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
-                        ) : filteredStudents.length === 0 ? (
+                        ) : table.visible.length === 0 ? (
                             <tr>
-                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={7} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
-                            filteredStudents.map(student => {
-                                if (!student.currentInternship) return null;
-                                
+                            table.visible.map(student => {
                                 const outOfRange = isOutOfTermRange(
                                     student.currentInternship.startDate,
                                     student.currentInternship.endDate
@@ -322,21 +271,17 @@ const EarlyEvaluation = () => {
                                         <td>
                                             <input
                                                 type="checkbox"
+                                                aria-label={`${student.name}, ${typeName(student.currentInternship.internshipOrder)}`}
                                                 checked={selectedStudents.includes(student.currentInternship.id)}
                                                 onChange={() => handleSelectStudent(student.currentInternship.id)}
                                             />
                                         </td>
-                                        <td>{student.studentNumber}</td>
-                                        <td>{student.name}</td>
-                                        <td>
-                                            {student.previousInternship 
-                                                ? student.previousInternship.company 
-                                                : <span className="no-data">-</span>
-                                            }
-                                        </td>
+                                        <td><strong>{student.name}</strong><small>{student.studentNumber}</small></td>
                                         <td>{student.currentInternship.company}</td>
-                                        <td>{new Date(student.currentInternship.startDate).toLocaleDateString('tr-TR')}</td>
-                                        <td>{new Date(student.currentInternship.endDate).toLocaleDateString('tr-TR')}</td>
+                                        <td>{typeName(student.currentInternship.internshipOrder)}</td>
+                                        <td className="dates">{dateRange(student.currentInternship.startDate, student.currentInternship.endDate)}
+                                            {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}</td>
+                                        <td>{student.previousInternship?.company ?? <span className="no-data">Yok</span>}</td>
                                         <td>
                                             <GradePill grade={student.currentInternship.grade} />
                                         </td>
@@ -348,6 +293,7 @@ const EarlyEvaluation = () => {
                 </table>
                 
                 <div className="table-footer">
+                    <span role="status">{selectedStudents.length} staj seçildi{hiddenCount > 0 && `, ${hiddenCount} tanesi filtre nedeniyle görünmüyor`}</span>
                     <button 
                         className="btn-early-evaluate"
                         onClick={handleOpenEvaluationModal}
@@ -384,8 +330,8 @@ const EarlyEvaluation = () => {
 
                                         <div className="evaluation-inputs">
                                             <div className="eval-input-group">
-                                                <label>{t('gradeLabel')}</label>
-                                                <Select
+                                                <label htmlFor={`grade-${student.currentInternship.id}`}>{t('gradeLabel')}</label>
+                                                <Select id={`grade-${student.currentInternship.id}`}
                                                     value={evaluationData[student.currentInternship.id]?.grade || ''}
                                                     onChange={(e) => handleEvaluationChange(student.currentInternship.id, 'grade', e.target.value)}
                                                 >
@@ -396,8 +342,8 @@ const EarlyEvaluation = () => {
                                             </div>
 
                                             <div className="eval-input-group">
-                                                <label>{t('reasonLabel')}</label>
-                                                <input
+                                                <label htmlFor={`reason-${student.currentInternship.id}`}>{t('reasonLabel')}</label>
+                                                <input id={`reason-${student.currentInternship.id}`}
                                                     type="text"
                                                     placeholder={t('reasonHint')}
                                                     value={evaluationData[student.currentInternship.id]?.reason || ''}

@@ -2,7 +2,11 @@ import Select from '../../components/Select';
 import DateField from '../../components/DateField';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import GradePill from '../../components/GradePill';
+import FilterHead, { TableCount, useTableFilters, type Column } from '../../components/FilterHead';
+import SearchField from '../../components/SearchField';
+import { typeName } from '../../components/studentColumns';
+import { matchesStudent } from '../../services/matchesStudent';
+import GradePill, { gradeName } from '../../components/GradePill';
 import { useTerms } from '../../hooks/useTerms';
 import api from '../../services/api';
 import authService from '../../services/authService';
@@ -20,6 +24,15 @@ interface MinutesList {
     })[];
 }
 
+type Row = MinutesList['internships'][number];
+const columns: Record<string, Column<Row>> = {
+    student: { label: 'Öğrenci', value: row => `${row.student.name} · ${row.student.id}` },
+    company: { label: 'Staj yeri', value: row => row.company.name },
+    type: { label: 'Tür', value: row => typeName(row.internshipOrder) },
+    grade: { label: 'Not', value: row => gradeName(row.grade) },
+    reported: { label: 'Tutanak', value: row => row.isReported ? 'Daha önce alındı' : 'Bekliyor' },
+};
+
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 
 export default function Tutanak({ termId, internshipIds }: { termId?: string; internshipIds?: number[] }) {
@@ -29,6 +42,7 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
     const [meetingDate, setMeetingDate] = useState(today);
     const [choice, setChoice] = useState<number[] | undefined>(internshipIds);
     const [preview, setPreview] = useState<{ url: string; print: boolean } | null>(null);
+    const [query, setQuery] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const { data, isLoading, isError, refetch } = useQuery({
@@ -42,6 +56,10 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
     const rows = data?.internships ?? [];
     // Start with the internships that have not been in any minutes yet.
     const selected = rows.filter(row => choice ? choice.includes(row.id) : !row.isReported).map(row => row.id);
+    const table = useTableFilters(rows.filter(row => matchesStudent(row.student, query)), columns, term);
+    const visibleIds = table.visible.map(row => row.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every(id => selected.includes(id));
+    const hiddenCount = selected.filter(id => !visibleIds.includes(id)).length;
     const select = (ids: number[]) => { setChoice(ids); setPreview(null); };
     const missing = data && (!data.chair || data.members.length !== 2);
 
@@ -98,6 +116,7 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
                 <DateField id="minutes-date" value={meetingDate} disabled={busy}
                     onChange={event => { setMeetingDate(event.target.value); setPreview(null); }} />
             </div>
+            <SearchField value={query} onChange={setQuery} />
         </div>
 
         {data && <dl className="minutes-commission">
@@ -107,29 +126,33 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
         {missing && <p className="minutes-warning" role="status">Tutanakta bir başkan ve iki üye için imza alanı var. Eksik isimlerin alanı boş kalır, ikiden sonraki üyeler yazılmaz.</p>}
 
         <div className="table-container-card">
-            <table className="styled-table">
+            <div className="table-header-info">
+                <h3>Notlandırılmış stajlar</h3>
+                <TableCount shown={table.visible.length} total={rows.length} noun="staj" filtered={table.filtered} clear={table.clear} />
+            </div>
+            <table className="styled-table stack">
                 <thead><tr>
-                    <th><input type="checkbox" aria-label="Tüm stajları seç" disabled={busy || !rows.length}
-                        checked={rows.length > 0 && selected.length === rows.length}
-                        onChange={event => select(event.target.checked ? rows.map(row => row.id) : [])} /></th>
-                    <th>Öğrenci</th><th>Staj yeri</th><th>Tür</th><th>Not</th><th>Tutanak</th>
+                    <th><input type="checkbox" aria-label="Listedeki tüm stajları seç" disabled={busy || !visibleIds.length} checked={allSelected}
+                        // Only the rows on screen change; selections hidden by a filter stay as they are.
+                        onChange={() => select(allSelected ? selected.filter(id => !visibleIds.includes(id)) : [...new Set([...selected, ...visibleIds])])} /></th>
+                    {Object.keys(columns).map(key => <FilterHead key={key} {...table.head(key)} />)}
                 </tr></thead>
                 <tbody>
-                    {rows.map(row => <tr key={row.id}>
+                    {table.visible.map(row => <tr key={row.id}>
                         <td><input type="checkbox" disabled={busy} checked={selected.includes(row.id)}
-                            aria-label={`${row.student.name}, ${row.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}`}
+                            aria-label={`${row.student.name}, ${typeName(row.internshipOrder)}`}
                             onChange={() => select(selected.includes(row.id) ? selected.filter(id => id !== row.id) : [...selected, row.id])} /></td>
                         <td><strong>{row.student.name}</strong><small>{row.student.id}</small></td><td>{row.company.name}</td>
-                        <td>{row.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}</td><td><GradePill grade={row.grade} /></td>
+                        <td>{typeName(row.internshipOrder)}</td><td><GradePill grade={row.grade} /></td>
                         <td><span className="pill" data-tone={row.isReported ? 'good' : undefined}>{row.isReported ? 'Daha önce alındı' : 'Bekliyor'}</span></td>
                     </tr>)}
-                    {!rows.length && <tr><td colSpan={6}>{isLoading ? 'Yükleniyor…' : 'Bu dönemde notlandırılmış staj yok.'}</td></tr>}
+                    {!table.visible.length && <tr><td colSpan={6}>{isLoading ? 'Yükleniyor…' : rows.length ? 'Filtrelere uyan staj yok.' : 'Bu dönemde notlandırılmış staj yok.'}</td></tr>}
                 </tbody>
             </table>
         </div>
 
         <div className="minutes-actions">
-            <span role="status">{busy ? 'Tutanak hazırlanıyor…' : `${selected.length} staj seçildi`}</span>
+            <span role="status">{busy ? 'Tutanak hazırlanıyor…' : `${selected.length} staj seçildi` + (hiddenCount ? `, ${hiddenCount} tanesi filtre nedeniyle görünmüyor` : '')}</span>
             <button className="btn-generate-report" disabled={blocked} onClick={() => create('preview')}>Önizle</button>
             <button disabled={blocked} onClick={() => create('pdf')}>PDF indir</button>
             <button disabled={blocked} onClick={() => create('print')}>Yazdır</button>

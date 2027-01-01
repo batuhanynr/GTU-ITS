@@ -15,5 +15,5 @@ test('a rejected sign-in can be retried and a temporary password must be changed
     await password.fill(process.env.BOOTSTRAP_ADMIN_PASSWORD);
     await submit.click();
     await expect(page).toHaveURL(/\/sifre-degistir$/);
-    await expect(page.getByRole('heading', { name: 'Şifre Değiştirme' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Şifre değiştirme' })).toBeVisible();
 });

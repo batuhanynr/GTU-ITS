@@ -45,8 +45,10 @@ export default function InternshipActions({ internship, onSaved }) {
             <button disabled={busy} onClick={open}>{t('edit')}</button>
             {canDelete && <button disabled={busy} onClick={remove}>{t('remove')}</button>}
         </div>
-        {editing && <form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}>
-            <label>{t('company')}<input required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
+        {editing && <div className="internship-edit-overlay" role="dialog" aria-modal="true" aria-label={t('editInternship')}><form className="internship-edit" onSubmit={save} aria-label={t('editInternship')}
+            onKeyDown={event => { if (event.key === 'Escape' && !busy) setEditing(false); }}>
+            <h3>{t('editInternship')}</h3>
+            <label>{t('company')}<input autoFocus required value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} /></label>
             <label>{t('start')}<DateField required value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></label>
             <label>{t('end')}<DateField required min={form.startDate} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>
             <label>{t('workDays')}<input required type="number" min="1" value={form.durationDays} onChange={e => setForm({ ...form, durationDays: e.target.value })} /></label>
@@ -54,7 +56,8 @@ export default function InternshipActions({ internship, onSaved }) {
                 <button disabled={busy} type="submit">{t('save')}</button>
                 <button disabled={busy} type="button" onClick={() => setEditing(false)}>{t('cancel')}</button>
             </div>
-        </form>}
-        {error && <p role="alert" className="internship-edit-error">{error}</p>}
+            {error && <p role="alert" className="internship-edit-error">{error}</p>}
+        </form></div>}
+        {error && !editing && <p role="alert" className="internship-edit-error">{error}</p>}
     </div>;
 }

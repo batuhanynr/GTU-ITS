@@ -1,4 +1,7 @@
 import Select from '../../components/Select';
+import FilterHead, { TableCount, useTableFilters } from '../../components/FilterHead';
+import SearchField from '../../components/SearchField';
+import { dateRange, studentColumns, typeName } from '../../components/studentColumns';
 import { Check, X } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import type { GradeUpdate, Student } from '../../services/models';
@@ -17,7 +20,6 @@ const GradeInternship = () => {
     const saveGrades = useBulkGradeSave();
     const { terms, selectedTerm: selectedTermId, setSelectedTerm: setSelectedTermId, termsError } = useTerms();
     const [gradeFilter, setGradeFilter] = useState('ungraded');
-    const [studentTypeFilter, setStudentTypeFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [studentGrades, setStudentGrades] = useState<Record<number, string>>({});
     const [studentNotes, setStudentNotes] = useState<Record<number, string>>({});
@@ -30,7 +32,7 @@ const GradeInternship = () => {
     const [saving, setSaving] = useState(false);
 
     const { students: rows, fetching: loading, studentsError, fetchStudents } =
-        useDepartmentStudents(selectedTermId, gradeFilter, studentTypeFilter);
+        useDepartmentStudents(selectedTermId, gradeFilter, 'all');
     const [snapshot, setSnapshot] = useState<Student[] | null>(null);
     const students = snapshot || rows || [];
     const error = termsError || studentsError;
@@ -52,7 +54,8 @@ const GradeInternship = () => {
         return () => window.removeEventListener('beforeunload', warn);
     }, [isDirty]);
 
-    const filteredStudents = students.filter(student => matchesStudent(student, searchQuery));
+    const found = students.filter(student => student.currentInternship && matchesStudent(student, searchQuery));
+    const table = useTableFilters(found, studentColumns, selectedTermId);
 
     const markEdited = (internshipId: number) => setEditedIds(prev => new Set(prev).add(internshipId));
 
@@ -273,46 +276,17 @@ const GradeInternship = () => {
                             <option value="ungraded">{t('ungraded')}</option>
                         </Select>
                     </div>
+                    <SearchField value={searchQuery} onChange={setSearchQuery} disabled={loading || saving} />
 
-                    <div className="filter-group">
-                        <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <Select 
-                            id="type-filter"
-                            value={studentTypeFilter}
-                            onChange={(e) => { const v = e.target.value; changeFilter(setStudentTypeFilter, v); }}
-                            disabled={loading || saving}
-                        >
-                            <option value="all">{t('all')}</option>
-                            <option value="first">{t('internshipOne')}</option>
-                            <option value="second">{t('internshipTwo')}</option>
-                        </Select>
-                    </div>
                 </div>
 
-                {/* Arama Çubuğu */}
-                <div className="search-bar">
-                    <label htmlFor="grade-search">Öğrenci ara</label>
-                    <i className="fa-solid fa-search"></i>
-                    <input 
-                        type="text"
-                        id="grade-search" aria-label="Öğrenci ara" placeholder="Öğrenci adı veya numarası"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        disabled={loading || saving}
-                    />
-                    {searchQuery && (
-                        <button className="clear-search" aria-label="Aramayı temizle" onClick={() => setSearchQuery('')}>
-                            <i className="fa-solid fa-times"></i>
-                        </button>
-                    )}
-                </div>
             </div>
 
             {/* Puanlama Tablosu */}
             <div className="table-container-card" aria-busy={loading || saving}>
                 <div className="table-header-info">
                     <h3>{gradeFilter === 'ungraded' ? 'Not bekleyen stajlar' : 'Staj kayıtları'}</h3>
-                    <span className="student-count">{filteredStudents.length}{t('studentsCount')}</span>
+                    <TableCount shown={table.visible.length} total={students.length} noun="öğrenci" filtered={table.filtered} clear={table.clear} />
                 </div>
                 
                 {loading ? (
@@ -321,22 +295,20 @@ const GradeInternship = () => {
                     <div className="grade-scroll"><table className="styled-table grading-table">
                         <thead>
                             <tr>
-                                <th>Öğrenci</th>
-                                <th>Staj yeri ve tarihleri</th>
-                                <th>{t('grade')}</th>
+                                {(['student', 'company', 'type', 'dates', 'grade'] as const).map(key =>
+                                    <FilterHead key={key} {...table.head(key)} />)}
                                 <th>{t('optionalNote')}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredStudents.length === 0 ? (
+                            {table.visible.length === 0 ? (
                                 <tr>
-                                    <td colSpan={4} style={{ textAlign: 'center', padding: '30px' }}>
+                                    <td colSpan={6} style={{ textAlign: 'center', padding: '30px' }}>
                                         <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                                 </tr>
                             ) : (
-                                filteredStudents.map(student => {
+                                table.visible.map(student => {
                                     const internship = student.currentInternship;
-                                    if (!internship) return null;
 
                                     const outOfRange = isOutOfTermRange(
                                         internship.startDate?.split('T')[0],
@@ -352,11 +324,10 @@ const GradeInternship = () => {
                                             </td>
                                             <td>
                                                 {internship.company || '—'}
-                                                <small>{[internship.startDate, internship.endDate].map(date =>
-                                                    date ? new Date(date).toLocaleDateString('tr-TR') : '—'
-                                                ).join(' – ')}</small>
-                                                {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}
                                             </td>
+                                            <td>{typeName(internship.internshipOrder)}</td>
+                                            <td className="dates">{dateRange(internship.startDate, internship.endDate)}
+                                                {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}</td>
                                             <td>
                                                 <div className="grade-options" role="group" aria-label={student.name + ' notu'}>
                                                     {(['S', 'U'] as const).map(value => {

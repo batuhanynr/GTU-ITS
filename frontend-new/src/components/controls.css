@@ -56,3 +56,106 @@
 .calendar button:disabled { color: #a3adbb; cursor: default; text-decoration: line-through; }
 .calendar-grid button[aria-pressed=true], .calendar-grid button[aria-pressed=true]:hover { background: var(--blue); color: white; font-weight: 600; }
 .calendar .calendar-today { width: 100%; margin-top: 8px; color: var(--blue); font-weight: 600; }
+
+/* Spreadsheet-style column headers. */
+.content-area .styled-table th { white-space: nowrap; }
+.content-area .styled-table th:has(.filter-head) { padding: 4px 0; }
+.filter-head {
+    display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 6px;
+    background: none; color: var(--muted); font-size: .86rem; font-weight: 570; cursor: pointer;
+}
+.filter-head:hover, .filter-head[aria-expanded=true] { background: #edf3fc; color: var(--ink); }
+.filter-head[data-filtered=true], th[aria-sort] .filter-head { color: var(--blue); }
+.filter-head[data-filtered=true] { background: #e7eefb; }
+/* Only the value list scrolls, so the buttons below it are always visible. */
+.popup.filter-menu { display: flex; width: 300px; overflow: hidden; }
+.filter-menu [role=dialog] { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.filter-menu [role=dialog] > * { flex: none; }
+.filter-menu [role=dialog] > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.filter-menu [role=dialog] > button:hover { background: #edf3fc; }
+.filter-menu [role=dialog] > button[aria-pressed=true] { color: var(--blue); font-weight: 600; }
+.filter-search { display: flex; align-items: center; gap: 8px; margin: 6px 4px; padding: 0 10px; border: 1px solid #b4bfce; border-radius: 7px; color: var(--muted); }
+.filter-search:focus-within { border-color: var(--blue); outline: 2px solid #3073c8; outline-offset: 1px; }
+.popup .filter-search input { flex: 1; min-width: 0; min-height: 38px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.filter-menu [role=dialog] > .filter-values { flex: 0 1 auto; min-height: 72px; max-height: 240px; overflow: auto; }
+.filter-values label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 10px; box-sizing: border-box; border-radius: 6px; cursor: pointer; }
+.filter-values label:hover { background: #edf3fc; }
+.filter-values :is(span, strong) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 450; }
+.filter-values strong { font-weight: 600; }
+.filter-values small { color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.filter-values p { margin: 0; padding: 10px; color: var(--muted); }
+.filter-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 8px 4px 2px; border-top: 1px solid var(--line); }
+.filter-actions button { min-height: 40px; padding: 6px 12px; border: 0; border-radius: 7px; background: none; color: var(--blue); font-weight: 600; }
+.filter-actions button:not(:disabled):hover { background: #edf3fc; }
+.filter-actions button:disabled { color: #7b8799; cursor: default; }
+.filter-actions .filter-done, .filter-actions .filter-done:not(:disabled):hover { background: var(--blue); color: white; }
+.popup input[type=checkbox], .content-area input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--blue); }
+.table-count { display: flex; align-items: center; gap: 12px; margin-left: auto; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.table-count button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 6px; background: #e7eefb; color: var(--blue); font-size: .9rem; font-weight: 600; cursor: pointer; }
+.table-count button:hover { background: #d9e5f9; }
+
+/* Filter bar: every field shares one baseline and one height. */
+.content-area .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; align-items: end; margin-bottom: 0; }
+.content-area .filters-card.filter-row { margin-bottom: 16px; }
+.content-area .filter-group { min-width: 0; gap: 6px; }
+.content-area .filter-group label { margin: 0; }
+.search-field { position: relative; }
+.search-field > svg { position: absolute; left: 13px; bottom: 13px; color: var(--muted); pointer-events: none; }
+.content-area .search-field input { width: 100%; padding-left: 40px; }
+.content-area .filters-card > .action { justify-self: start; min-height: 44px; }
+.content-area .segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 9px; background: #e9edf3; }
+.segments button { min-height: 38px; padding: 6px 12px; border: 0; border-radius: 7px; background: none; color: #42506a; font-size: .94rem; font-weight: 570; white-space: nowrap; cursor: pointer; }
+.segments button:hover { color: var(--ink); background: #dde3ec; }
+.segments button[aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 3px rgb(12 38 80 / .18); }
+.plain-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+/* A whole row opens its record; the button keeps it reachable by keyboard. */
+.row-open { position: relative; cursor: pointer; }
+.content-area .styled-table .row-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: inherit; font-weight: 620; text-align: left; }
+.content-area .styled-table .row-link:hover { background: none; }
+.row-link::after { content: ""; position: absolute; inset: 0; }
+.row-open td:last-child { width: 18px; color: var(--muted); }
+.content-area .access-form summary { padding: 0; }
+.styled-table .dates { white-space: nowrap; }
+.styled-table td:has(+ td + .dates) { min-width: 150px; }
+.styled-table .dates .date-warning { display: block; font-size: .87rem; }
+
+/* Phones: filters become one scrolling line and every row becomes a card. */
+@media (max-width: 900px) {
+    .content-area .styled-table.stack { display: block; min-width: 0; }
+    .styled-table.stack tbody { display: block; }
+    .content-area .styled-table.stack tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .content-area .styled-table.stack td { padding: 0; border: 0; }
+    .content-area .styled-table.stack td:has(> strong:first-child, > .row-link) { flex: 1 0 calc(100% - 40px); }
+    .styled-table.stack td:has(> .no-data) { display: none; }
+    .styled-table.stack .row-open td:last-child { display: none; }
+}
+@media (max-width: 900px) {
+    .content-area .styled-table.stack thead:not(:has(button, input)) { display: none; }
+    .content-area .styled-table:is(.stack, .grading-table) thead:has(button, input) { display: block; }
+    .content-area .styled-table:is(.stack, .grading-table) thead tr { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; overflow-x: auto; border-bottom: 1px solid #c5cedb; }
+    .content-area .styled-table:is(.stack, .grading-table) th { flex: none; padding: 0; border: 0; }
+    .content-area .styled-table:is(.stack, .grading-table) th:not(:has(button, input)) { display: none; }
+    .content-area .styled-table .filter-head { border: 1px solid var(--line); }
+    .content-area .filter-head:focus-visible { outline-offset: -3px; }
+}
+
+.file-field {
+    position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 16px; box-sizing: border-box;
+    border: 1px dashed #93a6c0; border-radius: 9px; background: #f8fafd; color: var(--muted); font-size: .88rem;
+}
+.file-field > svg { flex: none; color: var(--blue); }
+.file-field strong { display: block; color: var(--blue); font-size: .96rem; font-weight: 600; overflow-wrap: anywhere; }
+.file-field:hover { border-color: var(--blue); background: #edf3fc; }
+.file-field:focus-within { outline: 2px solid #3073c8; outline-offset: 1px; }
+.App .content-area .file-field input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+/* Small laptops: dates take two lines, so the table fits without scrolling. The title never scrolls away. */
+.content-area .table-header-info { position: sticky; left: 0; }
+@media (min-width: 901px) and (max-width: 1380px) {
+    .styled-table .dates { white-space: normal; width: 104px; }
+    .content-area .styled-table td { padding-inline: 8px; }
+    .content-area .styled-table .filter-head { padding-inline: 8px; }
+    .styled-table td:has(+ td + .dates) { min-width: 130px; }
+}
+.content-area .styled-table .no-data { color: var(--muted); }

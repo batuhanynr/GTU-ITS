@@ -33,22 +33,22 @@ test('the current student and internship type control the transcript result and 
     });
     render(<Upload />);
     await screen.findByText('Summer', { selector: 'option' });
-    fireEvent.change(screen.getByLabelText('Staj Fişlerini Yükle'), { target: { files: [file('staj.pdf')] } });
+    fireEvent.change(screen.getByLabelText('Staj fişlerini yükle'), { target: { files: [file('staj.pdf')] } });
     await screen.findByDisplayValue('Test Student');
     const input = screen.getByLabelText('Öğrencinin transkript PDF’si');
     fireEvent.change(input, { target: { files: [file('wrong.pdf')] } });
     await screen.findByText('Transkriptteki öğrenci numarası staj kaydıyla eşleşmiyor.');
-    fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
+    fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
     await screen.findByText('Hiçbir öğrenci kaydedilemedi!');
     fireEvent.change(input, { target: { files: [file('transcript.pdf')] } });
 
     const review = await screen.findByLabelText('AKTS ve İSG koşullarının sağlandığını transkriptten doğruladım.');
     fireEvent.click(review);
-    const internshipType = screen.getByDisplayValue('Zorunlu Staj 1');
+    const internshipType = screen.getByDisplayValue('Zorunlu staj 1');
     fireEvent.change(internshipType, { target: { value: 'STAJ2' } });
     await screen.findByText('100 / 120');
     expect(screen.queryByLabelText(/AKTS ve İSG koşullarının sağlandığını/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
+    fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
     await screen.findByText(/transkriptteki AKTS veya İSG koşulunu karşılamıyor/);
     expect(api.post.mock.calls.some(([url]) => url.endsWith('/create'))).toBe(false);
 
@@ -56,7 +56,7 @@ test('the current student and internship type control the transcript result and 
     const newReview = await screen.findByLabelText(/AKTS ve İSG koşullarının sağlandığını/);
     expect(newReview).not.toBeChecked();
     fireEvent.click(newReview);
-    fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
+    fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
     await waitFor(() => expect(api.post.mock.calls.some(([url]) => url.endsWith('/create'))).toBe(true));
     const [, form] = api.post.mock.calls.find(([url]) => url.endsWith('/create'));
     expect(form.get('transcript').name).toBe('transcript.pdf');

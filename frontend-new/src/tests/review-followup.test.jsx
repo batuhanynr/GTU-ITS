@@ -17,7 +17,7 @@ describe.each([['Başkan',ChairGrade],['Üye',MemberGrade]])('%s kayıt sonrası
  test('Kayıt beklerken yazılan ikinci öğrencinin notu kaybolmaz',async()=>{
   const pending=deferred();let saved=false;
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[row('Alice',101,saved?'S':null),row('Bob',102)]}));
-  api.post.mockReturnValue(pending.promise);render(<Component/>);await screen.findByText('Alice');setgrade('Alice','S');fireEvent.click(screen.getByText('Tüm Notları Kaydet'));
+  api.post.mockReturnValue(pending.promise);render(<Component/>);await screen.findByText('Alice');setgrade('Alice','S');fireEvent.click(screen.getByText('Tüm notları kaydet'));
   const other=within(screen.getByText('Bob').closest('tr')).getByRole('button', {name:'Başarısız'});const blocked=other.disabled;if(!blocked)setgrade('Bob','U');
   saved=true;await act(async()=>pending.resolve({data:{successCount:1,errorCount:0,errors:[]}}));
   if(!blocked)expect(within(screen.getByText('Bob').closest('tr')).getByRole('button', {name:'Başarısız'})).toHaveAttribute('aria-pressed','true');
@@ -26,8 +26,8 @@ describe.each([['Başkan',ChairGrade],['Üye',MemberGrade]])('%s kayıt sonrası
   let saved=false;
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:saved?[]:[row('Alice',101)]}));
   api.post.mockImplementation(async()=>{saved=true;return {data:{successCount:0,errorCount:1,errors:[{internshipId:101,error:'Conflict: grade was changed by someone else'}]}}});
-  render(<Component/>);await screen.findByText('Alice');setgrade('Alice','S');fireEvent.click(screen.getByText('Tüm Notları Kaydet'));
-  await waitFor(()=>expect(screen.getByText('Tüm Notları Kaydet')).not.toBeDisabled());
+  render(<Component/>);await screen.findByText('Alice');setgrade('Alice','S');fireEvent.click(screen.getByText('Tüm notları kaydet'));
+  await waitFor(()=>expect(screen.getByText('Tüm notları kaydet')).not.toBeDisabled());
   expect(screen.getByText('Alice')).toBeInTheDocument();expect(within(screen.getByText('Alice').closest('tr')).getByRole('button', {name:'Başarılı'})).toHaveAttribute('aria-pressed','true');
  });
 });
@@ -39,7 +39,7 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
   render(<Component/>);await screen.findByText('Alice');
   choose(screen.getByLabelText('Not durumu'),'all');
   await waitFor(()=>expect(screen.getAllByRole('checkbox')).toHaveLength(2));
-  fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
+  fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');
   choose(within(modal).getByRole('combobox'),'S');
   fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Stale reason'}});
@@ -52,7 +52,7 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
  test('Not isteği ekranda görülen eski notu taşır',async()=>{
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[row('Alice',101)]}));
   api.post.mockResolvedValue({data:{successCount:0,errorCount:1,errors:[{internshipId:101,error:'Test failure'}]}});
-  render(<Component/>);await screen.findByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
+  render(<Component/>);await screen.findByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');choose(within(modal).getByRole('combobox'),'S');fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
   await waitFor(()=>expect(api.post).toHaveBeenCalled());expect(api.post.mock.calls[0][1].grades[0]).toHaveProperty('expectedGrade',null);
  });
@@ -63,9 +63,9 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s seçili staj tu
   const minutes={chair:'Başkan',members:['Üye A','Üye B'],internships:[101,102].map(id=>({id,grade:'S',isReported:false,internshipOrder:id===101?'STAJ1':'STAJ2',student:{id:'101',name:'Alice'},company:{name:'Review'}}))};
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:url.startsWith('/tutanak')?minutes:[first,second]}));
   api.post.mockImplementation(async url=>url==='/tutanak'?{data:new Blob(['pdf'])}:{data:{successCount:1,errorCount:0,errors:[]}});
-  render(<Component/>);await screen.findAllByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
+  render(<Component/>);await screen.findAllByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');choose(within(modal).getByRole('combobox'),'S');fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
-  await screen.findByText('1 staj seçildi');fireEvent.click(screen.getByText('PDF indir'));
+  await waitFor(()=>expect(screen.getByText('PDF indir')).toBeEnabled());expect(screen.getByText('1 staj seçildi')).toBeInTheDocument();fireEvent.click(screen.getByText('PDF indir'));
   await waitFor(()=>expect(api.post.mock.calls.find(([url])=>url==='/tutanak')).toBeTruthy());
   expect(api.post.mock.calls.find(([url])=>url==='/tutanak')[1]).toMatchObject({internshipIds:[101],preview:false,format:'pdf'});
  });

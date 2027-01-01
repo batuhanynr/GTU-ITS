@@ -28,7 +28,7 @@ async function upload(Component, failSecond = false) {
     });
     render(<Component />);
     await screen.findByText('Summer', { selector: 'option' });
-    fireEvent.change(screen.getByLabelText('Staj Fişlerini Yükle'), { target: { files: [
+    fireEvent.change(screen.getByLabelText('Staj fişlerini yükle'), { target: { files: [
         new File(['%PDF'], 'one.pdf', { type: 'application/pdf' }), new File(['%PDF'], 'two.pdf', { type: 'application/pdf' })
     ] } });
     await screen.findByDisplayValue('Student 1');
@@ -48,17 +48,17 @@ describe.each([['chair', ChairUpload], ['member', MemberUpload]])('%s upload', (
         fireEvent.click(screen.getByText('Reddet'));
         fireEvent.click(screen.getByText('Onayla'));
         await screen.findByDisplayValue('Student 2');
-        fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
+        fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
         await waitFor(() => expect(saved()).toEqual(['2']));
-        await screen.findByText('Adım 1: Staj Belgelerini Yükle');
+        await screen.findByText('Adım 1: staj belgelerini yükle');
     });
     test('retry submits only failed records', async () => {
         await upload(Component, true);
-        fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
+        fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
         await waitFor(() => expect(screen.getByDisplayValue('Student 2')).toBeInTheDocument());
         api.post.mockResolvedValue({ data: { success: true } });
-        fireEvent.click(screen.getByText('Tümünü Onayla ve Kaydet'));
-        await screen.findByText('Adım 1: Staj Belgelerini Yükle');
+        fireEvent.click(screen.getByText('Tümünü onayla ve kaydet'));
+        await screen.findByText('Adım 1: staj belgelerini yükle');
         expect(saved()).toEqual(['1', '2', '2']);
     });
 });
@@ -71,8 +71,8 @@ test('keeps each student’s edits and PDF when switching records', async () => 
     fireEvent.click(screen.getByRole('button', { name: 'Geri' }));
     expect(screen.getByDisplayValue('First company')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tümünü Onayla ve Kaydet' }));
-    await screen.findByText('Adım 1: Staj Belgelerini Yükle');
+    fireEvent.click(screen.getByRole('button', { name: 'Tümünü onayla ve kaydet' }));
+    await screen.findByText('Adım 1: staj belgelerini yükle');
     const records = api.post.mock.calls.filter(([url]) => url.endsWith('/create'));
     expect(records.map(([, form]) => [
         JSON.parse(form.get('data')).companyName, form.get('file').name, form.get('transcript').name

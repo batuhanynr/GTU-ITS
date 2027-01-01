@@ -1,4 +1,7 @@
 import Select from '../../components/Select';
+import FilterHead, { TableCount, useTableFilters } from '../../components/FilterHead';
+import SearchField from '../../components/SearchField';
+import { dateRange, studentColumns, typeName } from '../../components/studentColumns';
 import { matchesStudent } from '../../services/matchesStudent';
 import { t } from '../../i18n';
 import { useTerms } from '../../hooks/useTerms';
@@ -12,12 +15,11 @@ import InternshipActions from '../../components/InternshipActions';
 
 const StudentList = () => {
     const [query, setQuery] = useState('');
-    const [gradeFilter, setGradeFilter] = useState('all');
-    const [studentTypeFilter, setStudentTypeFilter] = useState('all');
 
     const { terms, selectedTerm, setSelectedTerm, termsError } = useTerms();
-    const { students = [], fetchStudents, fetching: loading, studentsError } = useDepartmentStudents(selectedTerm, gradeFilter, studentTypeFilter);
-    const visible = students.filter(student => matchesStudent(student, query));
+    const { students = [], fetchStudents, fetching: loading, studentsError } = useDepartmentStudents(selectedTerm, 'all', 'all');
+    const found = students.filter(student => student.currentInternship && matchesStudent(student, query));
+    const table = useTableFilters(found, studentColumns, selectedTerm);
     const error = termsError || studentsError;
 
     // Get term dates for the selected term
@@ -51,8 +53,6 @@ const StudentList = () => {
 
             {/* Filtreler */}
             <div className="filters-card">
-                <input className="find-student" type="search" aria-label="Öğrenci ara" placeholder={t('studentSearch')}
-                    value={query} onChange={event => setQuery(event.target.value)} />
                 <div className="filter-row">
                     <div className="filter-group">
                         <label htmlFor="term-select">{t('selectTerm')}</label>
@@ -73,35 +73,9 @@ const StudentList = () => {
                             )}
                         </Select>
                     </div>
+                    <SearchField value={query} onChange={setQuery} />
 
-                    <div className="filter-group">
-                        <label htmlFor="grade-filter">{t('filterGrade')}</label>
-                        <Select 
-                            id="grade-filter"
-                            value={gradeFilter}
-                            onChange={(e) => setGradeFilter(e.target.value)}
-                            disabled={loading}
-                        >
-                            <option value="all">{t('all')}</option>
-                            <option value="S">{t('passed')}</option>
-                            <option value="U">{t('failed')}</option>
-                            <option value="ungraded">{t('ungraded')}</option>
-                        </Select>
-                    </div>
 
-                    <div className="filter-group">
-                        <label htmlFor="type-filter">{t('typeLabel')}</label>
-                        <Select 
-                            id="type-filter"
-                            value={studentTypeFilter}
-                            onChange={(e) => setStudentTypeFilter(e.target.value)}
-                            disabled={loading}
-                        >
-                            <option value="all">{t('all')}</option>
-                            <option value="first">{t('internshipOne')}</option>
-                            <option value="second">{t('internshipTwo')}</option>
-                        </Select>
-                    </div>
                 </div>
             </div>
 
@@ -109,18 +83,14 @@ const StudentList = () => {
             <div className="table-container-card">
                 <div className="table-header-info">
                     <h3>{terms.find(t => t.id.toString() === selectedTerm)?.name || t('selectedTerm')}{t('listHeading')}</h3>
-                    <span className="student-count">
-                        {loading ? t('loading') : t('studentCount', { length: visible.length })}
-                    </span>
+                    {!loading && <TableCount shown={table.visible.length} total={students.length} noun="öğrenci" filtered={table.filtered} clear={table.clear} />}
                 </div>
                 
-                <table className="styled-table">
+                <table className="styled-table stack">
                     <thead>
                         <tr>
-                            <th>Öğrenci</th>
-                            <th>Staj yeri ve tarihleri</th>
-                            <th>{t('previousCompany')}</th>
-                            <th>{t('grade')}</th>
+                            {(['student', 'company', 'type', 'dates', 'previous', 'grade'] as const).map(key =>
+                                <FilterHead key={key} {...table.head(key)} />)}
                             <th>{t('originalPdf')}</th>
                             <th>{t('actions')}</th>
                         </tr>
@@ -128,18 +98,16 @@ const StudentList = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={6} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
-                        ) : visible.length === 0 ? (
+                        ) : table.visible.length === 0 ? (
                             <tr>
-                                <td colSpan={6} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={8} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
-                            visible.map(student => {
-                                if (!student.currentInternship) return null;
-                                
+                            table.visible.map(student => {
                                 const outOfRange = isOutOfTermRange(
                                     student.currentInternship.startDate,
                                     student.currentInternship.endDate
@@ -150,10 +118,10 @@ const StudentList = () => {
                                         <td><strong>{student.name}</strong><small>{student.studentNumber}</small></td>
                                         <td>
                                             {student.currentInternship.company}
-                                            <small>{[student.currentInternship.startDate, student.currentInternship.endDate]
-                                                .map(date => new Date(date).toLocaleDateString('tr-TR')).join(' – ')}</small>
-                                            {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}
                                         </td>
+                                        <td>{typeName(student.currentInternship.internshipOrder)}</td>
+                                        <td className="dates">{dateRange(student.currentInternship.startDate, student.currentInternship.endDate)}
+                                            {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}</td>
                                         <td>{student.previousInternship?.company ?? <span className="no-data">Yok</span>}</td>
                                         <td><GradePill grade={student.currentInternship.grade} /></td>
                                         <td><OriginalDocument internship={student.currentInternship} /></td>
