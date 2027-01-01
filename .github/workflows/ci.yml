@@ -64,6 +64,11 @@ jobs:
       - name: Type-check the backend
         # After prisma generate so the generated client types are available to tsc.
         run: npm --prefix backend run typecheck
+      - name: Install the minutes PDF converter
+        # Same packages as backend/Dockerfile.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-liberation
       - name: Test the backend
         working-directory: backend
         run: |
