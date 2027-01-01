@@ -60,11 +60,13 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
 describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s seçili staj tutanağı',(_,Component)=>{
  test('Aynı öğrencinin yalnız seçilen staj IDsi rapora gönderilir',async()=>{
   const first=row('Alice',101),second={...row('Alice',102),id:'101',studentNumber:'101'};second.currentInternship.internshipOrder='STAJ2';
-  api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[first,second]}));
-  api.post.mockImplementation(async url=>url.endsWith('generate-report')?{data:new Blob(['doc'])}:{data:{successCount:1,errorCount:0,errors:[]}});
+  const minutes={chair:'Başkan',members:['Üye A','Üye B'],internships:[101,102].map(id=>({id,grade:'S',isReported:false,internshipOrder:id===101?'STAJ1':'STAJ2',student:{id:'101',name:'Alice'},company:{name:'Review'}}))};
+  api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:url.startsWith('/tutanak')?minutes:[first,second]}));
+  api.post.mockImplementation(async url=>url==='/tutanak'?{data:new Blob(['pdf'])}:{data:{successCount:1,errorCount:0,errors:[]}});
   render(<Component/>);await screen.findAllByText('Alice');fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');fireEvent.change(within(modal).getByRole('combobox'),{target:{value:'S'}});fireEvent.change(within(modal).getByPlaceholderText('Erken değerlendirme sebebi...'),{target:{value:'Review'}});fireEvent.click(document.querySelector('.btn-modal-confirm'));
-  await waitFor(()=>expect(api.post.mock.calls.find(([url])=>url.endsWith('generate-report'))).toBeTruthy());
-  expect(api.post.mock.calls.find(([url])=>url.endsWith('generate-report'))[1].internshipIds).toEqual([101]);
+  await screen.findByText('1 staj seçildi');fireEvent.click(screen.getByText('PDF indir'));
+  await waitFor(()=>expect(api.post.mock.calls.find(([url])=>url==='/tutanak')).toBeTruthy());
+  expect(api.post.mock.calls.find(([url])=>url==='/tutanak')[1]).toMatchObject({internshipIds:[101],preview:false,format:'pdf'});
  });
 });

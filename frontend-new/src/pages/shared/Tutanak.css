@@ -1,0 +1,11 @@
+.minutes .filters-card { align-items: end; }
+.minutes input[type=date] { min-height: 48px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+.minutes input[type=checkbox] { width: 20px; height: 20px; }
+.minutes-commission { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 18px 0; }
+.minutes-commission dt { color: #334962; }
+.minutes-commission dd { margin: 2px 0 0; font-weight: 600; }
+.minutes-warning { padding: 12px 16px; background: #fff8e9; border-radius: 8px; }
+.minutes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0; }
+.minutes-actions span { margin-right: auto; }
+.minutes-actions button:not(.btn-generate-report) { min-height: 48px; padding: 10px 18px; font: inherit; color: var(--blue); background: white; border: 1px solid var(--blue); border-radius: 8px; cursor: pointer; }
+.minutes-preview { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: 8px; }
