@@ -37,7 +37,7 @@ describe.each([['Başkan',ChairEarly],['Üye',MemberEarly]])('%s erken değerlen
   api.get.mockImplementation(async url=>({data:url.endsWith('/terms')?terms:[student]}));
   api.post.mockResolvedValue({data:{successCount:0,errorCount:1,errors:[{internshipId:101,error:'Conflict: comment was changed by someone else'}]}});
   render(<Component/>);await screen.findByText('Alice');
-  fireEvent.change(screen.getByLabelText('Puana Göre Filtrele:'),{target:{value:'all'}});
+  fireEvent.change(screen.getByLabelText('Not durumu'),{target:{value:'all'}});
   await waitFor(()=>expect(screen.getAllByRole('checkbox')).toHaveLength(2));
   fireEvent.click(screen.getAllByRole('checkbox')[1]);fireEvent.click(screen.getByText(/Erken Değerlendir \(/));
   const modal=document.querySelector('.evaluation-item');

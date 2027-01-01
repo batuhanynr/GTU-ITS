@@ -6,10 +6,14 @@ import { CircleHelp, FileText, Upload, CheckCircle2 } from 'lucide-react';
 import { weekdays } from '../obs/schedule';
 import DocumentHelp, { type HelpTopic } from '../pages/DocumentHelp';
 import api from '../services/api';
-import { client, date, openFile, stageNames, version, type Application, type Stage, type Run } from './model';
+import { client, date, openFile, stageNames, stageTones, version, type Application, type Stage, type Run } from './model';
 import './portal.css';
 
 export const documentLabels = { form: 'Staj başvuru formu', transcript: 'Transkript', report: 'Staj raporu' } as const;
+const steps = ['Başvuru', 'Komisyon incelemesi', 'Onay', 'Rapor teslimi', 'Tamamlandı'];
+// The step that is waiting for someone right now. A declined application stops at the review.
+const currentStep: { [stage in Stage]: number } = { DRAFT: 0, CHANGES: 0, SUBMITTED: 1, REVIEW: 1, DECLINED: 1, APPROVED: 3, REPORT: 3, RECEIVED: 5 };
+
 export default function Record({
   app,
   staff = false,
@@ -43,13 +47,21 @@ export default function Record({
         <h2>
           {app.order === 'STAJ1' ? '1.' : '2.'} Staj · {app.company}
         </h2>
-        <strong role="status" className="pf-state">
+        <strong role="status" className="pill" data-tone={stageTones[stage]}>
           {stageNames[stage]}
         </strong>
       </div>
       <p>
         {app.term.name} · {date(plan.start)} – {date(plan.end)} · {plan.eligible.length} iş günü
       </p>
+      <ol className="pf-steps" aria-label="Staj aşamaları">
+        {steps.map((name, i) => (
+          <li key={name} data-done={i < currentStep[stage]} data-stopped={stage === 'DECLINED' && i === 1}
+            aria-current={i === currentStep[stage] ? 'step' : undefined}>
+            {name}
+          </li>
+        ))}
+      </ol>
       {!staff && plan.mode === 'TERM' && [30, 40].includes(plan.eligible.length) && (
         <Petition key={app.id} id={app.id} />
       )}

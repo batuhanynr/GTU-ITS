@@ -5,6 +5,7 @@ import { useDepartmentStudents } from '../../hooks/useDepartmentStudents';
 import { useState } from 'react';
 import './StudentList.css';
 import OriginalDocument from '../../components/OriginalDocument';
+import GradePill from '../../components/GradePill';
 import InternshipActions from '../../components/InternshipActions';
 
 
@@ -38,18 +39,6 @@ const StudentList = () => {
         const start = new Date(startDate).toISOString().split('T')[0];
         const end = new Date(endDate).toISOString().split('T')[0];
         return start < termDates.start || end > termDates.end;
-    };
-
-    const getGradeBadgeClass = (grade: string | null) => {
-        if (grade === 'S') return 'grade-s';
-        if (grade === 'U') return 'grade-u';
-        return 'grade-ungraded';
-    };
-
-    const getGradeDisplay = (grade: string | null) => {
-        if (grade === 'S') return 'S';
-        if (grade === 'U') return 'U';
-        return '-';
     };
 
     return (
@@ -124,20 +113,12 @@ const StudentList = () => {
                     </span>
                 </div>
                 
-                <div className="info-legend">
-                    <span className="legend-item">
-                        <span className="legend-box out-of-range"></span>{t('outsideTerm')}</span>
-                </div>
-
                 <table className="styled-table">
                     <thead>
                         <tr>
-                            <th>{t('number')}</th>
-                            <th>{t('name')}</th>
+                            <th>Öğrenci</th>
+                            <th>Staj yeri ve tarihleri</th>
                             <th>{t('previousCompany')}</th>
-                            <th>{t('currentCompany')}</th>
-                            <th>{t('startDate')}</th>
-                            <th>{t('endDate')}</th>
                             <th>{t('grade')}</th>
                             <th>{t('originalPdf')}</th>
                             <th>{t('actions')}</th>
@@ -146,12 +127,12 @@ const StudentList = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={6} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-spinner fa-spin"></i>{t('loadingRows')}</td>
                             </tr>
                         ) : visible.length === 0 ? (
                             <tr>
-                                <td colSpan={9} style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan={6} style={{ textAlign: 'center', padding: '30px' }}>
                                     <i className="fa-solid fa-circle-info"></i>{t('noMatches')}</td>
                             </tr>
                         ) : (
@@ -165,22 +146,15 @@ const StudentList = () => {
                                 
                                 return (
                                     <tr key={`${student.id}-${student.currentInternship.id}`} className={outOfRange ? 'out-of-term-range' : ''}>
-                                        <td>{student.studentNumber}</td>
-                                        <td>{student.name}</td>
+                                        <td><strong>{student.name}</strong><small>{student.studentNumber}</small></td>
                                         <td>
-                                            {student.previousInternship 
-                                                ? student.previousInternship.company 
-                                                : <span className="no-data">-</span>
-                                            }
+                                            {student.currentInternship.company}
+                                            <small>{[student.currentInternship.startDate, student.currentInternship.endDate]
+                                                .map(date => new Date(date).toLocaleDateString('tr-TR')).join(' – ')}</small>
+                                            {outOfRange && <strong className="date-warning">Dönem dışı tarih</strong>}
                                         </td>
-                                        <td>{student.currentInternship.company}</td>
-                                        <td>{new Date(student.currentInternship.startDate).toLocaleDateString('tr-TR')}</td>
-                                        <td>{new Date(student.currentInternship.endDate).toLocaleDateString('tr-TR')}</td>
-                                        <td>
-                                            <span className={`grade-badge ${getGradeBadgeClass(student.currentInternship.grade)}`}>
-                                                {getGradeDisplay(student.currentInternship.grade)}
-                                            </span>
-                                        </td>
+                                        <td>{student.previousInternship?.company ?? <span className="no-data">Yok</span>}</td>
+                                        <td><GradePill grade={student.currentInternship.grade} /></td>
                                         <td><OriginalDocument internship={student.currentInternship} /></td>
                                         <td><InternshipActions internship={student.currentInternship} onSaved={fetchStudents} /></td>
                                     </tr>

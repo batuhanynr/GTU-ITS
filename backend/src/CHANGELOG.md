@@ -10,6 +10,7 @@ Her sürüm için en yeni bölümü başa ekleyin. Etiket oluşana kadar “Yay�
 - Öğrenciler boş staj formlarını Belgeler ve formlar sayfasından indirebilir.
 
 ### Değişenler
+- Komisyon, yönetici ve öğrenci ekranlarının görünümü yenilendi. Öğrenci stajının hangi aşamada olduğunu görebilir.
 - Tutanağa yalnızca notlandırılmış stajlar girer. Önizleme kayıtları değiştirmez.
 - Giriş, şifre ve yönetim sayfaları artık Türkçe adresler kullanıyor. Eski bağlantılar çalışmaya devam ediyor.
 - Öğrenciler başvurularına ve belgelerine ayrı bağlantılardan ulaşabilir.

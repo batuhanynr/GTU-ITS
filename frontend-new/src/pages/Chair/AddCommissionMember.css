@@ -29,10 +29,9 @@
 .form-container-card h3 {
     margin-top: 0;
     margin-bottom: 15px;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 8px;
-    font-size: 1.1em;
-    color: #333;
+    font-size: 1.08rem;
+    font-weight: 620;
+    color: var(--ink);
 }
 
 /* Table Container Card */
@@ -89,13 +88,13 @@
     border: 1px solid #ced4da;
     border-radius: 5px;
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+    font-family: inherit;
     color: #495057;
 }
 
 .formatted-form .form-group select:focus,
 .formatted-form .form-group input:focus {
-    border-color: #004A99;
+    border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 74, 153, 0.2);
 }
@@ -105,7 +104,7 @@
     width: 100%;
     padding: 10px;
     font-size: 0.9em;
-    background-color: #004A99;
+    background-color: var(--blue);
     color: white;
     border: none;
     border-radius: 4px;
@@ -115,7 +114,7 @@
 }
 
 .btn-submit:hover {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 .btn-submit:disabled {
@@ -145,7 +144,7 @@
 }
 
 .styled-table tbody tr:last-of-type td {
-    border-bottom: 2px solid #28a745;
+    border-bottom: 0;
 }
 
 .styled-table tbody tr:hover {
@@ -429,12 +428,12 @@
 }
 
 .btn-modal-confirm {
-    background: #004A99;
+    background: var(--blue);
     color: white;
 }
 
 .btn-modal-confirm:hover {
-    background: #003875;
+    background: var(--navy);
 }
 
 .btn-confirm-danger {

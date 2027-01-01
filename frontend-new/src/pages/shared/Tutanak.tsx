@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import GradePill from '../../components/GradePill';
 import { useTerms } from '../../hooks/useTerms';
 import api from '../../services/api';
 import authService from '../../services/authService';
@@ -109,18 +110,18 @@ export default function Tutanak({ termId, internshipIds }: { termId?: string; in
                     <th><input type="checkbox" aria-label="Tüm stajları seç" disabled={busy || !rows.length}
                         checked={rows.length > 0 && selected.length === rows.length}
                         onChange={event => select(event.target.checked ? rows.map(row => row.id) : [])} /></th>
-                    <th>Öğrenci no</th><th>Ad soyad</th><th>Staj yeri</th><th>Tür</th><th>Not</th><th>Tutanak</th>
+                    <th>Öğrenci</th><th>Staj yeri</th><th>Tür</th><th>Not</th><th>Tutanak</th>
                 </tr></thead>
                 <tbody>
                     {rows.map(row => <tr key={row.id}>
                         <td><input type="checkbox" disabled={busy} checked={selected.includes(row.id)}
                             aria-label={`${row.student.name}, ${row.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}`}
                             onChange={() => select(selected.includes(row.id) ? selected.filter(id => id !== row.id) : [...selected, row.id])} /></td>
-                        <td>{row.student.id}</td><td>{row.student.name}</td><td>{row.company.name}</td>
-                        <td>{row.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}</td><td>{row.grade}</td>
-                        <td>{row.isReported ? 'Daha önce alındı' : 'Bekliyor'}</td>
+                        <td><strong>{row.student.name}</strong><small>{row.student.id}</small></td><td>{row.company.name}</td>
+                        <td>{row.internshipOrder === 'STAJ1' ? 'Staj 1' : 'Staj 2'}</td><td><GradePill grade={row.grade} /></td>
+                        <td><span className="pill" data-tone={row.isReported ? 'good' : undefined}>{row.isReported ? 'Daha önce alındı' : 'Bekliyor'}</span></td>
                     </tr>)}
-                    {!rows.length && <tr><td colSpan={7}>{isLoading ? 'Yükleniyor…' : 'Bu dönemde notlandırılmış staj yok.'}</td></tr>}
+                    {!rows.length && <tr><td colSpan={6}>{isLoading ? 'Yükleniyor…' : 'Bu dönemde notlandırılmış staj yok.'}</td></tr>}
                 </tbody>
             </table>
         </div>

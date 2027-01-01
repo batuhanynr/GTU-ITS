@@ -43,6 +43,16 @@ export const stageNames = {
   RECEIVED: 'Dijital rapor alındı',
 };
 export type Stage = keyof typeof stageNames;
+export const stageTones: Record<Stage, string | undefined> = {
+  DRAFT: undefined,
+  SUBMITTED: 'wait',
+  REVIEW: 'busy',
+  CHANGES: 'wait',
+  APPROVED: 'good',
+  DECLINED: 'bad',
+  REPORT: 'wait',
+  RECEIVED: 'good',
+};
 export type Account = { id: string; name: string; number: string; email: string };
 export type Term = { id: number; name: string; startDate: string; endDate: string };
 export type Plan = {

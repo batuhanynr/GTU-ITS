@@ -28,7 +28,7 @@
 .form-container-card h3 {
     margin-top: 0;
     margin-bottom: 20px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 0;
     padding-bottom: 10px;
     font-size: 1.2em;
     color: #333;
@@ -94,7 +94,7 @@
 
 .formatted-form .form-group select:focus,
 .formatted-form .form-group input:focus {
-    border-color: #004A99;
+    border-color: var(--blue);
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
@@ -104,7 +104,7 @@
     width: 100%;
     padding: 12px;
     font-size: 0.95em;
-    background-color: #004A99;
+    background-color: var(--blue);
     color: white;
     border: none;
     border-radius: 4px;
@@ -114,7 +114,7 @@
 }
 
 .btn-submit:hover {
-    background-color: #003875;
+    background-color: var(--navy);
 }
 
 .btn-submit:disabled {
@@ -144,7 +144,7 @@
 }
 
 .styled-table tbody tr:last-of-type td {
-    border-bottom: 2px solid #004A99;
+    border-bottom: 2px solid var(--blue);
 }
 
 .styled-table tbody tr:hover {
@@ -176,7 +176,7 @@
 .info-bar {
     background-color: #e6f7ff;
     border: 1px solid #b3e0ff;
-    color: #003875;
+    color: var(--navy);
     padding: 10px 15px;
     border-radius: 5px;
     margin-bottom: 20px;
@@ -277,11 +277,11 @@
 }
 
 .toast-success {
-    border-left: 4px solid #28a745;
+    border-left: 4px solid var(--blue);
 }
 
 .toast-success .toast-content i {
-    color: #28a745;
+    color: var(--blue);
 }
 
 .toast-error {
@@ -411,12 +411,12 @@
 }
 
 .btn-modal-confirm {
-    background: #004A99;
+    background: var(--blue);
     color: white;
 }
 
 .btn-modal-confirm:hover {
-    background: #003875;
+    background: var(--navy);
 }
 
 .btn-confirm-danger {

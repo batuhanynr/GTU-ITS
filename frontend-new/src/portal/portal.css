@@ -85,12 +85,12 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 570;
   color: var(--blue);
-  border-radius: 8px;
-  border: 1px solid #acbed3;
-  min-height: 46px;
+  border-radius: 7px;
+  border: 1px solid #c3cddb;
+  min-height: 44px;
   background: white;
   padding: 9px 15px;
   cursor: pointer;
@@ -138,7 +138,11 @@
   margin: 0;
 }
 .pf .pf-file strong {
-  margin-right: auto;
+  flex: 1 1 120px;
+}
+.pf .pf-file button {
+  flex: none;
+  white-space: nowrap;
 }
 .App .pf .pf-help {
   padding: 8px;
@@ -153,13 +157,41 @@
 .pf .pf-history li:last-child {
   color: #075940;
 }
-.App .pf .pf-item {
+.App .pf button.pf-item.pf-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 190px 18px;
+  justify-items: start;
+  gap: 16px;
   width: 100%;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  padding: 10px 8px;
   text-align: left;
-  margin: 6px 0;
-  padding: 16px;
+  font-weight: 450;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.pf-item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.pf-item > svg {
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .App .pf button.pf-item.pf-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .pf-item > span:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pf-item > svg {
+    display: none;
+  }
 }
 .pf [role='alert'] {
   background: #fff2ef;
@@ -193,14 +225,14 @@
   margin-top: 18px;
 }
 @media (max-width: 600px) {
-  .pf .pf-file strong {
-    width: calc(100% - 86px);
-  }
   .pf .pf-row > * {
     max-width: 100%;
   }
-  .pf .pf-row button:not(.pf-help) {
+  .pf .pf-row:not(.pf-file) button {
     flex: auto;
+  }
+  .pf .student-item .pf-file {
+    flex-wrap: nowrap;
   }
   .pf .pf-week button {
     flex: 1 1 45%;
@@ -359,19 +391,148 @@
 }
 .pf .pf-petition { display: inline-flex; align-items: center; gap: 6px; color: #004a99; font-weight: 600; padding-block: 8px; }
 
-.pf .student-links {
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
+/* Student pages */
+.student-tabs {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding: 0 max(28px, calc((100% - 1040px) / 2 + 28px));
+  background: white;
+  border-bottom: 1px solid var(--line);
 }
-.student-links a {
-  color: inherit;
-  padding-block: 0.5rem;
-  text-underline-offset: 0.3em;
+.portal .student-tabs a {
+  flex: none;
+  padding: 13px 0 11px;
+  color: var(--muted);
+  font-size: 0.96rem;
+  /* One weight for all tabs, so they do not move when the page changes. */
+  font-weight: 570;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
 }
-.student-links a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration-thickness: 2px;
+.portal .student-tabs a[aria-current='page'] {
+  color: var(--blue);
+  border-color: var(--blue);
 }
+.portal .student-heading.plain {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.student-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.student-item:last-of-type {
+  border-bottom: 0;
+}
+.pf .student-item :is(h3, p, .pf-row) {
+  margin: 0;
+}
+.pf .student-item h3 {
+  font-size: 1.02rem;
+  margin-bottom: 4px;
+}
+.pf .student-item p + .pill {
+  margin-top: 10px;
+}
+.student-item small {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.student-item .pf-file > span {
+  margin-right: auto;
+}
+.pf .student-item .pf-file:last-child {
+  border-bottom: 0;
+}
+.student-item .pf-row > div {
+  flex: 1 1 260px;
+}
+.pf section > section {
+  margin-top: 32px;
+}
+
+/* Progress line: done steps are filled, the current one is outlined. */
+.pf-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  list-style: none;
+  margin: 24px 0;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.pf-steps li {
+  position: relative;
+  padding: 24px 8px 0 0;
+}
+.pf-steps li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #b4bfce;
+  border-radius: 50%;
+  background: white;
+}
+.pf-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  right: 0;
+  height: 2px;
+  background: #d5dce6;
+}
+.pf-steps li[data-done='true']::before,
+.pf-steps li[data-done='true']::after {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.pf-steps li[aria-current] {
+  color: var(--ink);
+  font-weight: 620;
+}
+.pf-steps li[aria-current]::before {
+  border: 4px solid var(--orange);
+}
+.pf-steps li[data-stopped='true']::before {
+  border-color: var(--red);
+}
+@media (max-width: 600px) {
+  .student-tabs {
+    gap: 18px;
+    padding-inline: 18px;
+  }
+  .portal .student-tabs a {
+    font-size: 0.92rem;
+  }
+  .pf-steps {
+    grid-auto-flow: row;
+    gap: 14px;
+  }
+  .pf-steps li {
+    padding: 0 0 0 26px;
+  }
+  .pf-steps li::before {
+    top: 3px;
+  }
+  .pf-steps li:not(:last-child)::after {
+    top: 17px;
+    left: 6px;
+    right: auto;
+    bottom: -17px;
+    width: 2px;
+    height: auto;
+  }
+}
+
 /* Keep every download link on the same right edge. */
 .pf .form-download {
   margin-left: auto;

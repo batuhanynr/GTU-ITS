@@ -5,18 +5,21 @@
 }
 
 .internship-actions-buttons button {
+    min-height: 36px;
     padding: 6px 12px;
-    font-size: 0.85em;
-    border: 1px solid #ced4da;
-    border-radius: 5px;
-    background: #fff;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 550;
+    color: var(--blue);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 7px;
     cursor: pointer;
     white-space: nowrap;
 }
 
-.internship-actions-buttons button:hover:not(:disabled) {
-    background: #f1f3f5;
-}
+.internship-actions-buttons button + button { color: #a1221d; }
+.internship-actions-buttons button:hover:not(:disabled) { background: #f1f4f9; }
 
 /* Inline edit form: stacked fields with the label above each input. */
 .internship-edit {
@@ -55,7 +58,7 @@
 
 .internship-edit input:focus {
     outline: none;
-    border-color: #004A99;
+    border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(0, 74, 153, 0.12);
 }
 
@@ -66,7 +69,7 @@
 }
 
 .internship-edit-buttons button[type="submit"] {
-    background: #004A99;
+    background: var(--blue);
     color: #fff;
     border: none;
     border-radius: 5px;
@@ -76,7 +79,7 @@
 }
 
 .internship-edit-buttons button[type="submit"]:hover:not(:disabled) {
-    background: #003875;
+    background: var(--navy);
 }
 
 .internship-edit-buttons button[type="button"] {
