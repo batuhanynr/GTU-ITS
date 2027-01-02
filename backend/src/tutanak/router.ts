@@ -102,4 +102,21 @@ tutanak.post('/', async (req: Request, res: Response) => {
     .send(file);
 });
 
+// Past minutes of one department, newest first, with the commission that signed each.
+tutanak.get('/gecmis', async (req: Request, res: Response) => {
+  const departmentId = id.safeParse(req.query.departmentId);
+  if (!departmentId.success) throw new BadRequestError('Bölüm seçin.');
+  if (!await departmentAccess(req, res, departmentId.data)) return;
+  const termId = id.safeParse(req.query.termId);
+  const records = await prisma.minutesRecord.findMany({
+    where: { departmentId: departmentId.data, ...(termId.success ? { termId: termId.data } : {}) },
+    orderBy: { id: 'desc' },
+    select: { id: true, meetingDate: true, chair: true, members: true, internshipIds: true, createdAt: true },
+  });
+  res.set('Cache-Control', 'no-store').json(records.map(record => ({
+    id: record.id, toplantiTarihi: record.meetingDate, baskan: record.chair,
+    uyeler: record.members, stajSayisi: record.internshipIds.length, olusturulma: record.createdAt,
+  })));
+});
+
 export default tutanak;
