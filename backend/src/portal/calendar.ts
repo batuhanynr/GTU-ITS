@@ -26,9 +26,12 @@ export const applicationInput = planInput.extend({
 
 // Full working days only. Exclude half-day eves too. Dates are civil, not local timestamps.
 const annual = new Set(['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-28', '10-29']);
+// Religious holidays shift each year; confirm future rows against Diyanet before the term opens.
 const movable: Record<string, string[]> = {
   '2026': ['03-19', '03-20', '03-21', '03-22', '05-26', '05-27', '05-28', '05-29', '05-30'],
   '2027': ['03-08', '03-09', '03-10', '03-11', '05-15', '05-16', '05-17', '05-18', '05-19'],
+  '2028': ['02-25', '02-26', '02-27', '02-28', '05-04', '05-05', '05-06', '05-07', '05-08'],
+  '2029': ['02-13', '02-14', '02-15', '02-16', '04-23', '04-24', '04-25', '04-26', '04-27'],
 };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
