@@ -278,15 +278,27 @@ model InternshipDocument {
 
 // Öğrencinin bir staja yüklediği belge; her yeni yükleme yeni bir sürümdür.
 model StajBelge {
-  id           Int        @id @default(autoincrement())
+  id           Int         @id @default(autoincrement())
   internshipId Int
-  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  internship   Internship  @relation(fields: [internshipId], references: [id], onDelete: Cascade)
   tur          String
   surum        Int
   data         Bytes
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime    @default(now())
+  sayfalar     BelgeSayfa[]
 
   @@index([internshipId])
+}
+
+// Yüklenen belgenin sayfa sayfa çıkarılmış metni; asistan aramasının indeksi (#126).
+model BelgeSayfa {
+  id      Int       @id @default(autoincrement())
+  belgeId Int
+  belge   StajBelge @relation(fields: [belgeId], references: [id], onDelete: Cascade)
+  sayfa   Int
+  metin   String
+
+  @@index([belgeId])
 }
 
 // Öğrencinin nota itirazı ve komisyonun yanıtı.
