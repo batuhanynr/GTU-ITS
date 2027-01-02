@@ -2,7 +2,10 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import prisma from '../config/prisma.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
-import { BadRequestError } from '../shared/errors.js';
+import { hashPassword } from '../shared/password.js';
+import { demoEnabled } from '../portal/demo.js';
+import { DEMO_BOLUM, DEMO_DONEM, DEMO_KOD, ornekStajlar, ornekKomisyon } from './ornek.js';
+import { BadRequestError, NotFoundError } from '../shared/errors.js';
 
 const aktarim = Router();
 
@@ -67,14 +70,11 @@ function reject(r: StajRow): string | null {
   return null;
 }
 
-aktarim.use(authenticateToken, requireRole(['General Admin']));
+type Komisyon = z.infer<typeof komisyonRow>;
 
-aktarim.post('/', async (req: Request, res: Response) => {
-  const parsed = body.safeParse(req.body);
-  if (!parsed.success) throw new BadRequestError('Aktarım verisi hatalı.');
-  const { stajlar, komisyon } = parsed.data;
-
-  const result = await prisma.$transaction(async tx => {
+// The import, shared by POST /aktarim and the demo sample endpoint.
+export async function runImport(stajlar: StajRow[], komisyon: Komisyon[]) {
+  return prisma.$transaction(async tx => {
     let added = 0;
     let updated = 0;
     const review: ReturnType<typeof held>[] = [];
@@ -141,8 +141,42 @@ aktarim.post('/', async (req: Request, res: Response) => {
     await tx.importRun.create({ data: { added, updated, review } });
     return { eklenen: added, guncellenen: updated, incelenecek: review };
   });
+}
 
+aktarim.use(authenticateToken, requireRole(['General Admin']));
+
+aktarim.post('/', async (req: Request, res: Response) => {
+  const parsed = body.safeParse(req.body);
+  if (!parsed.success) throw new BadRequestError('Aktarım verisi hatalı.');
+  const result = await runImport(parsed.data.stajlar, parsed.data.komisyon);
   res.set('Cache-Control', 'no-store').json(result);
+});
+
+// Demo only: seed synthetic internships, a commission and student logins in one call.
+aktarim.post('/ornek', async (_req: Request, res: Response) => {
+  if (!demoEnabled()) throw new NotFoundError('Örnek veri yalnızca demo ortamında kullanılabilir.');
+  const [bolum, donem] = [DEMO_BOLUM, DEMO_DONEM];
+  const department = await prisma.department.upsert({ where: { name: bolum }, create: { name: bolum }, update: {} });
+  await prisma.term.upsert({
+    where: { name: donem },
+    create: { name: donem, startDate: new Date('2028-06-01'), endDate: new Date('2028-09-30') },
+    update: {},
+  });
+  const stajlar = ornekStajlar(bolum, donem);
+  const result = await runImport(stajlar, ornekKomisyon(bolum));
+  // Portal logins so the student side can be shown too; one shared demo code.
+  const codeHash = await hashPassword(DEMO_KOD);
+  const ogrenciler = [];
+  for (const staj of stajlar) {
+    const eposta = `${staj.ogrenciNo}@demo.gtu.local`;
+    await prisma.portalAccount.upsert({
+      where: { number: staj.ogrenciNo },
+      create: { email: eposta, name: staj.adSoyad, number: staj.ogrenciNo, departmentId: department.id, codeHash },
+      update: {},
+    });
+    ogrenciler.push({ no: staj.ogrenciNo, eposta, kod: DEMO_KOD });
+  }
+  res.set('Cache-Control', 'no-store').json({ ...result, bolum, donem, ogrenciler });
 });
 
 aktarim.get('/son', async (_req: Request, res: Response) => {
