@@ -6,6 +6,7 @@ import { z } from 'zod';
 import prisma from '../config/prisma.js';
 import { authenticateToken, requireRole } from '../middlewares/auth.js';
 import { validatePdfSignature } from '../middlewares/pdfUpload.js';
+import { pdfPages } from '../utils/pdfPages.js';
 import { BadRequestError, NotFoundError } from '../shared/errors.js';
 
 const staj = Router();
@@ -118,6 +119,14 @@ staj.post('/stajlar/:id/belgeler', studentSession, upload, validatePdfSignature,
   const belge = await prisma.stajBelge.create({
     data: { internshipId: internship.id, tur, surum, data: Buffer.from(req.file.buffer) },
   });
+  // Index the page text for the assistant (#126); a parse failure must not fail the upload.
+  try {
+    const pages = await pdfPages(Buffer.from(req.file.buffer));
+    const rows = pages
+      .map((metin, index) => ({ belgeId: belge.id, sayfa: index + 1, metin }))
+      .filter(row => row.metin.length > 0);
+    if (rows.length) await prisma.belgeSayfa.createMany({ data: rows });
+  } catch { /* leave the document unindexed rather than rejecting a valid PDF */ }
   // A submitted logbook puts the internship back in front of the commission.
   await prisma.internship.update({ where: { id: internship.id }, data: { asama: 'INCELEMEDE' } });
   res.status(201).json({ id: belge.id, surum });
